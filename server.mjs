@@ -7,7 +7,17 @@ import webpush from 'web-push';
 
 const ROOT = fileURLToPath(new URL('./', import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.xml': 'application/xml', '.txt': 'text/plain' };
-const PUBLIC_FILES = new Set(['index.html', 'styles.css', 'app.js', 'pwa.js', 'sw.js', 'manifest.webmanifest', 'sitemap.html', 'sitemap.xml', 'robots.txt', 'google782eddfc18437c54.html']);
+const PUBLIC_FILES = new Set([
+  'index.html', 'styles.css', 'seo-pages.css', 'app.js', 'pwa.js', 'sw.js',
+  'manifest.webmanifest', 'sitemap.html', 'sitemap.xml', 'robots.txt',
+  'google782eddfc18437c54.html',
+  'clases-de-natacion-jesus-maria.html',
+  'gimnasio-bunker-cross-jesus-maria.html',
+  'club-triatlon-lima-kallpa.html',
+  'entrenamiento-atletas-juveniles-lima.html',
+  'paddle-surf-lima.html',
+  'muay-thai-mujeres-jesus-maria.html'
+]);
 const PUSH_HOSTS = ['fcm.googleapis.com', 'updates.push.services.mozilla.com', 'web.push.apple.com', 'notify.windows.com'];
 function validEndpoint(value) {
   try {

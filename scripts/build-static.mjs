@@ -4,9 +4,15 @@ import { fileURLToPath } from 'node:url';
 
 export const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 export const publicFiles = [
-  'index.html', 'styles.css', 'app.js', 'pwa.js', 'sw.js',
+  'index.html', 'styles.css', 'seo-pages.css', 'app.js', 'pwa.js', 'sw.js',
   'manifest.webmanifest', 'robots.txt', 'sitemap.xml', 'sitemap.html',
-  'google782eddfc18437c54.html'
+  'google782eddfc18437c54.html',
+  'clases-de-natacion-jesus-maria.html',
+  'gimnasio-bunker-cross-jesus-maria.html',
+  'club-triatlon-lima-kallpa.html',
+  'entrenamiento-atletas-juveniles-lima.html',
+  'paddle-surf-lima.html',
+  'muay-thai-mujeres-jesus-maria.html'
 ];
 export function collectPublicFiles() {
   const files = [...publicFiles];

@@ -3,6 +3,7 @@
 *
 !index.html
 !styles.css
+!seo-pages.css
 !app.js
 !pwa.js
 !sw.js
@@ -11,6 +12,12 @@
 !sitemap.xml
 !sitemap.html
 !google782eddfc18437c54.html
+!clases-de-natacion-jesus-maria.html
+!gimnasio-bunker-cross-jesus-maria.html
+!club-triatlon-lima-kallpa.html
+!entrenamiento-atletas-juveniles-lima.html
+!paddle-surf-lima.html
+!muay-thai-mujeres-jesus-maria.html
 !assets/
 !assets/*.png
 !assets/*.jpg

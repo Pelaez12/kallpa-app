@@ -37,7 +37,7 @@ test('push lifecycle, access control, persistence and expired subscriptions', as
     assert.equal((await request('/api/push/subscribe', subscription)).status, 200);
     assert.equal((await request('/api/push/subscribe', subscription)).status, 200);
     await request('/api/push/subscribe', { ...subscription, endpoint: 'https://fcm.googleapis.com/fcm/send/expired' });
-    const promo = { title: 'Muay Thai para mujeres', body: '8 clases S/ 160. Martes y jueves de 7 a 8 p. m.', url: '/#muay-thai' };
+    const promo = { title: 'Muay Thai para mujeres', body: '8 clases S/ 200. Martes y jueves de 7 a 8 p. m.', url: '/#muay-thai' };
     assert.equal((await request('/api/push/send', promo)).status, 401);
     assert.equal((await request('/api/push/send', { ...promo, url: 'https://other.example' }, true)).status, 400);
     assert.deepEqual(await (await request('/api/push/send', promo, true)).json(), { sent: 1, removed: 1, failed: 0 });

@@ -14,8 +14,9 @@ const PROMO_FLYERS_DATA = {
     image: 'assets/muay-thai-mujeres.png',
     description: 'Una hora para enfocarte en ti. Anímate a practicar un deporte de contacto que puede ayudarte a controlar tus emociones. 😊',
     priceOptions: [
-      { label: '8 CLASES', price: 'S/ 160', featured: false },
-      { label: '12 CLASES', price: 'S/ 250', featured: true, badge: 'PROMO' }
+      { label: '8 CLASES', price: 'S/ 200', featured: false },
+      { label: '12 CLASES', price: 'S/ 290', featured: false },
+      { label: '18 CLASES', price: 'S/ 360', featured: true, badge: 'PROMO' }
     ],
     schedule: ['Martes y jueves: 7:00 p. m. a 8:00 p. m.'],
     note: 'Consulta por WhatsApp la sede, las vacantes y la vigencia de los paquetes.',
@@ -332,6 +333,20 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!navBtns.some(btn => btn.dataset.tab === key)) key = 'natacion';
     if (activeTab) stateFor(activeTab).message = msgInput.value;
     activeTab = key;
+    const tabTitles = {
+      natacion: 'Natación Integral 3 Meses | Kallpa & Búnker Cross Jesús María',
+      bunker: 'Gimnasio Búnker Cross Jesús María | Planes Libres y Funcional',
+      kallpa: 'Clases Grupales de Natación en Jesús María | Piscina Fanning',
+      'natacion-pers': 'Natación Personalizada 1 a 1 en Jesús María | Kallpa',
+      'gimnasio-pers': 'Gimnasio Personalizado GymBox Jesús María | Búnker Cross',
+      'atletas-juveniles': 'Atletas Juveniles Elite Training Camp Lima | GymBox Búnker',
+      triatlon: 'Club de Triatlón en Lima | Kallpa Triatlón',
+      'paddle-openbox': 'Paddle Surf Lima y Gimnasio Libre OpenBox | Búnker Cross',
+      'muay-thai': 'Muay Thai para Mujeres | Kallpa & Búnker Cross',
+      promociones: 'Catálogo de Promociones | Kallpa & Búnker Cross Jesús María',
+      contacto: 'Horarios y Sedes Jesús María | Kallpa & Búnker Cross'
+    };
+    if (tabTitles[key]) document.title = tabTitles[key];
     navBtns.forEach(btn => {
       const active = btn.dataset.tab === key;
       btn.classList.toggle('active', active);
