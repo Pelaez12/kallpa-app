@@ -41,7 +41,8 @@
   <meta name="twitter:image" content="https://info.comunidadfortaleza.com/assets/promo_natacion_integral.jpg">
 
   <!-- Preload LCP Image & Google Fonts -->
-  <link rel="preload" as="image" href="assets/promo_natacion_integral.jpg">
+  <link rel="preload" as="image" href="assets/banner_verano_2026.png">
+  <link rel="preload" as="image" href="assets/promo_verano_ninos.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -271,16 +272,33 @@
     <p id="offline-status" class="connection-status" role="status" hidden>Estás sin conexión. Mostramos la última información guardada; confirma precios y vacantes al volver a conectarte.</p>
     <!-- Main Container -->
     <main class="main-container" id="contenido">
+
+      <!-- SmartFit-Inspired Wide Promotional Banner (Nano Banana) -->
+      <section class="smart-banner-section" aria-label="Banner promocional Verano 2026">
+        <button type="button" class="smart-banner-link" onclick="location.hash='verano-2026'" aria-label="Ir a Promocionales de Verano 2026">
+          <img src="assets/banner_verano_2026.png" alt="Promociones de Verano 2026 Kallpa y Búnker OX: Natación 2 meses desde S/ 500 y Búnker OX 1 mes S/ 140" class="smart-banner-img" width="1344" height="434" fetchpriority="high" decoding="async">
+        </button>
+      </section>
       
       <!-- Section Title & Instructions -->
       <div class="hero-section">
         <h2 class="hero-headline">Encuentra tu programa de entrenamiento</h2>
-        <p class="hero-subtext">Compara precios y horarios. Elige tu plan y consulta las vacantes por WhatsApp.</p>
+        <p class="hero-subtext">Compara precios y horarios reales en Jesús María. Elige tu plan y consulta las vacantes por WhatsApp.</p>
       </div>
 
       <!-- Navigation Pill Menu (Menú de Botones / Ventanas) -->
       <nav id="programas" class="nav-menu grid-menu-6" role="tablist" aria-label="Programas y Promociones">
-        <button class="nav-btn active" data-tab="natacion" role="tab" aria-selected="true" aria-controls="panel-natacion">
+        <button class="nav-btn nav-btn-summer active" data-tab="verano-2026" role="tab" aria-selected="true" aria-controls="panel-verano-2026">
+          <span class="summer-btn-left">
+            <span class="btn-icon summer-icon" aria-hidden="true"><i class="fa-solid fa-sun"></i></span>
+            <span class="summer-btn-copy">
+              <span class="btn-text">PROMOCIONALES DE VERANO 2026</span>
+              <span class="summer-btn-sub">Natación Niños y Adultos desde S/ 270/mes • 2 meses desde S/ 500 • Búnker OX desde S/ 140</span>
+            </span>
+          </span>
+          <span class="btn-badge summer-badge">VERANO 2026 <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+        </button>
+        <button class="nav-btn" data-tab="natacion" role="tab" aria-selected="false" aria-controls="panel-natacion">
           <span class="btn-icon">🏊‍♂️</span>
           <span class="btn-text">Natación Integral</span>
           <span class="btn-badge">PROMO 3M</span>
@@ -347,9 +365,56 @@
 
           <!-- Dynamic Display Area -->
           <div class="frame-content">
+
+            <!-- Panel 0: Promocionales de Verano 2026 -->
+            <div class="tab-panel active" id="panel-verano-2026" data-category="Promocionales de Verano 2026 (Natación y Búnker OX)">
+              <div class="summer-panel-header">
+                <div class="promo-header-tag">
+                  <span class="tag-glow summer-tag"><i class="fa-solid fa-sun" aria-hidden="true"></i> TEMPORADA VERANO 2026</span>
+                  <span class="months-tag">Información oficial • Jesús María, Lima</span>
+                </div>
+                <h3 class="promo-title">Promocionales de Verano 2026 — Natación y Búnker OX</h3>
+                <p class="promo-desc">Elige una tarifa para preparar tu consulta por WhatsApp o haz clic en cualquier afiche o foto para verlo en tamaño completo.</p>
+              </div>
+
+              <div class="flyers-responsive-grid summer-flyers-grid" id="mount-verano-2026-grid"></div>
+
+              <section class="real-gallery-section" aria-labelledby="real-gallery-title">
+                <div class="real-gallery-head">
+                  <h4 id="real-gallery-title"><i class="fa-solid fa-camera" aria-hidden="true"></i> Nuestras Instalaciones y Clases Reales</h4>
+                  <p>Piscina temperada y sede Gimnasio &amp; Natación Búnker OX en Jesús María.</p>
+                </div>
+                <div class="real-gallery-grid">
+                  <button type="button" class="real-photo-card" onclick="openLightbox('assets/galeria_fachada_bunker.jpg', 'Fachada Gimnasio &amp; Natación Búnker OX / Kallpa Triatlón')">
+                    <img src="assets/galeria_fachada_bunker.jpg" alt="Fachada oficial Gimnasio y Natación Búnker OX Hyrox y Kallpa Triatlón" decoding="async">
+                    <span class="real-photo-caption"><strong>Sede Gimnasio &amp; Natación</strong><span>Búnker OX • Aceptamos Visa, Yape y Plin</span></span>
+                  </button>
+                  <button type="button" class="real-photo-card" onclick="openLightbox('assets/galeria_piscina_grupal.jpg', 'Clases grupales en piscina temperada')">
+                    <img src="assets/galeria_piscina_grupal.jpg" alt="Alumnos y entrenador en piscina temperada" decoding="async">
+                    <span class="real-photo-caption"><strong>Piscina Temperada</strong><span>Clases grupales con seguimiento en borde</span></span>
+                  </button>
+                  <button type="button" class="real-photo-card" onclick="openLightbox('assets/galeria_piscina_tecnica.jpg', 'Entrenamiento técnico de patada y respiración')">
+                    <img src="assets/galeria_piscina_tecnica.jpg" alt="Práctica de técnica de natación en piscina temperada" decoding="async">
+                    <span class="real-photo-caption"><strong>Técnica desde cero</strong><span>Progresión guiada por carriles</span></span>
+                  </button>
+                  <button type="button" class="real-photo-card" onclick="openLightbox('assets/galeria_piscina_alumna.jpg', 'Entrenamiento personalizado y recreativo en piscina')">
+                    <img src="assets/galeria_piscina_alumna.jpg" alt="Nadadora en piscina temperada con tabla de entrenamiento" decoding="async">
+                    <span class="real-photo-caption"><strong>A tu ritmo</strong><span>Clases para niñas, niños y adultos</span></span>
+                  </button>
+                  <button type="button" class="real-photo-card" onclick="openLightbox('assets/galeria_bunker_flexibilidad.jpg', 'Área de entrenamiento funcional en Búnker')">
+                    <img src="assets/galeria_bunker_flexibilidad.jpg" alt="Entrenamiento de movilidad y fuerza en Gimnasio Búnker" decoding="async">
+                    <span class="real-photo-caption"><strong>Gimnasio Búnker</strong><span>Fuerza, movilidad y entrenamiento funcional</span></span>
+                  </button>
+                  <button type="button" class="real-photo-card" onclick="openLightbox('assets/galeria_nadadora_piscina.jpg', 'Comunidad Kallpa Triatlón en piscina')">
+                    <img src="assets/galeria_nadadora_piscina.jpg" alt="Alumna en piscina temperada de Kallpa Triatlón" decoding="async">
+                    <span class="real-photo-caption"><strong>Comunidad Kallpa</strong><span>Entrenamiento en piscina techada</span></span>
+                  </button>
+                </div>
+              </section>
+            </div>
             
             <!-- Panel 1: Natación Integral -->
-            <div class="tab-panel active" id="panel-natacion" data-category="Natación Integral (Promoción 3 Meses)">
+            <div class="tab-panel" id="panel-natacion" data-category="Natación Integral (Promoción 3 Meses)">
               <div class="promo-card">
                 <div class="image-viewer-wrapper">
                   <img src="assets/promo_natacion_integral.jpg" alt="Promoción Especial Natación Integral en Piscina Temperada y Gimnasio Búnker Cross Jesús María" class="promo-image" id="img-natacion" fetchpriority="high" decoding="async">
@@ -744,6 +809,24 @@
       </div> <!-- /mobile-frame-container -->
 
       <a class="back-to-programs" href="#programas">↑ Volver a los programas</a>
+
+      <!-- Ubicación Real Google Maps -->
+      <section class="location-map-section" aria-labelledby="map-section-title">
+        <div class="location-map-header">
+          <div>
+            <span class="tag-glow green"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> UBICACIÓN OFICIAL</span>
+            <h2 id="map-section-title">Academia de Natación Kallpa Triatlón &amp; Búnker Cross</h2>
+            <p>Jesús María, Lima • Piscina Temperada (Colegio Teresa González de Fanning) y Gimnasio Búnker Cross (Av. Talara 450).</p>
+          </div>
+          <a href="https://maps.google.com/?q=Academia+de+Natacion+Kallpa+Triatlon" target="_blank" rel="noopener" class="map-open-btn">
+            <i class="fa-solid fa-diamond-turn-right" aria-hidden="true"></i> Abrir en Google Maps
+          </a>
+        </div>
+        <div class="map-embed-frame">
+          <iframe title="Ubicación de Academia de Natación Kallpa Triatlón en Google Maps" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3901.604345820127!2d-77.04777982493863!3d-12.070720888167786!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9105c98bcd1d29eb%3A0xa5c76c0ca4e061c8!2sAcademia%20de%20Natacion%20Kallpa%20Triatlon!5e0!3m2!1ses-419!2spe!4v1797895280458!5m2!1ses-419!2spe" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+      </section>
+
       <!-- Dynamic Message Preview & Customizer -->
       <section class="reservation-box" id="consulta" aria-labelledby="consulta-title">
         <div class="box-header">

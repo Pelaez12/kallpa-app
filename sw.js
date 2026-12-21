@@ -8,6 +8,11 @@ const SHELL = [
   './assets/promo_natacion_integral.jpg', './assets/promo_bunker_cross.png',
   './assets/club_nadadores_kallpa.jpg', './assets/promo_atletas_juveniles.jpg',
   './assets/contacto_jesus_maria.png', './assets/flyer_triatlon.jpg',
+  './assets/banner_verano_2026.png', './assets/promo_verano_ninos.jpg',
+  './assets/promo_verano_adultos.jpg', './assets/promo_bunker_ox_2027.jpg',
+  './assets/galeria_fachada_bunker.jpg', './assets/galeria_piscina_grupal.jpg',
+  './assets/galeria_piscina_alumna.jpg', './assets/galeria_piscina_tecnica.jpg',
+  './assets/galeria_bunker_flexibilidad.jpg', './assets/galeria_nadadora_piscina.jpg',
   './assets/pay_visa.png', './assets/pay_mastercard.png',
   './assets/pay_yape.png', './assets/pay_plin.png'
 ].map(path => new URL(path, ROOT).href);

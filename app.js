@@ -5,6 +5,75 @@
  */
 
 const PROMO_FLYERS_DATA = {
+  veranoNinos: {
+    id: 'veranoNinos',
+    brand: 'Kallpa Triatlón',
+    accentColor: '#00d2ff',
+    themeClass: 'kallpa-flyer-theme',
+    category: 'NATACIÓN DE VERANO · NIÑAS Y NIÑOS',
+    title: 'Natación de Verano — Niñas y niños',
+    image: 'assets/promo_verano_ninos.jpg',
+    description: 'Mayores de 6 años • Centro formativo de alto rendimiento en piscina temperada.',
+    priceOptions: [
+      { label: '8 CLASES/MES · MENSUAL', price: 'S/ 270', featured: false },
+      { label: '12 CLASES/MES · MENSUAL', price: 'S/ 330', featured: false },
+      { label: '8 CLASES/MES · X 2 MESES', price: 'S/ 500', featured: false, badge: 'PROMO VERANO' },
+      { label: '12 CLASES/MES · X 2 MESES', price: 'S/ 600', featured: true, badge: 'PROMO VERANO' }
+    ],
+    schedule: [
+      'Lun, mié y vie · 1:00 p. m. (12 clases al mes)',
+      'Mar y jue · 1:00 p. m. (8 clases al mes)'
+    ],
+    ctaText: 'Consultar vacantes',
+    ctaSubtext: 'Natación Verano Niños'
+  },
+  veranoAdultos: {
+    id: 'veranoAdultos',
+    brand: 'Kallpa Triatlón',
+    accentColor: '#00d2ff',
+    themeClass: 'kallpa-flyer-theme',
+    category: 'NATACIÓN DE VERANO · ADULTOS',
+    title: 'Nada a tu ritmo — Natación de Verano',
+    image: 'assets/promo_verano_adultos.jpg',
+    description: 'Clases de natación de verano para adultos en piscina temperada.',
+    priceOptions: [
+      { label: '8 CLASES/MES · MENSUAL', price: 'S/ 270', featured: false },
+      { label: '12 CLASES/MES · MENSUAL', price: 'S/ 330', featured: false },
+      { label: '8 CLASES/MES · X 2 MESES', price: 'S/ 500', featured: false, badge: 'PROMO VERANO' },
+      { label: '12 CLASES/MES · X 2 MESES', price: 'S/ 600', featured: true, badge: 'PROMO VERANO' }
+    ],
+    schedule: [
+      'Lun, mié y vie · 9:00 p. m. (12 clases al mes)',
+      'Mar y jue · 9:00 p. m. (8 clases al mes)',
+      'Sáb · 1:00 p. m. / Dom · 9:00 a. m.'
+    ],
+    ctaText: 'Consultar vacantes',
+    ctaSubtext: 'Natación Verano Adultos'
+  },
+  bunkerOx2027: {
+    id: 'bunkerOx2027',
+    brand: 'Bünker OX',
+    accentColor: '#ff5a1f',
+    themeClass: 'bunker-flyer-theme',
+    category: 'CROSSFIT • HYROX • NATACIÓN',
+    title: 'Promoción x Nuevo Año 2027',
+    image: 'assets/promo_bunker_ox_2027.jpg',
+    description: 'Gana resistencia, tonifica, sé más ágil y fuerte. Válido todo medio de pago.',
+    priceOptions: [
+      { label: '1 MES (ANTES S/ 160)', price: 'S/ 140', featured: false },
+      { label: '2 MESES (ANTES S/ 270)', price: 'S/ 250', featured: false },
+      { label: '3 MESES (ANTES S/ 375)', price: 'S/ 365', featured: false, badge: 'AHORRO' },
+      { label: '6 MESES (ANTES S/ 660)', price: 'S/ 642', featured: true, badge: 'MEJOR VALOR' }
+    ],
+    includes: [
+      'CrossFit',
+      'Hyrox',
+      'Natación',
+      'Todo medio de pago'
+    ],
+    ctaText: 'Consultar promoción',
+    ctaSubtext: 'Bünker OX 2027'
+  },
   muayThai: {
     id: 'muayThai',
     brand: 'Kallpa & Búnker Cross',
@@ -271,6 +340,13 @@ function mountFlyers() {
     }
   }
 
+  const veranoGrid = document.getElementById('mount-verano-2026-grid');
+  if (veranoGrid) {
+    veranoGrid.innerHTML = ['veranoNinos', 'veranoAdultos', 'bunkerOx2027']
+      .map(key => renderPromoFlyer(PROMO_FLYERS_DATA[key]))
+      .join('');
+  }
+
   const promoGrid = document.getElementById('mount-promociones-grid');
   if (promoGrid) {
     promoGrid.innerHTML = Object.values(PROMO_FLYERS_DATA)
@@ -330,10 +406,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
   function activate(key, scroll = false) {
-    if (!navBtns.some(btn => btn.dataset.tab === key)) key = 'natacion';
+    if (!navBtns.some(btn => btn.dataset.tab === key)) key = 'verano-2026';
     if (activeTab) stateFor(activeTab).message = msgInput.value;
     activeTab = key;
     const tabTitles = {
+      'verano-2026': 'Promocionales de Verano 2026 | Kallpa & Búnker OX Jesús María',
       natacion: 'Natación Integral 3 Meses | Kallpa & Búnker Cross Jesús María',
       bunker: 'Gimnasio Búnker Cross Jesús María | Planes Libres y Funcional',
       kallpa: 'Clases Grupales de Natación en Jesús María | Piscina Fanning',
@@ -367,7 +444,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('hashchange', () => {
     const key = location.hash.slice(1);
     if (navBtns.some(btn => btn.dataset.tab === key)) activate(key, true);
-    else if (!key) activate('natacion');
+    else if (!key) activate('verano-2026');
   });
   document.querySelectorAll('.option-card').forEach(card => {
     card.setAttribute('role', 'button');
