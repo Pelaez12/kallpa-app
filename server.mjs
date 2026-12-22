@@ -4,6 +4,7 @@ import { resolve, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { timingSafeEqual } from 'node:crypto';
 import webpush from 'web-push';
+import { createTikTokStudioHandler } from './tiktok-studio.mjs';
 
 const ROOT = fileURLToPath(new URL('./', import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.xml': 'application/xml', '.txt': 'text/plain' };
@@ -11,6 +12,12 @@ const PUBLIC_FILES = new Set([
   'index.html', 'styles.css', 'seo-pages.css', 'app.js', 'pwa.js', 'sw.js',
   'manifest.webmanifest', 'sitemap.html', 'sitemap.xml', 'robots.txt',
   'google782eddfc18437c54.html',
+  'tiktokdZPUdlFGAofI5jnjU5Wmd1gob24Gq0CM.txt',
+  'terminos.html',
+  'privacidad.html',
+  'callback.html',
+  'studio.html',
+  'studio.js',
   'clases-de-natacion-jesus-maria.html',
   'gimnasio-bunker-cross-jesus-maria.html',
   'club-triatlon-lima-kallpa.html',
@@ -45,13 +52,14 @@ function authorized(request, secret) {
 }
 
 // One Node process with a persistent volume. Subscriptions never enter the public tree.
-export function createKallpaServer({ env = process.env, sendNotification = webpush.sendNotification.bind(webpush) } = {}) {
+export function createKallpaServer({ env = process.env, sendNotification = webpush.sendNotification.bind(webpush), fetchImpl = fetch } = {}) {
   const origin = env.PUBLIC_ORIGIN || 'http://localhost:4173';
   const publicKey = env.VAPID_PUBLIC_KEY;
   const enabled = !!(publicKey && env.VAPID_PRIVATE_KEY && env.VAPID_SUBJECT && env.PUSH_ADMIN_TOKEN?.length >= 32);
   const directory = resolve(env.PUSH_DATA_DIR || resolve(ROOT, '.local'));
   const storeFile = resolve(directory, 'subscriptions.json');
   mkdirSync(directory, { recursive: true, mode: 0o700 });
+  const handleTikTokRoute = createTikTokStudioHandler({ env, dataDir: directory, fetchImpl });
   const subscriptions = new Map();
   if (existsSync(storeFile)) {
     // A malformed store fails startup instead of silently losing subscribers.
@@ -74,6 +82,7 @@ export function createKallpaServer({ env = process.env, sendNotification = webpu
     };
     try {
       const url = new URL(request.url, origin);
+      if (await handleTikTokRoute(request, response, url)) return;
       if (url.pathname.startsWith('/api/')) {
         const minute = Math.floor(Date.now() / 60000);
         for (const [key, value] of rates) if (value.minute !== minute) rates.delete(key);

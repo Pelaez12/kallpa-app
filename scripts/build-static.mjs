@@ -11,6 +11,8 @@ export const publicFiles = [
   'terminos.html',
   'privacidad.html',
   'callback.html',
+  'studio.html',
+  'studio.js',
   'clases-de-natacion-jesus-maria.html',
   'gimnasio-bunker-cross-jesus-maria.html',
   'club-triatlon-lima-kallpa.html',

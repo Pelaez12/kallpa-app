@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kallpa Triatlon Studio — Integración TikTok API</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="seo-pages.css">
+  <style>
+    .studio-status-bar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+    .studio-badge { display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px; font-size:0.8rem; font-weight:700; border:1px solid var(--border-glass); background:rgba(255,255,255,0.06); }
+    .studio-badge.ok { border-color:rgba(37,211,102,0.5); color:#4ade80; background:rgba(37,211,102,0.12); }
+    .studio-badge.warn { border-color:rgba(255,199,0,0.45); color:#ffd84d; background:rgba(255,199,0,0.1); }
+    .studio-badge.err { border-color:rgba(239,68,68,0.5); color:#fca5a5; background:rgba(239,68,68,0.12); }
+    .studio-profile { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+    .studio-avatar { width:64px; height:64px; border-radius:50%; object-fit:cover; border:2px solid var(--accent-cyan); background:#0b1120; }
+    .studio-videos-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:16px; margin-top:16px; }
+    .studio-video-card { background:var(--bg-card); border:1px solid var(--border-glass); border-radius:var(--radius-md); overflow:hidden; display:flex; flex-direction:column; }
+    .studio-video-thumb { width:100%; aspect-ratio:9/16; max-height:260px; object-fit:cover; background:#05080f; display:block; }
+    .studio-video-body { padding:12px; display:flex; flex-direction:column; gap:8px; flex:1; }
+    .studio-video-title { font-size:0.88rem; color:#fff; font-weight:600; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .studio-video-stats { font-size:0.78rem; color:var(--text-muted); display:flex; flex-wrap:wrap; gap:10px; }
+    .studio-form-grid { display:grid; gap:14px; margin-top:14px; }
+    .studio-label { display:grid; gap:6px; font-size:0.9rem; font-weight:600; color:#e2e8f0; }
+    .studio-input, .studio-textarea, .studio-select { width:100%; padding:11px 14px; border-radius:var(--radius-sm); border:1px solid var(--border-glass); background:#0b1120; color:#fff; font-family:inherit; font-size:0.92rem; }
+    .studio-checks { display:flex; flex-wrap:wrap; gap:16px; }
+    .studio-check { display:inline-flex; align-items:center; gap:8px; font-size:0.88rem; color:var(--text-secondary); cursor:pointer; }
+    .studio-preview { width:100%; max-width:260px; border-radius:var(--radius-md); border:1px solid var(--border-glass); background:#000; }
+    .studio-alert { padding:12px 16px; border-radius:var(--radius-sm); font-size:0.9rem; border:1px solid var(--border-glass); background:rgba(0,210,255,0.08); color:#e0f2fe; }
+    .studio-alert.err { border-color:rgba(239,68,68,0.5); background:rgba(239,68,68,0.12); color:#fecaca; }
+    .studio-alert.ok { border-color:rgba(37,211,102,0.5); background:rgba(37,211,102,0.12); color:#dcfce7; }
+    .studio-mode-row { display:flex; flex-wrap:wrap; gap:12px; }
+    .studio-mode-pill { display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border-radius:var(--radius-sm); border:1px solid var(--border-glass); background:var(--bg-card); cursor:pointer; font-weight:700; font-size:0.9rem; }
+    .studio-mode-pill input { accent-color:var(--accent-cyan); }
+    .studio-consent { font-size:0.82rem; color:var(--text-muted); line-height:1.5; }
+    .btn-tiktok { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:48px; padding:12px 22px; border:none; border-radius:var(--radius-sm); background:#fff; color:#000; font-weight:800; font-size:0.95rem; cursor:pointer; }
+    .btn-tiktok:hover { background:#e2e8f0; }
+    .btn-tiktok:disabled { opacity:0.55; cursor:not-allowed; }
+  </style>
+</head>
+<body>
+  <header class="seo-header">
+    <div class="seo-header-inner">
+      <a class="seo-brand" href="./">
+        <img src="assets/logo.png" alt="Logo Kallpa Triatlón" class="seo-brand-logo">
+        <span>
+          <span class="seo-brand-name">Kallpa Triatlon Studio</span>
+          <span class="seo-brand-loc">Gestión interna TikTok API • info.comunidadfortaleza.com</span>
+        </span>
+      </a>
+      <nav class="seo-header-nav" aria-label="Navegación principal">
+        <a class="seo-nav-link" href="./">Inicio</a>
+        <a class="seo-nav-link" href="./terminos.html">Términos</a>
+        <a class="seo-nav-link" href="./privacidad.html">Privacidad</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="seo-main">
+    <section class="seo-section">
+      <div class="studio-status-bar">
+        <div>
+          <h1><i class="fa-brands fa-tiktok" aria-hidden="true"></i> Kallpa Triatlon Studio</h1>
+          <p style="margin-top:6px;">Conecta la cuenta oficial de TikTok de Kallpa Triatlón para consultar tus videos públicos (<code>video.list</code>), subir borradores (<code>video.upload</code>) y publicar contenido directo (<code>video.publish</code>).</p>
+        </div>
+        <span id="conn-badge" class="studio-badge warn">Comprobando servidor...</span>
+      </div>
+
+      <div id="global-notice" class="studio-alert" hidden style="margin-top:16px;"></div>
+
+      <div id="disconnected-view" style="margin-top:18px;">
+        <div class="seo-cta-row">
+          <button type="button" id="connect-btn" class="btn-tiktok">
+            <i class="fa-brands fa-tiktok" aria-hidden="true"></i> Conectar con TikTok
+          </button>
+        </div>
+        <p class="studio-consent" style="margin-top:12px;">
+          El intercambio OAuth y los tokens se ejecutan únicamente en el servidor local seguro (<code>http://127.0.0.1:4173</code>); el secreto de la app nunca se expone en el navegador.
+        </p>
+      </div>
+
+      <div id="connected-view" hidden style="margin-top:18px;">
+        <div class="studio-profile">
+          <img id="profile-avatar" class="studio-avatar" src="assets/logo.png" alt="Avatar TikTok">
+          <div style="flex:1; min-width:200px;">
+            <strong id="profile-name" style="font-size:1.15rem; color:#fff; display:block;">Cuenta conectada</strong>
+            <span id="profile-meta" style="font-size:0.84rem; color:var(--text-muted); word-break:break-all;"></span>
+          </div>
+          <button type="button" id="refresh-all-btn" class="btn-secondary-outline"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Actualizar</button>
+          <button type="button" id="disconnect-btn" class="btn-secondary-outline"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Desconectar</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="videos-section" class="seo-section" hidden>
+      <div class="studio-status-bar">
+        <h2><i class="fa-solid fa-film" aria-hidden="true"></i> Videos de la cuenta (<code>Display API · video.list</code>)</h2>
+        <button type="button" id="load-videos-btn" class="btn-secondary-outline"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Recargar videos</button>
+      </div>
+      <div id="videos-status" class="studio-consent" style="margin-top:8px;">Cargando...</div>
+      <div id="videos-grid" class="studio-videos-grid"></div>
+    </section>
+
+    <section id="upload-section" class="seo-section" hidden>
+      <h2><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> Subir o publicar video (<code>Content Posting API</code>)</h2>
+      <p>Sube un video MP4/MOV/WEBM (máx. 55 MB) como borrador a tu bandeja de TikTok o publícalo directamente cumpliendo los ajustes de privacidad de tu cuenta.</p>
+
+      <div id="creator-card" class="info-panel" style="margin-bottom:16px;" hidden>
+        <div class="studio-profile">
+          <img id="creator-avatar" class="studio-avatar" style="width:48px;height:48px;" src="assets/logo.png" alt="Creador">
+          <div>
+            <strong id="creator-name" style="color:#fff; display:block;"></strong>
+            <span id="creator-limits" style="font-size:0.82rem; color:var(--text-muted);"></span>
+          </div>
+        </div>
+      </div>
+
+      <form id="upload-form" class="studio-form-grid">
+        <div class="studio-mode-row" role="radiogroup" aria-label="Modo de subida">
+          <label class="studio-mode-pill">
+            <input type="radio" name="post-mode" value="inbox" checked>
+            Subir a borradores (<code>video.upload</code>)
+          </label>
+          <label class="studio-mode-pill">
+            <input type="radio" name="post-mode" value="direct">
+            Publicar directo (<code>video.publish</code>)
+          </label>
+        </div>
+
+        <label class="studio-label">
+          Video (.mp4, .mov o .webm)
+          <input id="video-file" class="studio-input" type="file" accept="video/mp4,video/quicktime,video/webm" required>
+        </label>
+        <video id="video-preview" class="studio-preview" controls hidden></video>
+
+        <div id="direct-fields" class="studio-form-grid" hidden>
+          <label class="studio-label">
+            Título / Descripción (máx. 2,200 caracteres)
+            <textarea id="video-title" class="studio-textarea" rows="3" maxlength="2200" placeholder="Escribe la descripción y hashtags de tu video..."></textarea>
+          </label>
+
+          <label class="studio-label">
+            Quién puede ver este video (obligatorio)
+            <select id="privacy-select" class="studio-select">
+              <option value="">Selecciona privacidad...</option>
+            </select>
+          </label>
+
+          <div>
+            <span style="display:block; font-size:0.9rem; font-weight:600; color:#e2e8f0; margin-bottom:8px;">Permitir a los usuarios:</span>
+            <div class="studio-checks">
+              <label class="studio-check"><input type="checkbox" id="allow-comment"> Comentarios</label>
+              <label class="studio-check"><input type="checkbox" id="allow-duet"> Dúo</label>
+              <label class="studio-check"><input type="checkbox" id="allow-stitch"> Pegar (Stitch)</label>
+            </div>
+          </div>
+
+          <div>
+            <label class="studio-check" style="font-weight:600; color:#e2e8f0;">
+              <input type="checkbox" id="commercial-toggle"> Divulgar contenido comercial
+            </label>
+            <div id="commercial-options" class="studio-checks" style="margin-top:8px;" hidden>
+              <label class="studio-check"><input type="checkbox" id="brand-organic"> Tu propia marca</label>
+              <label class="studio-check"><input type="checkbox" id="brand-content"> Contenido de marca (patrocinado)</label>
+            </div>
+          </div>
+
+          <p id="consent-text" class="studio-consent">
+            Al publicar, confirmas que aceptas la <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Confirmación de Uso de Música de TikTok</a>.
+          </p>
+        </div>
+
+        <div class="seo-cta-row">
+          <button type="submit" id="submit-upload-btn" class="btn-wa-primary">
+            <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Subir video a TikTok
+          </button>
+        </div>
+        <div id="upload-status" class="studio-alert" hidden></div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="seo-footer">
+    <div class="seo-footer-links">
+      <a href="./">Inicio</a>
+      <a href="./terminos.html">Términos de Servicio</a>
+      <a href="./privacidad.html">Política de Privacidad</a>
+    </div>
+    <p>&copy; 2026 KALLPA TRIATLON S.A.C. — Av. Talara 450, Jesús María, Lima, Perú.</p>
+  </footer>
+
+  <script src="studio.js"></script>
+</body>
+</html>

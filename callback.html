@@ -16,40 +16,35 @@
     <section class="seo-section" style="text-align:center;">
       <img src="assets/logo.png" alt="Logo Kallpa Triatlón" style="width:72px;height:72px;border-radius:50%;margin-bottom:16px;border:2px solid #00d2ff;">
       <h1>Autorización de TikTok</h1>
-      <p id="status-msg">Procesando respuesta de autorización...</p>
+      <p id="status-msg">Redirigiendo a Kallpa Triatlon Studio...</p>
       <div class="info-panel" id="code-panel" hidden style="text-align:left; margin-top:16px; word-break:break-all;">
         <p style="margin-bottom:8px;"><strong>Código temporal recibido:</strong></p>
         <code id="oauth-code" style="color:#00d2ff;"></code>
-        <p style="margin-top:12px; font-size:0.86rem; color:#94a3b8;">Copia este código únicamente en tu herramienta local autorizada de Kallpa Triatlon Studio.</p>
       </div>
       <div class="seo-cta-row" style="justify-content:center; margin-top:20px;">
-        <button type="button" id="copy-btn" class="btn-wa-primary" hidden>Copiar código</button>
+        <a id="studio-link" class="btn-wa-primary" href="./studio.html">Abrir Kallpa Triatlon Studio</a>
         <a class="btn-secondary-outline" href="./">Volver a Kallpa</a>
       </div>
     </section>
   </main>
   <script>
-    const params = new URLSearchParams(window.location.search);
+    const search = window.location.search;
+    const params = new URLSearchParams(search);
     const code = params.get('code');
     const error = params.get('error');
     const errorDesc = params.get('error_description');
     const msg = document.getElementById('status-msg');
-    if (error) {
-      msg.textContent = `Autorización cancelada o rechazada: ${errorDesc || error}`;
-    } else if (code) {
-      msg.textContent = 'Conexión completada. No cierres esta ventana hasta copiar el código en tu herramienta.';
-      document.getElementById('oauth-code').textContent = code;
-      document.getElementById('code-panel').hidden = false;
-      const copyBtn = document.getElementById('copy-btn');
-      copyBtn.hidden = false;
-      copyBtn.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(code);
-          copyBtn.textContent = 'Código copiado';
-        } catch {
-          copyBtn.textContent = 'Selecciona y copia arriba';
-        }
-      });
+    if (code || error) {
+      const target = `./studio.html${search}`;
+      document.getElementById('studio-link').href = target;
+      if (code) {
+        document.getElementById('oauth-code').textContent = code;
+        document.getElementById('code-panel').hidden = false;
+        msg.textContent = 'Autorización recibida. Abriendo Kallpa Triatlon Studio...';
+      } else {
+        msg.textContent = `Autorización cancelada o rechazada: ${errorDesc || error}`;
+      }
+      window.location.replace(target);
     } else {
       msg.textContent = 'Punto de retorno OAuth de Kallpa Triatlon Studio listo.';
     }
