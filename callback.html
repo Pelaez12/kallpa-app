@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Autorización TikTok | Kallpa Triatlon Studio</title>
+  <title>Autorización TikTok | Fortaleza Social Studio</title>
   <meta name="robots" content="noindex, nofollow">
-  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="icon" type="image/png" href="assets/icons/fortaleza-social-studio-1024.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -14,16 +14,16 @@
 <body>
   <main class="seo-main" style="max-width:640px; padding-top:64px;">
     <section class="seo-section" style="text-align:center;">
-      <img src="assets/logo.png" alt="Logo Kallpa Triatlón" style="width:72px;height:72px;border-radius:50%;margin-bottom:16px;border:2px solid #00d2ff;">
+      <img src="assets/icons/fortaleza-social-studio-1024.png" alt="Fortaleza Social Studio" style="width:72px;height:72px;border-radius:16px;margin-bottom:16px;border:2px solid #00d2ff;">
       <h1>Autorización de TikTok</h1>
-      <p id="status-msg">Redirigiendo a Kallpa Triatlon Studio...</p>
+      <p id="status-msg">Redirigiendo a Fortaleza Social Studio...</p>
       <div class="info-panel" id="code-panel" hidden style="text-align:left; margin-top:16px; word-break:break-all;">
         <p style="margin-bottom:8px;"><strong>Código temporal recibido:</strong></p>
         <code id="oauth-code" style="color:#00d2ff;"></code>
       </div>
       <div class="seo-cta-row" style="justify-content:center; margin-top:20px;">
-        <a id="studio-link" class="btn-wa-primary" href="./studio.html">Abrir Kallpa Triatlon Studio</a>
-        <a class="btn-secondary-outline" href="./">Volver a Kallpa</a>
+        <a id="studio-link" class="btn-wa-primary" href="./studio.html">Abrir Fortaleza Social Studio</a>
+        <a class="btn-secondary-outline" href="./studio.html">Volver al panel</a>
       </div>
     </section>
   </main>
@@ -40,13 +40,13 @@
       if (code) {
         document.getElementById('oauth-code').textContent = code;
         document.getElementById('code-panel').hidden = false;
-        msg.textContent = 'Autorización recibida. Abriendo Kallpa Triatlon Studio...';
+        msg.textContent = 'Autorización recibida. Abriendo Fortaleza Social Studio...';
       } else {
         msg.textContent = `Autorización cancelada o rechazada: ${errorDesc || error}`;
       }
       window.location.replace(target);
     } else {
-      msg.textContent = 'Punto de retorno OAuth de Kallpa Triatlon Studio listo.';
+      msg.textContent = 'Punto de retorno OAuth de Fortaleza Social Studio listo.';
     }
   </script>
 </body>
