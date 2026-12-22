@@ -24,8 +24,8 @@ const PROMO_FLYERS_DATA = {
       'Lun, mié y vie · 1:00 p. m. (12 clases al mes)',
       'Mar y jue · 1:00 p. m. (8 clases al mes)'
     ],
-    ctaText: 'Consultar vacantes',
-    ctaSubtext: 'Natación Verano Niños'
+    ctaText: 'Haz clic aquí para consultar esta promoción',
+    ctaSubtext: 'Abrir WhatsApp • Natación Verano Niños'
   },
   veranoAdultos: {
     id: 'veranoAdultos',
@@ -47,8 +47,8 @@ const PROMO_FLYERS_DATA = {
       'Mar y jue · 9:00 p. m. (8 clases al mes)',
       'Sáb · 1:00 p. m. / Dom · 9:00 a. m.'
     ],
-    ctaText: 'Consultar vacantes',
-    ctaSubtext: 'Natación Verano Adultos'
+    ctaText: 'Haz clic aquí para consultar esta promoción',
+    ctaSubtext: 'Abrir WhatsApp • Natación Verano Adultos'
   },
   bunkerOx2027: {
     id: 'bunkerOx2027',
@@ -71,8 +71,8 @@ const PROMO_FLYERS_DATA = {
       'Natación',
       'Todo medio de pago'
     ],
-    ctaText: 'Consultar promoción',
-    ctaSubtext: 'Bünker OX 2027'
+    ctaText: 'Haz clic aquí para consultar esta promoción',
+    ctaSubtext: 'Abrir WhatsApp • Búnker OX 2027'
   },
   muayThai: {
     id: 'muayThai',
@@ -89,8 +89,8 @@ const PROMO_FLYERS_DATA = {
     ],
     schedule: ['Martes y jueves: 7:00 p. m. a 8:00 p. m.'],
     note: 'Consulta por WhatsApp la sede, las vacantes y la vigencia de los paquetes.',
-    ctaText: 'Consultar clases',
-    ctaSubtext: 'Muay Thai para mujeres'
+    ctaText: 'Haz clic aquí para consultar por WhatsApp',
+    ctaSubtext: 'Abrir WhatsApp • Muay Thai para mujeres'
   },
   bunkerNatacion: {
     id: 'bunkerNatacion',
@@ -109,8 +109,8 @@ const PROMO_FLYERS_DATA = {
       'Sábados: 2:00 pm',
       'Domingos: 9:00 am'
     ],
-    ctaText: 'CONSULTAR VACANTES',
-    ctaSubtext: 'Atención inmediata por WhatsApp'
+    ctaText: 'Haz clic aquí para consultar por WhatsApp',
+    ctaSubtext: 'Abrir WhatsApp • Natación Personalizada'
   },
   bunkerGymBox: {
     id: 'bunkerGymBox',
@@ -129,8 +129,8 @@ const PROMO_FLYERS_DATA = {
       'Lunes a Viernes: 9:00 am – 4:00 pm',
       'Sábados: 8:00 am, 9:00 am u 11:00 am'
     ],
-    ctaText: 'CONSULTAR VACANTES',
-    ctaSubtext: 'Atención inmediata por WhatsApp'
+    ctaText: 'Haz clic aquí para consultar por WhatsApp',
+    ctaSubtext: 'Abrir WhatsApp • GymBox Personalizado'
   },
   bunkerPaddleSurf: {
     id: 'bunkerPaddleSurf',
@@ -151,8 +151,8 @@ const PROMO_FLYERS_DATA = {
       'Tabla + Chaleco',
       'Instructor dedicado'
     ],
-    ctaText: 'CONSULTAR VACANTES',
-    ctaSubtext: 'Consultar fechas y vacantes'
+    ctaText: 'Haz clic aquí para consultar por WhatsApp',
+    ctaSubtext: 'Abrir WhatsApp • Paddle Surf'
   },
   bunkerOpenBox: {
     id: 'bunkerOpenBox',
@@ -170,8 +170,10 @@ const PROMO_FLYERS_DATA = {
     schedule: [
       'Lunes a Viernes: 9:00 am – 4:00 pm'
     ],
-    ctaText: 'CONSULTAR VACANTES',
-    ctaSubtext: 'Atención inmediata por WhatsApp'
+    ctaText: 'Haz clic aquí para consultar por WhatsApp',
+    ctaSubtext: 'Abrir WhatsApp • Gimnasio Libre OpenBox'
+  },
+  bunkerAtletas: {
   },
   bunkerAtletas: {
     id: 'bunkerAtletas',
@@ -198,8 +200,8 @@ const PROMO_FLYERS_DATA = {
       'Strength & Technique',
       'Metcon (W.O.D)'
     ],
-    ctaText: 'CONSULTAR VACANTES',
-    ctaSubtext: 'Inscripciones abiertas por WhatsApp'
+    ctaText: 'Haz clic aquí para consultar por WhatsApp',
+    ctaSubtext: 'Abrir WhatsApp • Atletas Juveniles'
   },
   kallpaNatacion: {
     id: 'kallpaNatacion',
@@ -218,8 +220,10 @@ const PROMO_FLYERS_DATA = {
       'Sábados: 2:00 pm',
       'Domingos: 9:00 am'
     ],
-    ctaText: 'CONSULTAR VACANTES',
-    ctaSubtext: 'Atención inmediata por WhatsApp'
+    ctaText: 'Haz clic aquí para consultar por WhatsApp',
+    ctaSubtext: 'Abrir WhatsApp • Kallpa Natación'
+  },
+  triatlon: {
   },
   triatlon: {
     id: 'triatlon',
@@ -246,8 +250,8 @@ const PROMO_FLYERS_DATA = {
       '3 días de entrenamiento grupal',
       'Acceso a GymBox BÚNKER'
     ],
-    ctaText: 'ÚNETE AL CLUB',
-    ctaSubtext: 'Inscripciones abiertas por WhatsApp'
+    ctaText: 'Haz clic aquí para consultar por WhatsApp',
+    ctaSubtext: 'Abrir WhatsApp • Club de Triatlón'
   }
 };
 
@@ -312,8 +316,8 @@ function renderPromoFlyer(data) {
       </div>
 
       <button class="flyer-cta-bar" data-reserve-flyer="${data.id}">
-        <span class="flyer-cta-text">${data.ctaText}</span>
-        <span class="flyer-cta-sub">${data.ctaSubtext} <i class="fa-solid fa-arrow-right"></i></span>
+        <span class="flyer-cta-text"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> ${data.ctaText}</span>
+        <span class="flyer-cta-sub">${data.ctaSubtext} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
       </button>
     </div>
   `;

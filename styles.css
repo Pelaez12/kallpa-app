@@ -2734,6 +2734,28 @@ p { text-wrap: pretty; }
   flex-shrink: 0;
 }
 
+/* Clear, readable promo CTA button for adult and senior visitors */
+.flyer-cta-bar {
+  text-align: left;
+  padding: 14px 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.flyer-cta-text {
+  font-size: 0.96rem;
+  line-height: 1.3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.flyer-cta-sub {
+  font-size: 0.78rem;
+  line-height: 1.25;
+}
+
 /* Bigger comfortable touch targets on footer links */
 .footer-socials {
   flex-wrap: wrap;
