@@ -261,7 +261,7 @@ function renderPromoFlyer(data) {
 
   const imageHtml = data.image ? `
     <div class="image-viewer-wrapper">
-      <img src="${data.image}" alt="${data.title}" class="promo-image" loading="lazy" decoding="async">
+      <img src="${data.image}" alt="${data.title}" class="promo-image" decoding="async">
       <button class="zoom-trigger-btn" onclick="openLightbox('${data.image}', '${data.brand} - ${data.title}')">
         <i class="fa-solid fa-expand"></i> Ver afiche completo
       </button>
@@ -365,6 +365,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const status = document.getElementById('plan-status');
   const drafts = new Map();
   let activeTab = '';
+  let fromKeyboardNav = false;
+  let pendingScroll = true;
   const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const stateFor = key => {
     if (!drafts.has(key)) drafts.set(key, { plan: '', message: '' });
@@ -390,8 +392,13 @@ document.addEventListener('DOMContentLoaded', () => {
     panel.setAttribute('aria-labelledby', btn.id);
     panel.tabIndex = 0;
     btn.addEventListener('click', () => {
-      if (location.hash === `#${key}`) activate(key, true);
-      else location.hash = key;
+      const shouldScroll = !fromKeyboardNav;
+      fromKeyboardNav = false;
+      if (location.hash === `#${key}`) activate(key, shouldScroll);
+      else {
+        pendingScroll = shouldScroll;
+        location.hash = key;
+      }
     });
     btn.addEventListener('keydown', event => {
       let next;
@@ -401,10 +408,21 @@ document.addEventListener('DOMContentLoaded', () => {
       if (event.key === 'End') next = navBtns.length - 1;
       if (next === undefined) return;
       event.preventDefault();
+      fromKeyboardNav = true;
       navBtns[next].focus();
       navBtns[next].click();
     });
   });
+  const heroBannerBtn = document.getElementById('hero-summer-banner-btn');
+  if (heroBannerBtn) {
+    heroBannerBtn.addEventListener('click', () => {
+      if (location.hash === '#verano-2026') activate('verano-2026', true);
+      else {
+        pendingScroll = true;
+        location.hash = 'verano-2026';
+      }
+    });
+  }
   function activate(key, scroll = false) {
     if (!navBtns.some(btn => btn.dataset.tab === key)) key = 'verano-2026';
     if (activeTab) stateFor(activeTab).message = msgInput.value;
@@ -436,15 +454,17 @@ document.addEventListener('DOMContentLoaded', () => {
       panel.classList.toggle('active', active);
     });
     updateMessage();
-    if (scroll && document.activeElement?.getAttribute('role') !== 'tab') {
+    if (scroll) {
       document.getElementById(`panel-${key}`).scrollIntoView({ behavior: reducedMotion() ? 'instant' : 'smooth', block: 'start' });
     }
   }
   // A hash is compared as data, never interpolated into a CSS selector.
   window.addEventListener('hashchange', () => {
     const key = location.hash.slice(1);
-    if (navBtns.some(btn => btn.dataset.tab === key)) activate(key, true);
-    else if (!key) activate('verano-2026');
+    const shouldScroll = pendingScroll;
+    pendingScroll = true;
+    if (navBtns.some(btn => btn.dataset.tab === key)) activate(key, shouldScroll);
+    else if (!key) activate('verano-2026', false);
   });
   document.querySelectorAll('.option-card').forEach(card => {
     card.setAttribute('role', 'button');

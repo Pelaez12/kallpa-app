@@ -2228,16 +2228,34 @@ p { text-wrap: pretty; }
 }
 
 .summer-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--accent-gold), var(--accent-orange));
-  color: #09111f;
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  background: #0d2b52;
+  border: 1.5px solid rgba(255, 199, 0, 0.72);
+  box-shadow: 0 4px 14px rgba(255, 199, 0, 0.25);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.25rem;
+  overflow: hidden;
+  padding: 0;
   flex-shrink: 0;
+}
+
+.summer-sun-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.summer-tag-sun-img {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  object-fit: cover;
+  display: inline-block;
+  vertical-align: middle;
 }
 
 .summer-btn-copy {
@@ -2301,6 +2319,9 @@ p { text-wrap: pretty; }
   background: rgba(255, 199, 0, 0.16);
   color: var(--accent-gold);
   border-color: var(--accent-gold);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .summer-flyers-grid {
