@@ -49,9 +49,9 @@ function readBinaryLimited(request, maxBytes = MAX_VIDEO_BYTES) {
   });
 }
 
-function isAllowedOrigin(originHeader, publicOrigin) {
+function isAllowedOrigin(originHeader, allowedOrigins) {
   if (!originHeader) return false;
-  if (originHeader === publicOrigin) return true;
+  if (allowedOrigins.has(originHeader)) return true;
   try {
     const parsed = new URL(originHeader);
     return parsed.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(parsed.hostname);
@@ -66,6 +66,8 @@ export function createTikTokStudioHandler({ env = process.env, dataDir, fetchImp
   const redirectUri = (env.TIKTOK_REDIRECT_URI || 'https://info.comunidadfortaleza.com/callback.html').trim();
   const scopes = (env.TIKTOK_SCOPES || 'user.info.basic,video.list,video.upload,video.publish').trim();
   const publicOrigin = (env.PUBLIC_ORIGIN || 'https://info.comunidadfortaleza.com').replace(/\/$/, '');
+  const allowedOrigins = new Set([publicOrigin]);
+  try { allowedOrigins.add(new URL(redirectUri).origin); } catch { /* ignore invalid redirectUri */ }
   const sessionFile = resolve(dataDir, 'tiktok-session.json');
   const configured = Boolean(clientKey && clientSecret);
   const pendingStates = new Map();
@@ -88,7 +90,7 @@ export function createTikTokStudioHandler({ env = process.env, dataDir, fetchImp
 
   function setCorsHeaders(request, response) {
     const originHeader = request.headers.origin;
-    if (isAllowedOrigin(originHeader, publicOrigin)) {
+    if (isAllowedOrigin(originHeader, allowedOrigins)) {
       response.setHeader('Access-Control-Allow-Origin', originHeader);
       response.setHeader('Vary', 'Origin');
       response.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -166,7 +168,7 @@ export function createTikTokStudioHandler({ env = process.env, dataDir, fetchImp
     }
 
     const originHeader = request.headers.origin;
-    if (originHeader && !isAllowedOrigin(originHeader, publicOrigin)) {
+    if (originHeader && !isAllowedOrigin(originHeader, allowedOrigins)) {
       sendJson(response, 403, { error: 'Origen no permitido.' });
       return true;
     }
