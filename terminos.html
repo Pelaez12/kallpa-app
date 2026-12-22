@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Términos de Servicio | Kallpa Triatlón S.A.C. &amp; Kallpa Triatlon Studio</title>
-  <meta name="description" content="Términos de servicio del sitio web info.comunidadfortaleza.com y de la herramienta interna Kallpa Triatlon Studio integrada con TikTok API.">
+  <title>Términos de Servicio | Fortaleza Social Studio</title>
+  <meta name="description" content="Términos de servicio de Fortaleza Social Studio, plataforma multi-cliente de gestión y auditoría de TikTok para negocios, agencias y creadores.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://info.comunidadfortaleza.com/terminos.html">
-  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="icon" type="image/png" href="assets/icons/fortaleza-social-studio-1024.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -17,16 +17,17 @@
 <body>
   <header class="seo-header">
     <div class="seo-header-inner">
-      <a class="seo-brand" href="./">
-        <img src="assets/logo.png" alt="Logo Kallpa Triatlón" class="seo-brand-logo">
+      <a class="seo-brand" href="./studio.html">
+        <img src="assets/icons/fortaleza-social-studio-1024.png" alt="Fortaleza Social Studio" class="seo-brand-logo" style="border-radius:12px;">
         <span>
-          <span class="seo-brand-name">KALLPA &amp; BÚNKER CROSS</span>
-          <span class="seo-brand-loc">Jesús María, Lima — Perú</span>
+          <span class="seo-brand-name">Fortaleza Social Studio</span>
+          <span class="seo-brand-loc">Comunidad Fortaleza — Lima, Perú</span>
         </span>
       </a>
       <nav class="seo-header-nav" aria-label="Navegación principal">
-        <a class="seo-nav-link" href="./">Inicio</a>
+        <a class="seo-nav-link" href="./studio.html">Studio</a>
         <a class="seo-nav-link" href="./privacidad.html">Privacidad</a>
+        <a class="seo-nav-link" href="./">Web Kallpa</a>
       </nav>
     </div>
   </header>
@@ -35,55 +36,50 @@
     <section class="seo-section">
       <h1><i class="fa-solid fa-file-contract" aria-hidden="true"></i> Términos de Servicio</h1>
       <p>Última actualización: 22 de diciembre de 2026.</p>
-      <p>Los presentes Términos de Servicio regulan el acceso y uso del portal informativo <strong>https://info.comunidadfortaleza.com/</strong> y de la herramienta de gestión de contenido <strong>Kallpa Triatlon Studio</strong>, operados por <strong>KALLPA TRIATLON S.A.C.</strong> (Jesús María, Lima, Perú).</p>
+      <p>Estos Términos de Servicio regulan el uso de <strong>Fortaleza Social Studio</strong> (accesible desde <strong>https://info.comunidadfortaleza.com/studio.html</strong>), una plataforma web multi-cliente operada por <strong>Comunidad Fortaleza / KALLPA TRIATLON S.A.C.</strong> para negocios, marcas, gimnasios, restaurantes, boutiques y creadores externos.</p>
     </section>
 
     <section class="seo-section">
-      <h2>1. Objeto del servicio</h2>
-      <p>El portal informa sobre los programas deportivos, horarios, sedes y promociones vigentes de Kallpa Natación &amp; Triatlón (Colegio Teresa González de Fanning) y Búnker Cross (Av. Talara 450, Jesús María). <strong>Kallpa Triatlon Studio</strong> es una aplicación interna autorizada para conectar la cuenta oficial de TikTok de la organización con el fin de gestionar borradores, publicar videos y consultar los videos propios de la cuenta autorizada.</p>
+      <h2>1. Descripción del servicio</h2>
+      <p>Fortaleza Social Studio permite a cualquier usuario o empresa cliente crear su propia cuenta independiente, conectar voluntariamente su cuenta de TikTok mediante OAuth oficial, visualizar una auditoría automática de sus videos públicos y hashtags, y enviar borradores de video hacia la bandeja de su aplicación móvil de TikTok.</p>
     </section>
 
     <section class="seo-section">
-      <h2>2. Integración con TikTok API</h2>
-      <p>El uso de la integración con TikTok está sujeto a las condiciones y políticas oficiales de TikTok for Developers. Al autorizar la aplicación mediante TikTok Login Kit, el titular de la cuenta otorga acceso únicamente a los permisos que apruebe explícitamente:</p>
+      <h2>2. Integración con TikTok API y permisos</h2>
+      <p>El uso de la integración con TikTok está sujeto a las políticas oficiales de TikTok for Developers. Al autorizar la conexión mediante Login Kit, cada usuario otorga únicamente los permisos solicitados en la pantalla de consentimiento:</p>
       <div class="info-panel">
         <ul>
-          <li><strong><code>user.info.basic</code>:</strong> lectura de datos básicos del perfil autorizado (open_id, avatar y nombre visible).</li>
-          <li><strong><code>video.upload</code> y <code>video.publish</code>:</strong> subida de borradores y publicación directa de videos autorizados por el usuario.</li>
-          <li><strong><code>video.list</code>:</strong> lectura de la lista y metadatos básicos de los videos públicos propios de la cuenta conectada.</li>
+          <li><strong><code>user.info.basic</code>:</strong> lectura de datos básicos del perfil autorizado (<code>open_id</code>, avatar y nombre visible).</li>
+          <li><strong><code>video.list</code>:</strong> lectura de videos públicos, descripciones, hashtags y métricas básicas para generar la auditoría del usuario.</li>
+          <li><strong><code>video.upload</code>:</strong> carga de videos como borradores (<em>Inbox</em>) para revisión y publicación final por el titular en la app de TikTok.</li>
         </ul>
       </div>
-      <p style="margin-top:14px;">El usuario mantiene el control total sobre sus publicaciones y puede revocar el acceso en cualquier momento desde la configuración de seguridad y permisos de su cuenta de TikTok.</p>
+      <p style="margin-top:14px;">Cada usuario conserva control absoluto sobre su cuenta y puede revocar el acceso en cualquier momento desde TikTok o desde el botón «Desconectar TikTok» dentro de su panel.</p>
     </section>
 
     <section class="seo-section">
-      <h2>3. Uso permitido y contenido</h2>
-      <p>Los usuarios y operadores autorizados se comprometen a publicar únicamente contenido original o con derechos vigentes, respetando las Normas de la Comunidad de TikTok y la legislación peruana aplicable. Queda prohibido el uso de la aplicación para actividades ilícitas, spam o suplantación de identidad.</p>
+      <h2>3. Cuentas de usuario y contenido</h2>
+      <p>Cada cliente es responsable de mantener la confidencialidad de sus credenciales y de contar con los derechos sobre los videos que sube. Queda prohibido el uso de la plataforma para spam, suplantación, contenido ilegal o violaciones a las Normas de la Comunidad de TikTok.</p>
     </section>
 
     <section class="seo-section">
-      <h2>4. Tarifas, horarios y disponibilidad</h2>
-      <p>Los precios, horarios y promociones mostrados en el sitio web tienen carácter informativo y están sujetos a disponibilidad de vacantes al confirmar por WhatsApp oficial (+51 955 882 306 / +51 992 272 521). Las funciones de la herramienta pueden ajustarse o suspenderse por mantenimiento técnico o cambios en las API de terceros.</p>
+      <h2>4. Disponibilidad y limitación de responsabilidad</h2>
+      <p>El servicio se ofrece «tal cual», sujeto a límites técnicos y cuotas de las API de terceros (como TikTok y Supabase). Podemos actualizar estos términos para reflejar nuevas funciones o requisitos legales.</p>
     </section>
 
     <section class="seo-section">
-      <h2>5. Propiedad intelectual y limitación de responsabilidad</h2>
-      <p>Las marcas, logotipos, fotografías y materiales de Kallpa &amp; Búnker Cross pertenecen a KALLPA TRIATLON S.A.C. El servicio se ofrece «tal cual», sin garantías de disponibilidad ininterrumpida frente a fallas externas de red o de plataformas de terceros.</p>
-    </section>
-
-    <section class="seo-section">
-      <h2>6. Contacto y modificaciones</h2>
-      <p>Podemos actualizar estos términos para reflejar mejoras técnicas o requisitos legales. Para consultas sobre estos términos o sobre la aplicación Kallpa Triatlon Studio, escríbenos a <a href="mailto:luispelaez42a@gmail.com">luispelaez42a@gmail.com</a> o vía WhatsApp al +51 955 882 306.</p>
+      <h2>5. Contacto</h2>
+      <p>Para soporte, consultas comerciales o eliminación de cuenta, escríbenos a <a href="mailto:luispelaez42a@gmail.com">luispelaez42a@gmail.com</a>.</p>
     </section>
   </main>
 
   <footer class="seo-footer">
     <div class="seo-footer-links">
-      <a href="./">Inicio</a>
+      <a href="./studio.html">Fortaleza Social Studio</a>
       <a href="./terminos.html">Términos de Servicio</a>
       <a href="./privacidad.html">Política de Privacidad</a>
     </div>
-    <p>&copy; 2026 KALLPA TRIATLON S.A.C. — Av. Talara 450, Jesús María, Lima, Perú.</p>
+    <p>&copy; 2026 Comunidad Fortaleza / KALLPA TRIATLON S.A.C. — Lima, Perú.</p>
   </footer>
 </body>
 </html>

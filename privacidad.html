@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Política de Privacidad | Kallpa Triatlón S.A.C. &amp; Kallpa Triatlon Studio</title>
-  <meta name="description" content="Política de privacidad y tratamiento de datos del sitio web info.comunidadfortaleza.com y de Kallpa Triatlon Studio con TikTok API.">
+  <title>Política de Privacidad | Fortaleza Social Studio</title>
+  <meta name="description" content="Política de privacidad y aislamiento de datos multi-cliente en Fortaleza Social Studio y su integración con TikTok API.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://info.comunidadfortaleza.com/privacidad.html">
-  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="icon" type="image/png" href="assets/icons/fortaleza-social-studio-1024.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -17,16 +17,17 @@
 <body>
   <header class="seo-header">
     <div class="seo-header-inner">
-      <a class="seo-brand" href="./">
-        <img src="assets/logo.png" alt="Logo Kallpa Triatlón" class="seo-brand-logo">
+      <a class="seo-brand" href="./studio.html">
+        <img src="assets/icons/fortaleza-social-studio-1024.png" alt="Fortaleza Social Studio" class="seo-brand-logo" style="border-radius:12px;">
         <span>
-          <span class="seo-brand-name">KALLPA &amp; BÚNKER CROSS</span>
-          <span class="seo-brand-loc">Jesús María, Lima — Perú</span>
+          <span class="seo-brand-name">Fortaleza Social Studio</span>
+          <span class="seo-brand-loc">Comunidad Fortaleza — Lima, Perú</span>
         </span>
       </a>
       <nav class="seo-header-nav" aria-label="Navegación principal">
-        <a class="seo-nav-link" href="./">Inicio</a>
+        <a class="seo-nav-link" href="./studio.html">Studio</a>
         <a class="seo-nav-link" href="./terminos.html">Términos</a>
+        <a class="seo-nav-link" href="./">Web Kallpa</a>
       </nav>
     </div>
   </header>
@@ -35,56 +36,51 @@
     <section class="seo-section">
       <h1><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Política de Privacidad</h1>
       <p>Última actualización: 22 de diciembre de 2026.</p>
-      <p><strong>KALLPA TRIATLON S.A.C.</strong> (Jesús María, Lima, Perú) respeta la privacidad de sus visitantes y de los titulares de cuentas que autorizan la aplicación interna <strong>Kallpa Triatlon Studio</strong> en <strong>https://info.comunidadfortaleza.com/</strong>.</p>
+      <p>En <strong>Fortaleza Social Studio</strong> (operado por <strong>Comunidad Fortaleza / KALLPA TRIATLON S.A.C.</strong>, Lima, Perú) protegemos la privacidad de todos los negocios, agencias y creadores externos que utilizan nuestra plataforma.</p>
     </section>
 
     <section class="seo-section">
-      <h2>1. Datos que recopilamos</h2>
+      <h2>1. Datos que recopilamos por usuario</h2>
       <div class="info-panel">
         <ul>
-          <li><strong>Navegación en la web:</strong> eventos técnicos y de medición mediante TikTok Pixel (vistas de página, programas consultados e intención de contacto por WhatsApp) para mejorar nuestras campañas publicitarias.</li>
-          <li><strong>Autorización con TikTok (OAuth):</strong> únicamente los datos incluidos en los permisos aprobados por el usuario: perfil básico (<code>user.info.basic</code>), tokens temporales de acceso necesarios para subir/publicar videos (<code>video.upload</code>, <code>video.publish</code>) y lista de videos públicos propios (<code>video.list</code>).</li>
-          <li><strong>Contacto voluntario:</strong> los mensajes que el usuario decide enviarnos directamente por WhatsApp o correo electrónico.</li>
+          <li><strong>Cuenta en la plataforma:</strong> correo electrónico y credenciales cifradas administradas por Supabase Auth.</li>
+          <li><strong>Datos de TikTok autorizados vía OAuth:</strong> únicamente perfil básico (<code>user.info.basic</code>), tokens temporales de acceso para operar la sesión en el servidor, lista de videos públicos para generar la auditoría (<code>video.list</code>) e historial de IDs de borradores subidos (<code>video.upload</code>).</li>
+          <li><strong>Videos:</strong> los archivos enviados desde el panel se transmiten en memoria directamente hacia la API oficial de TikTok y no se almacenan permanentemente en nuestros servidores.</li>
         </ul>
       </div>
     </section>
 
     <section class="seo-section">
-      <h2>2. Finalidad del tratamiento</h2>
-      <p>Utilizamos los datos exclusivamente para:</p>
+      <h2>2. Aislamiento multi-cliente y seguridad</h2>
+      <p>Cada usuario opera dentro de su propio espacio aislado mediante <strong>Row Level Security (RLS)</strong> en Postgres. Los tokens OAuth de TikTok se almacenan exclusivamente en tablas privadas inaccesibles desde el navegador y nunca se comparten entre cuentas ni se venden a terceros.</p>
+    </section>
+
+    <section class="seo-section">
+      <h2>3. Conservación, revocación y eliminación de datos</h2>
+      <p>Conservamos tu conexión de TikTok y tu historial únicamente mientras mantengas activa tu cuenta. Puedes:</p>
       <div class="info-panel">
         <ul>
-          <li>Responder consultas e inscripciones a nuestros programas deportivos.</li>
-          <li>Subir borradores, publicar contenido autorizado y revisar el catálogo de videos propios de TikTok en Kallpa Triatlon Studio.</li>
-          <li>Medir y optimizar el rendimiento de nuestras páginas y campañas digitales.</li>
+          <li>Pulsar <strong>«Desconectar TikTok»</strong> en tu panel para borrar los tokens guardados al instante.</li>
+          <li>Pulsar <strong>«Eliminar mis datos»</strong> para purgar tu conexión, estados OAuth e historial de envíos.</li>
+          <li>Revocar permisos directamente desde la configuración de seguridad de tu cuenta en TikTok.</li>
         </ul>
       </div>
-      <p style="margin-top:14px;"><strong>No vendemos, alquilamos ni comercializamos datos personales</strong> con terceros.</p>
+      <p style="margin-top:14px;">Para solicitar la eliminación completa de tu cuenta de usuario, escríbenos a <a href="mailto:luispelaez42a@gmail.com">luispelaez42a@gmail.com</a>.</p>
     </section>
 
     <section class="seo-section">
-      <h2>3. Almacenamiento, seguridad y conservación</h2>
-      <p>Los tokens de autorización de TikTok se utilizan únicamente mientras la sesión autorizada permanezca activa y nunca se exponen en código público del navegador. Los datos de medición publicitaria siguen las políticas de retención de TikTok. Conservamos la información solo durante el tiempo necesario para cumplir las finalidades indicadas o hasta que el titular solicite su eliminación.</p>
-    </section>
-
-    <section class="seo-section">
-      <h2>4. Derechos del titular y revocación de acceso</h2>
-      <p>Puedes revocar los permisos otorgados a <strong>Kallpa Triatlon Studio</strong> en cualquier momento desde la sección de <em>Seguridad y permisos / Administrar permisos de aplicaciones</em> dentro de tu cuenta de TikTok. Para solicitar acceso, rectificación o eliminación de tus datos, escríbenos a <a href="mailto:luispelaez42a@gmail.com">luispelaez42a@gmail.com</a> o por WhatsApp al +51 955 882 306.</p>
-    </section>
-
-    <section class="seo-section">
-      <h2>5. Cambios a esta política</h2>
-      <p>Cualquier modificación relevante será publicada en esta misma dirección con su fecha de última actualización.</p>
+      <h2>4. Cambios a esta política</h2>
+      <p>Cualquier actualización se publicará en esta misma página con su fecha correspondiente.</p>
     </section>
   </main>
 
   <footer class="seo-footer">
     <div class="seo-footer-links">
-      <a href="./">Inicio</a>
+      <a href="./studio.html">Fortaleza Social Studio</a>
       <a href="./terminos.html">Términos de Servicio</a>
       <a href="./privacidad.html">Política de Privacidad</a>
     </div>
-    <p>&copy; 2026 KALLPA TRIATLON S.A.C. — Av. Talara 450, Jesús María, Lima, Perú.</p>
+    <p>&copy; 2026 Comunidad Fortaleza / KALLPA TRIATLON S.A.C. — Lima, Perú.</p>
   </footer>
 </body>
 </html>
