@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Autorización TikTok | Kallpa Triatlon Studio</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="seo-pages.css">
+</head>
+<body>
+  <main class="seo-main" style="max-width:640px; padding-top:64px;">
+    <section class="seo-section" style="text-align:center;">
+      <img src="assets/logo.png" alt="Logo Kallpa Triatlón" style="width:72px;height:72px;border-radius:50%;margin-bottom:16px;border:2px solid #00d2ff;">
+      <h1>Autorización de TikTok</h1>
+      <p id="status-msg">Procesando respuesta de autorización...</p>
+      <div class="info-panel" id="code-panel" hidden style="text-align:left; margin-top:16px; word-break:break-all;">
+        <p style="margin-bottom:8px;"><strong>Código temporal recibido:</strong></p>
+        <code id="oauth-code" style="color:#00d2ff;"></code>
+        <p style="margin-top:12px; font-size:0.86rem; color:#94a3b8;">Copia este código únicamente en tu herramienta local autorizada de Kallpa Triatlon Studio.</p>
+      </div>
+      <div class="seo-cta-row" style="justify-content:center; margin-top:20px;">
+        <button type="button" id="copy-btn" class="btn-wa-primary" hidden>Copiar código</button>
+        <a class="btn-secondary-outline" href="./">Volver a Kallpa</a>
+      </div>
+    </section>
+  </main>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+    const error = params.get('error');
+    const errorDesc = params.get('error_description');
+    const msg = document.getElementById('status-msg');
+    if (error) {
+      msg.textContent = `Autorización cancelada o rechazada: ${errorDesc || error}`;
+    } else if (code) {
+      msg.textContent = 'Conexión completada. No cierres esta ventana hasta copiar el código en tu herramienta.';
+      document.getElementById('oauth-code').textContent = code;
+      document.getElementById('code-panel').hidden = false;
+      const copyBtn = document.getElementById('copy-btn');
+      copyBtn.hidden = false;
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(code);
+          copyBtn.textContent = 'Código copiado';
+        } catch {
+          copyBtn.textContent = 'Selecciona y copia arriba';
+        }
+      });
+    } else {
+      msg.textContent = 'Punto de retorno OAuth de Kallpa Triatlon Studio listo.';
+    }
+  </script>
+</body>
+</html>
