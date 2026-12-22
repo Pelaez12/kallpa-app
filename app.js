@@ -15,10 +15,10 @@ const PROMO_FLYERS_DATA = {
     image: 'assets/promo_verano_ninos.jpg',
     description: 'Mayores de 6 años • Centro formativo de alto rendimiento en piscina temperada.',
     priceOptions: [
-      { label: '8 CLASES/MES · MENSUAL', price: 'S/ 270', featured: false },
-      { label: '12 CLASES/MES · MENSUAL', price: 'S/ 330', featured: false },
-      { label: '8 CLASES/MES · X 2 MESES', price: 'S/ 500', featured: false, badge: 'PROMO VERANO' },
-      { label: '12 CLASES/MES · X 2 MESES', price: 'S/ 600', featured: true, badge: 'PROMO VERANO' }
+      { label: '8 CLASES/MES · MENSUAL', price: 'S/ 270', priceNum: 270, sku: 'KALLPA-NAT-NINO-8M', featured: false },
+      { label: '12 CLASES/MES · MENSUAL', price: 'S/ 330', priceNum: 330, sku: 'KALLPA-NAT-NINO-12M', featured: false },
+      { label: '8 CLASES/MES · X 2 MESES', price: 'S/ 500', priceNum: 500, sku: 'KALLPA-NAT-NINO-8B', featured: false, badge: 'PROMO VERANO' },
+      { label: '12 CLASES/MES · X 2 MESES', price: 'S/ 600', priceNum: 600, sku: 'KALLPA-NAT-NINO-12B', featured: true, badge: 'PROMO VERANO' }
     ],
     schedule: [
       'Lun, mié y vie · 1:00 p. m. (12 clases al mes)',
@@ -37,10 +37,10 @@ const PROMO_FLYERS_DATA = {
     image: 'assets/promo_verano_adultos.jpg',
     description: 'Clases de natación de verano para adultos en piscina temperada.',
     priceOptions: [
-      { label: '8 CLASES/MES · MENSUAL', price: 'S/ 270', featured: false },
-      { label: '12 CLASES/MES · MENSUAL', price: 'S/ 330', featured: false },
-      { label: '8 CLASES/MES · X 2 MESES', price: 'S/ 500', featured: false, badge: 'PROMO VERANO' },
-      { label: '12 CLASES/MES · X 2 MESES', price: 'S/ 600', featured: true, badge: 'PROMO VERANO' }
+      { label: '8 CLASES/MES · MENSUAL', price: 'S/ 270', priceNum: 270, sku: 'KALLPA-NAT-ADUL-8B', featured: false },
+      { label: '12 CLASES/MES · MENSUAL', price: 'S/ 330', priceNum: 330, sku: 'KALLPA-NAT-ADUL-12B', featured: false },
+      { label: '8 CLASES/MES · X 2 MESES', price: 'S/ 500', priceNum: 500, sku: 'KALLPA-NAT-ADUL-8B', featured: false, badge: 'PROMO VERANO' },
+      { label: '12 CLASES/MES · X 2 MESES', price: 'S/ 600', priceNum: 600, sku: 'KALLPA-NAT-ADUL-12B', featured: true, badge: 'PROMO VERANO' }
     ],
     schedule: [
       'Lun, mié y vie · 9:00 p. m. (12 clases al mes)',
@@ -60,10 +60,10 @@ const PROMO_FLYERS_DATA = {
     image: 'assets/promo_bunker_ox_2027.jpg',
     description: 'Gana resistencia, tonifica, sé más ágil y fuerte. Válido todo medio de pago.',
     priceOptions: [
-      { label: '1 MES (ANTES S/ 160)', price: 'S/ 140', featured: false },
-      { label: '2 MESES (ANTES S/ 270)', price: 'S/ 250', featured: false },
-      { label: '3 MESES (ANTES S/ 375)', price: 'S/ 365', featured: false, badge: 'AHORRO' },
-      { label: '6 MESES (ANTES S/ 660)', price: 'S/ 642', featured: true, badge: 'MEJOR VALOR' }
+      { label: '1 MES (ANTES S/ 160)', price: 'S/ 140', priceNum: 140, sku: 'BUNKER-GYM-1M', featured: false },
+      { label: '2 MESES (ANTES S/ 270)', price: 'S/ 250', priceNum: 250, sku: 'BUNKER-GYM-2M', featured: false },
+      { label: '3 MESES (ANTES S/ 375)', price: 'S/ 365', priceNum: 365, sku: 'BUNKER-GYM-3M', featured: false, badge: 'AHORRO' },
+      { label: '6 MESES (ANTES S/ 660)', price: 'S/ 642', priceNum: 642, sku: 'BUNKER-GYM-6M', featured: true, badge: 'MEJOR VALOR' }
     ],
     includes: [
       'CrossFit',
@@ -185,9 +185,9 @@ const PROMO_FLYERS_DATA = {
     image: 'assets/promo_atletas_juveniles.jpg',
     description: 'ATHLETIC SANS • Planificación integral para las Promesas del Deporte (Fuerza Funcional, Velocidad Reactiva y Acondicionamiento Metabólico)',
     priceOptions: [
-      { label: '1 MES', price: 'S/ 150', featured: false },
-      { label: '3 MESES', price: 'S/ 360', featured: false, badge: 'AHORRO' },
-      { label: '6 MESES', price: 'S/ 660', featured: true, badge: 'ELITE' }
+      { label: '1 MES', price: 'S/ 150', priceNum: 150, sku: 'KALLPA-JUV-1M', featured: false },
+      { label: '3 MESES', price: 'S/ 360', priceNum: 360, sku: 'KALLPA-JUV-3M', featured: false, badge: 'AHORRO' },
+      { label: '6 MESES', price: 'S/ 660', priceNum: 660, sku: 'KALLPA-JUV-6M', featured: true, badge: 'ELITE' }
     ],
     schedule: [
       'Lunes a Jueves: 4:00 PM & 5:00 PM',
@@ -273,7 +273,7 @@ function renderPromoFlyer(data) {
   ` : '';
 
   const priceOptionsHtml = data.priceOptions.map((opt) => `
-    <div class="flyer-price-card option-card ${opt.featured ? 'featured' : ''}" data-plan="${data.brand} - ${data.category} (${opt.label} x ${opt.price})">
+    <div class="flyer-price-card option-card ${opt.featured ? 'featured' : ''}" data-plan="${data.brand} - ${data.category} (${opt.label} x ${opt.price})" data-sku="${opt.sku || ''}" data-price="${opt.priceNum || ''}">
       ${opt.badge ? `<span class="flyer-badge">${opt.badge}</span>` : ''}
       <span class="flyer-price-label">${opt.label}</span>
       <span class="flyer-price-val">${opt.price}</span>
@@ -446,6 +446,7 @@ document.addEventListener('DOMContentLoaded', () => {
       contacto: 'Horarios y Sedes Jesús María | Kallpa & Búnker Cross'
     };
     if (tabTitles[key]) document.title = tabTitles[key];
+    trackTikTokTabView(key);
     navBtns.forEach(btn => {
       const active = btn.dataset.tab === key;
       btn.classList.toggle('active', active);
@@ -489,8 +490,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     const state = stateFor(activeTab);
     state.plan = card.dataset.plan;
+    state.sku = card.dataset.sku || '';
+    state.price = Number(card.dataset.price) || 0;
     state.message = makeMessage(state.plan);
     updateMessage();
+    trackTikTokPlanEvent('AddToCart', {
+      sku: state.sku || fallbackSkuForTab(activeTab),
+      name: state.plan,
+      price: state.price || fallbackPriceForSku(state.sku || fallbackSkuForTab(activeTab))
+    });
   }
   document.addEventListener('click', event => {
     const card = event.target.closest('.option-card');
@@ -511,10 +519,12 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       }
       state.plan = plan;
+      state.sku = selected?.dataset.sku || fallbackSkuForFlyer(cta.dataset.reserveFlyer);
+      state.price = Number(selected?.dataset.price) || fallbackPriceForSku(state.sku);
       state.message = makeMessage(plan);
       updateMessage();
     }
-    openWhatsApp('955882306');
+    openWhatsApp('955882306', { sku: state.sku, name: state.plan, price: state.price });
   });
   msgInput.addEventListener('input', () => { stateFor(activeTab).message = msgInput.value; });
   document.querySelectorAll('img').forEach(img => {
@@ -527,9 +537,95 @@ document.addEventListener('DOMContentLoaded', () => {
   activate(location.hash.slice(1));
 });
 
-function openWhatsApp(phone) {
+const TIKTOK_CATALOG_ITEMS = {
+  'KALLPA-NAT-NINO-12B': { name: 'Natacion de Verano Ninos - Pack 2 Meses (12 Clases por Mes)', price: 600 },
+  'KALLPA-NAT-NINO-12M': { name: 'Natacion de Verano Ninos - 12 Clases al Mes (1 Mes)', price: 330 },
+  'KALLPA-NAT-NINO-8B': { name: 'Natacion de Verano Ninos - Pack 2 Meses (8 Clases por Mes)', price: 500 },
+  'KALLPA-NAT-NINO-8M': { name: 'Natacion de Verano Ninos - 8 Clases al Mes (1 Mes)', price: 270 },
+  'KALLPA-NAT-ADUL-12B': { name: 'Natacion de Verano Adultos - Pack 2 Meses (12 Clases por Mes)', price: 600 },
+  'KALLPA-NAT-ADUL-8B': { name: 'Natacion de Verano Adultos - Pack 2 Meses (8 Clases por Mes)', price: 500 },
+  'BUNKER-GYM-1M': { name: 'Membresia Gimnasio Bunker Ox - Plan 1 Mes', price: 140 },
+  'BUNKER-GYM-2M': { name: 'Membresia Gimnasio Bunker Ox - Plan 2 Meses', price: 250 },
+  'BUNKER-GYM-3M': { name: 'Membresia Gimnasio Bunker Ox - Plan 3 Meses', price: 365 },
+  'BUNKER-GYM-6M': { name: 'Membresia Gimnasio Bunker Ox - Plan 6 Meses', price: 642 },
+  'KALLPA-JUV-1M': { name: 'Club de Atletas Juveniles - CrossFit y Funcional (1 Mes)', price: 150 },
+  'KALLPA-JUV-3M': { name: 'Club de Atletas Juveniles - Plan Ahorro 3 Meses', price: 360 },
+  'KALLPA-JUV-6M': { name: 'Club de Atletas Juveniles - Plan Elite 6 Meses', price: 660 }
+};
+
+function fallbackSkuForFlyer(flyerId) {
+  if (flyerId === 'veranoAdultos') return 'KALLPA-NAT-ADUL-12B';
+  if (flyerId === 'bunkerOx2027' || flyerId === 'bunkerGymBox' || flyerId === 'bunkerOpenBox') return 'BUNKER-GYM-1M';
+  if (flyerId === 'bunkerAtletas') return 'KALLPA-JUV-1M';
+  return 'KALLPA-NAT-NINO-12B';
+}
+
+function fallbackSkuForTab(tabKey) {
+  if (tabKey === 'atletas-juveniles') return 'KALLPA-JUV-1M';
+  if (tabKey === 'bunker' || tabKey === 'gimnasio-pers' || tabKey === 'paddle-openbox') return 'BUNKER-GYM-1M';
+  return 'KALLPA-NAT-NINO-12B';
+}
+
+function fallbackPriceForSku(sku) {
+  return TIKTOK_CATALOG_ITEMS[sku]?.price || 140;
+}
+
+function trackTikTokEvent(eventName, payload) {
+  if (typeof window.ttq?.track !== 'function') return;
+  try {
+    window.ttq.track(eventName, payload);
+  } catch { /* Keep UI unaffected if analytics is blocked. */ }
+}
+
+function trackTikTokPlanEvent(eventName, info = {}) {
+  const sku = info.sku && TIKTOK_CATALOG_ITEMS[info.sku] ? info.sku : 'KALLPA-NAT-NINO-12B';
+  const meta = TIKTOK_CATALOG_ITEMS[sku];
+  const price = Number(info.price) || meta.price;
+  trackTikTokEvent(eventName, {
+    contents: [{
+      content_id: sku,
+      content_type: 'product',
+      content_name: info.name || meta.name,
+      quantity: 1,
+      price
+    }],
+    value: price,
+    currency: 'PEN'
+  });
+}
+
+function trackTikTokTabView(tabKey) {
+  const skuMap = {
+    'verano-2026': ['KALLPA-NAT-NINO-12B', 'KALLPA-NAT-ADUL-12B', 'BUNKER-GYM-1M'],
+    promociones: ['KALLPA-NAT-NINO-12B', 'KALLPA-NAT-ADUL-12B', 'BUNKER-GYM-1M'],
+    natacion: ['KALLPA-NAT-NINO-12B'],
+    kallpa: ['KALLPA-NAT-NINO-12B'],
+    'natacion-pers': ['KALLPA-NAT-NINO-12B'],
+    bunker: ['BUNKER-GYM-1M'],
+    'gimnasio-pers': ['BUNKER-GYM-1M'],
+    'paddle-openbox': ['BUNKER-GYM-1M'],
+    'atletas-juveniles': ['KALLPA-JUV-1M']
+  };
+  const skus = skuMap[tabKey];
+  if (!skus) return;
+  const contents = skus.map(id => ({
+    content_id: id,
+    content_type: 'product',
+    content_name: TIKTOK_CATALOG_ITEMS[id].name,
+    quantity: 1,
+    price: TIKTOK_CATALOG_ITEMS[id].price
+  }));
+  const value = contents.reduce((sum, item) => sum + item.price, 0);
+  trackTikTokEvent('ViewContent', { contents, value, currency: 'PEN' });
+}
+
+function openWhatsApp(phone, planInfo) {
   const input = document.getElementById('custom-msg-input');
   const message = input?.value.trim() || '¡Hola! Quisiera más información sobre los programas de Kallpa & Búnker Cross.';
+  const activeTabKey = location.hash.slice(1) || 'verano-2026';
+  const info = planInfo?.sku ? planInfo : { sku: fallbackSkuForTab(activeTabKey), name: message.slice(0, 120) };
+  trackTikTokPlanEvent('InitiateCheckout', info);
+  trackTikTokPlanEvent('Contact', info);
   const digits = String(phone).replace(/\D/g, '');
   const number = digits.length === 9 ? `51${digits}` : digits;
   window.open(`https://wa.me/${number}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
