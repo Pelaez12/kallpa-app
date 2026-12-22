@@ -2860,3 +2860,96 @@ p { text-wrap: pretty; }
     min-height: 32px;
   }
 }
+
+/* Sticky Mobile WhatsApp CTA Bar & Paid Ad Landing Mode */
+.app-viewport {
+  padding-bottom: 84px;
+}
+
+.sticky-wa-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: rgba(10, 14, 23, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(37, 211, 102, 0.45);
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.55);
+}
+
+.sticky-wa-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.sticky-wa-copy strong {
+  color: #f8fafc;
+  font-family: var(--font-heading);
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sticky-wa-copy span {
+  color: #94a3b8;
+  font-size: 0.72rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sticky-wa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 12px;
+  background: #25d366;
+  color: #04130a;
+  font-family: var(--font-heading);
+  font-size: 0.86rem;
+  font-weight: 900;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(37, 211, 102, 0.35);
+}
+
+.sticky-wa-btn:hover,
+.sticky-wa-btn:focus-visible {
+  background: #34e073;
+  outline: 2px solid #f8fafc;
+  outline-offset: 2px;
+}
+
+.ad-landing-mode .header-socials,
+.ad-landing-mode #install-banner,
+.ad-landing-mode.ad-focus-juveniles .smart-banner-section {
+  display: none !important;
+}
+
+@media (min-width: 900px) {
+  .sticky-wa-bar {
+    max-width: 1080px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 1px solid rgba(37, 211, 102, 0.3);
+    border-right: 1px solid rgba(37, 211, 102, 0.3);
+    border-radius: 14px 14px 0 0;
+  }
+}

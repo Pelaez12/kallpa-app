@@ -1,21 +1,10 @@
 /* Increment this version when changing the offline application shell. */
-const CACHE = 'kallpa-v3';
+const CACHE = 'kallpa-v4';
 const ROOT = new URL('./', self.location.href);
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './pwa.js',
-  './manifest.webmanifest', './assets/logo.png', './assets/muay-thai-mujeres.png',
-  './assets/icons/icon-192.png', './assets/icons/icon-512.png',
-  './assets/promo_natacion_integral.jpg', './assets/promo_bunker_cross.png',
-  './assets/club_nadadores_kallpa.jpg', './assets/promo_atletas_juveniles.jpg',
-  './assets/contacto_jesus_maria.png', './assets/flyer_triatlon.jpg',
-  './assets/banner_verano_2026.png', './assets/icon_sol_verano.png',
-  './assets/promo_verano_ninos.jpg',
-  './assets/promo_verano_adultos.jpg', './assets/promo_bunker_ox_2027.jpg',
-  './assets/galeria_fachada_bunker.jpg', './assets/galeria_piscina_grupal.jpg',
-  './assets/galeria_piscina_alumna.jpg', './assets/galeria_piscina_tecnica.jpg',
-  './assets/galeria_bunker_flexibilidad.jpg', './assets/galeria_nadadora_piscina.jpg',
-  './assets/pay_visa.png', './assets/pay_mastercard.png',
-  './assets/pay_yape.png', './assets/pay_plin.png'
+  './manifest.webmanifest',
+  './assets/icons/icon-192.png', './assets/icons/icon-512.png'
 ].map(path => new URL(path, ROOT).href);
 
 self.addEventListener('install', event => {
@@ -39,7 +28,8 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || url.origin !== ROOT.origin) return;
   const shellUrl = new URL(url.href);
   shellUrl.search = '';
-  if (request.mode !== 'navigate' && !SHELL.includes(shellUrl.href)) return;
+  const isRuntimeAsset = url.pathname.includes('/assets/');
+  if (request.mode !== 'navigate' && !SHELL.includes(shellUrl.href) && !isRuntimeAsset) return;
   if (request.mode === 'navigate' && ![ROOT.pathname, `${ROOT.pathname}index.html`].includes(url.pathname)) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);

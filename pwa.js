@@ -96,5 +96,9 @@
     }
   }
 
-  init();
+  if (document.readyState === 'complete') {
+    setTimeout(init, 1500);
+  } else {
+    window.addEventListener('load', () => setTimeout(init, 1500), { once: true });
+  }
 })();

@@ -22,7 +22,8 @@ const PROMO_FLYERS_DATA = {
     ],
     schedule: [
       'Lun, mié y vie · 1:00 p. m. (12 clases al mes)',
-      'Mar y jue · 1:00 p. m. (8 clases al mes)'
+      'Mar y jue · 1:00 p. m. (8 clases al mes)',
+      'Sede: Piscina Temperada Col. Teresa González de Fanning, Jesús María'
     ],
     ctaText: 'Haz clic aquí para consultar esta promoción',
     ctaSubtext: 'Abrir WhatsApp • Natación Verano Niños'
@@ -45,7 +46,8 @@ const PROMO_FLYERS_DATA = {
     schedule: [
       'Lun, mié y vie · 9:00 p. m. (12 clases al mes)',
       'Mar y jue · 9:00 p. m. (8 clases al mes)',
-      'Sáb · 1:00 p. m. / Dom · 9:00 a. m.'
+      'Sáb · 1:00 p. m. / Dom · 9:00 a. m.',
+      'Sede: Piscina Temperada Col. Teresa González de Fanning, Jesús María'
     ],
     ctaText: 'Haz clic aquí para consultar esta promoción',
     ctaSubtext: 'Abrir WhatsApp • Natación Verano Adultos'
@@ -69,7 +71,8 @@ const PROMO_FLYERS_DATA = {
       'CrossFit',
       'Hyrox',
       'Natación',
-      'Todo medio de pago'
+      'Todo medio de pago',
+      'Sede: Av. Talara 450, Jesús María'
     ],
     ctaText: 'Haz clic aquí para consultar esta promoción',
     ctaSubtext: 'Abrir WhatsApp • Búnker OX 2027'
@@ -174,25 +177,24 @@ const PROMO_FLYERS_DATA = {
     ctaSubtext: 'Abrir WhatsApp • Gimnasio Libre OpenBox'
   },
   bunkerAtletas: {
-  },
-  bunkerAtletas: {
     id: 'bunkerAtletas',
     brand: 'GYMBOX BÚNKER',
     accentColor: '#ff5a1f',
     themeClass: 'bunker-flyer-theme',
-    category: 'ATLETAS JUVENILES',
-    title: 'ELITE TRAINING CAMP',
+    category: 'CLUB DE ATLETAS JUVENILES · MENORES',
+    title: 'CROSSFIT Y FUNCIONAL — VACACIONES ÚTILES',
     image: 'assets/promo_atletas_juveniles.jpg',
-    description: 'ATHLETIC SANS • Planificación integral para las Promesas del Deporte (Fuerza Funcional, Velocidad Reactiva y Acondicionamiento Metabólico)',
+    description: 'Entrenamiento guiado de CrossFit y Funcional para menores en Av. Talara 450, Jesús María (fuerza funcional, velocidad, coordinación y disciplina).',
     priceOptions: [
       { label: '1 MES', price: 'S/ 150', priceNum: 150, sku: 'KALLPA-JUV-1M', featured: false },
       { label: '3 MESES', price: 'S/ 360', priceNum: 360, sku: 'KALLPA-JUV-3M', featured: false, badge: 'AHORRO' },
       { label: '6 MESES', price: 'S/ 660', priceNum: 660, sku: 'KALLPA-JUV-6M', featured: true, badge: 'ELITE' }
     ],
     schedule: [
-      'Lunes a Jueves: 4:00 PM & 5:00 PM',
-      'Lunes: Tren Inferior | Martes: Tren Superior',
-      'Miércoles: Velocidad & Potencia | Jueves: Técnica & Trote'
+      'Turnos mañana: 9:00 a. m. y 10:00 a. m.',
+      'Turnos tarde: 3:00 p. m. y 5:00 p. m.',
+      'Turno avanzados: 4:00 p. m.',
+      'Sede: Av. Talara 450, Jesús María'
     ],
     includes: [
       'Activation Warm up',
@@ -200,8 +202,8 @@ const PROMO_FLYERS_DATA = {
       'Strength & Technique',
       'Metcon (W.O.D)'
     ],
-    ctaText: 'Haz clic aquí para consultar por WhatsApp',
-    ctaSubtext: 'Abrir WhatsApp • Atletas Juveniles'
+    ctaText: 'Consultar vacantes y horarios por WhatsApp',
+    ctaSubtext: 'Respuesta directa • 955 882 306'
   },
   kallpaNatacion: {
     id: 'kallpaNatacion',
@@ -222,8 +224,6 @@ const PROMO_FLYERS_DATA = {
     ],
     ctaText: 'Haz clic aquí para consultar por WhatsApp',
     ctaSubtext: 'Abrir WhatsApp • Kallpa Natación'
-  },
-  triatlon: {
   },
   triatlon: {
     id: 'triatlon',
@@ -265,7 +265,7 @@ function renderPromoFlyer(data) {
 
   const imageHtml = data.image ? `
     <div class="image-viewer-wrapper">
-      <img src="${data.image}" alt="${data.title}" class="promo-image" decoding="async">
+      <img src="${data.image}" alt="${data.title}" class="promo-image" loading="lazy" decoding="async">
       <button class="zoom-trigger-btn" onclick="openLightbox('${data.image}', '${data.brand} - ${data.title}')">
         <i class="fa-solid fa-expand"></i> Ver afiche completo
       </button>
@@ -381,11 +381,49 @@ document.addEventListener('DOMContentLoaded', () => {
     const subject = plan || panel.dataset.category;
     return `¡Hola! Me interesa ${subject}. Quisiera consultar los horarios, la sede y las vacantes disponibles para inscribirme.`;
   }
+  const params = new URLSearchParams(location.search);
+  const isAdTraffic = params.has('utm_source') || params.has('ttclid');
+  if (isAdTraffic) {
+    document.body.classList.add('ad-landing-mode');
+    if (location.hash.slice(1) === 'atletas-juveniles') {
+      document.body.classList.add('ad-focus-juveniles');
+    }
+  }
+  const stickyPlanEl = document.getElementById('sticky-wa-plan');
+  const stickySubEl = document.getElementById('sticky-wa-sub');
+  const stickyWaBtn = document.getElementById('sticky-wa-btn');
+  const TAB_STICKY_LABELS = {
+    'verano-2026': ['Verano 2026 • S/ 140 – S/ 270', 'Natación y Gym • Jesús María'],
+    'atletas-juveniles': ['Menores • Desde S/ 150/mes', '9am, 10am, 3pm, 4pm y 5pm'],
+    bunker: ['Gimnasio Búnker • Desde S/ 140', 'Av. Talara 450, Jesús María'],
+    natacion: ['Natación 3M • Desde S/ 750', 'Piscina Fanning + Gimnasio'],
+    kallpa: ['Natación Grupal • Desde S/ 270', 'Piscina temperada Fanning'],
+    'natacion-pers': ['Natación 1 a 1 • S/ 70/hora', 'Piscina temperada Fanning'],
+    'gimnasio-pers': ['GymBox 1 a 1 • Desde S/ 200', 'Av. Talara 450, Jesús María'],
+    triatlon: ['Triatlón • S/ 330/mes', 'Nadar + Bici + Running'],
+    'paddle-openbox': ['Paddle S/ 110 • OpenBox S/ 70', 'Consulta vacantes aquí'],
+    'muay-thai': ['Muay Thai • Desde S/ 200', 'Mar y jue 7–8 p. m.'],
+    promociones: ['Promos Kallpa & Búnker OX', 'Jesús María • WhatsApp'],
+    contacto: ['Sedes y Horarios', 'Jesús María • WhatsApp']
+  };
+  function updateStickyBar(state) {
+    if (!stickyPlanEl || !stickySubEl) return;
+    if (state?.plan) {
+      stickyPlanEl.textContent = state.plan.length > 42 ? `${state.plan.slice(0, 42)}…` : state.plan;
+      stickySubEl.textContent = 'Consulta vacantes y reserva por WhatsApp';
+      return;
+    }
+    const [title, sub] = TAB_STICKY_LABELS[activeTab] || TAB_STICKY_LABELS['verano-2026'];
+    stickyPlanEl.textContent = title;
+    stickySubEl.textContent = sub;
+  }
+  stickyWaBtn?.addEventListener('click', () => openWhatsApp('955882306'));
   function updateMessage() {
     const state = stateFor(activeTab);
     if (!state.message) state.message = makeMessage(state.plan);
     msgInput.value = state.message;
     status.textContent = state.plan ? `Plan elegido: ${state.plan}` : 'Elige un plan o consulta por el programa completo.';
+    updateStickyBar(state);
   }
   navBtns.forEach((btn, index) => {
     const key = btn.dataset.tab;
@@ -458,6 +496,9 @@ document.addEventListener('DOMContentLoaded', () => {
       panel.hidden = !active;
       panel.classList.toggle('active', active);
     });
+    if (isAdTraffic) {
+      document.body.classList.toggle('ad-focus-juveniles', key === 'atletas-juveniles');
+    }
     updateMessage();
     if (scroll) {
       document.getElementById(`panel-${key}`).scrollIntoView({ behavior: reducedMotion() ? 'instant' : 'smooth', block: 'start' });
@@ -534,7 +575,13 @@ document.addEventListener('DOMContentLoaded', () => {
       if (viewer) viewer.hidden = true;
     });
   });
-  activate(location.hash.slice(1));
+  const initialKey = location.hash.slice(1);
+  activate(initialKey, false);
+  if (initialKey || isAdTraffic) {
+    requestAnimationFrame(() => {
+      document.getElementById(`panel-${activeTab}`)?.scrollIntoView({ behavior: 'instant', block: 'start' });
+    });
+  }
 });
 
 const TIKTOK_CATALOG_ITEMS = {
@@ -632,9 +679,16 @@ function openWhatsApp(phone, planInfo) {
   const info = planInfo?.sku ? planInfo : (selectedInfo || { sku: fallbackSkuForTab(activeTabKey), name: message.slice(0, 120) });
   trackTikTokPlanEvent('InitiateCheckout', info);
   trackTikTokPlanEvent('Contact', info);
+  trackTikTokPlanEvent('ClickButton', info);
   const digits = String(phone).replace(/\D/g, '');
   const number = digits.length === 9 ? `51${digits}` : digits;
-  window.open(`https://wa.me/${number}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+  const waUrl = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+  const isMobileOrWebView = /Android|iPhone|iPad|iPod|TikTok|BytedanceWebview|musical_ly|Instagram|FBAN|FBAV/i.test(navigator.userAgent);
+  if (isMobileOrWebView) {
+    setTimeout(() => { window.location.assign(waUrl); }, 150);
+  } else {
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+  }
 }
 function selectNumberAndReserve(phone) { openWhatsApp(phone); }
 
