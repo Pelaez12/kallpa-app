@@ -823,7 +823,7 @@
           </a>
         </div>
         <div class="map-embed-frame">
-          <iframe title="Ubicación de Academia de Natación Kallpa Triatlón en Google Maps" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3901.604345820127!2d-77.04777982493863!3d-12.070720888167786!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9105c98bcd1d29eb%3A0xa5c76c0ca4e061c8!2sAcademia%20de%20Natacion%20Kallpa%20Triatlon!5e0!3m2!1ses-419!2spe!4v1797895280458!5m2!1ses-419!2spe" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <iframe title="Ubicación de Academia de Natación Kallpa Triatlón en Google Maps" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3901.604345820127!2d-77.04777982493863!3d-12.070720888167786!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9105c98bcd1d29eb%3A0xa5c76c0ca4e061c8!2sAcademia%20de%20Natacion%20Kallpa%20Triatlon!5e0!3m2!1ses-419!2spe!4v1797895280458!5m2!1ses-419!2spe" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
         </div>
       </section>
 
@@ -966,19 +966,18 @@
     </main>
 
     <section class="pwa-tools" aria-labelledby="pwa-title">
-      <h2 id="pwa-title">Lleva Kallpa contigo</h2>
-      <p>Instala la app para acceder a los programas desde tu pantalla de inicio.</p>
+      <div class="pwa-tools-body">
+        <img src="assets/icons/icon-192.png" alt="" class="pwa-tools-icon" width="48" height="48" decoding="async">
+        <div class="pwa-tools-copy">
+          <h2 id="pwa-title">Lleva Kallpa contigo</h2>
+          <p>Instala la app en tu celular para ver programas, horarios y precios desde tu pantalla de inicio.</p>
+        </div>
+      </div>
       <div class="pwa-actions">
-        <button id="install-app" class="pwa-button" type="button">Instalar Kallpa</button>
+        <button id="install-app" class="pwa-button" type="button"><i class="fa-solid fa-download" aria-hidden="true"></i> Instalar Kallpa</button>
         <button id="update-app" class="pwa-button secondary" type="button" hidden>Actualizar app</button>
       </div>
-      <p id="pwa-status" role="status" aria-live="polite"></p>
-      <h3>Avisos de promociones</h3>
-      <p id="notification-status" role="status" aria-live="polite">Comprobando disponibilidad de notificaciones…</p>
-      <div class="pwa-actions">
-        <button id="enable-notifications" class="pwa-button secondary" type="button" hidden>Activar notificaciones</button>
-        <button id="disable-notifications" class="pwa-button secondary" type="button" hidden>Desactivar notificaciones</button>
-      </div>
+      <p id="pwa-status" class="pwa-status-text" role="status" aria-live="polite"></p>
     </section>
     <!-- Footer -->
     <footer class="app-footer">
@@ -993,10 +992,10 @@
   </div>
 
   <aside id="install-banner" class="install-banner" aria-label="Instalar Kallpa" hidden>
-    <img src="assets/icons/icon-192.png" alt="" width="44" height="44">
-    <div class="install-banner-copy"><strong>Kallpa en tu celular</strong>Accede a clases, precios y horarios.</div>
-    <button id="banner-install" class="pwa-button" type="button">Instalar</button>
-    <button id="dismiss-install" class="dismiss-install" type="button" aria-label="Cerrar aviso de instalación">×</button>
+    <img src="assets/icons/icon-192.png" alt="" width="38" height="38">
+    <div class="install-banner-copy"><strong>Instalar Kallpa</strong><span>Acceso rápido en tu celular</span></div>
+    <button id="banner-install" class="pwa-button install-banner-btn" type="button">Instalar</button>
+    <button id="dismiss-install" class="dismiss-install" type="button" aria-label="Cerrar aviso de instalación">&times;</button>
   </aside>
   <!-- Lightbox Modal for High-Res Image Zoom -->
   <div id="lightbox-modal" class="lightbox-modal" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" aria-hidden="true" onclick="closeLightbox()">

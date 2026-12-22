@@ -2558,3 +2558,283 @@ p { text-wrap: pretty; }
     height: 280px;
   }
 }
+
+/* ==========================================================================
+   MOBILE VISUAL POLISH & NATIVE PWA-ONLY INSTALL EXPERIENCE
+   ========================================================================== */
+
+/* Move "Ver afiche completo" cleanly below the image so no flyer text/price is covered */
+.image-viewer-wrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.zoom-trigger-btn {
+  position: static;
+  width: 100%;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 0;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(9, 15, 28, 0.94);
+  backdrop-filter: none;
+  color: #e2e8f0;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.zoom-trigger-btn:hover {
+  background: rgba(0, 210, 255, 0.16);
+  color: var(--accent-cyan);
+  border-top-color: rgba(0, 210, 255, 0.45);
+}
+
+.summer-flyers-grid .promo-flyer-card .image-viewer-wrapper {
+  aspect-ratio: auto;
+}
+
+.summer-flyers-grid .promo-flyer-card .promo-image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+  background: #070b14;
+}
+
+/* Clean, single-purpose Native PWA Install Card */
+.pwa-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border: 1px solid var(--border-glass);
+}
+
+.pwa-tools-body {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.pwa-tools-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.pwa-tools-copy h2 {
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+.pwa-tools-copy p {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+  color: #b9c7da;
+}
+
+.pwa-tools .pwa-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pwa-status-text:empty {
+  display: none;
+  margin: 0;
+}
+
+.pwa-status-text {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--accent-cyan);
+}
+
+@media (min-width: 720px) {
+  .pwa-tools {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .pwa-tools .pwa-actions {
+    flex-shrink: 0;
+  }
+}
+
+/* Sleek, compact floating install banner (fits cleanly even at 320px) */
+.install-banner {
+  bottom: max(12px, env(safe-area-inset-bottom));
+  width: min(460px, calc(100% - 20px));
+  padding: 10px 10px 10px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(0, 210, 255, 0.45);
+  background: rgba(19, 27, 46, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.install-banner img {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.install-banner-copy {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.74rem;
+  color: #cbd5e1;
+  line-height: 1.25;
+}
+
+.install-banner-copy strong {
+  display: block;
+  font-size: 0.86rem;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.install-banner-copy span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.install-banner-btn {
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dismiss-install {
+  min-width: 36px;
+  min-height: 36px;
+  font-size: 1.35rem;
+  line-height: 1;
+  color: #cbd5e1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Bigger comfortable touch targets on footer links */
+.footer-socials {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+}
+
+.footer-social-link {
+  min-height: 44px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Tighter, cleaner mobile header so banner + Summer 2026 CTA breathe above the fold */
+@media (max-width: 719px) {
+  .app-header {
+    padding: 10px 12px;
+  }
+
+  .header-content {
+    gap: 8px;
+  }
+
+  .brand-logo-wrapper {
+    width: 44px;
+    height: 44px;
+  }
+
+  .brand-title {
+    font-size: 1rem;
+  }
+
+  .brand-subtitle {
+    font-size: 0.7rem;
+  }
+
+  .header-actions {
+    gap: 6px;
+  }
+
+  .header-contacts {
+    gap: 6px;
+  }
+
+  .contact-pill-btn,
+  .social-pill-btn {
+    min-height: 36px;
+    padding: 4px 10px;
+    font-size: 0.72rem;
+  }
+
+  .main-container {
+    padding: 12px;
+    gap: 14px;
+  }
+
+  .hero-section {
+    padding: 0 4px;
+  }
+
+  .hero-headline {
+    font-size: 1.35rem;
+  }
+
+  .hero-subtext {
+    font-size: 0.85rem;
+    margin-top: 6px;
+  }
+
+  .nav-btn.nav-btn-summer {
+    min-height: 68px;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .summer-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .nav-btn.nav-btn-summer .btn-badge.summer-badge {
+    padding: 6px 12px;
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .install-banner {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 8px 8px 8px 10px;
+  }
+
+  .install-banner-btn {
+    padding: 8px 10px;
+    font-size: 0.78rem;
+  }
+
+  .dismiss-install {
+    min-width: 32px;
+    min-height: 32px;
+  }
+}

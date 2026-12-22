@@ -73,7 +73,7 @@ await context.setOffline(false);
 await page.setViewportSize({width:390,height:844});
 await page.locator('#panel-muay-thai').scrollIntoViewIfNeeded();
 await page.screenshot({path:'test-results/mobile-muay-thai.png',fullPage:true});
-await page.waitForSelector('#enable-notifications:not([hidden])');
+await page.waitForSelector('#install-app');
 await page.setViewportSize({width:1440,height:1000});
 await page.goto('http://localhost:4173/#muay-thai');
 await page.locator('#panel-muay-thai img').evaluate(img => img.decode());
