@@ -1,5 +1,5 @@
 /* Increment this version when changing the offline application shell. */
-const CACHE = 'kallpa-v2';
+const CACHE = 'kallpa-v3';
 const ROOT = new URL('./', self.location.href);
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './pwa.js',

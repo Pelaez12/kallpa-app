@@ -623,7 +623,13 @@ function openWhatsApp(phone, planInfo) {
   const input = document.getElementById('custom-msg-input');
   const message = input?.value.trim() || '¡Hola! Quisiera más información sobre los programas de Kallpa & Búnker Cross.';
   const activeTabKey = location.hash.slice(1) || 'verano-2026';
-  const info = planInfo?.sku ? planInfo : { sku: fallbackSkuForTab(activeTabKey), name: message.slice(0, 120) };
+  const selectedCard = document.querySelector('.tab-panel.active .option-card.selected');
+  const selectedInfo = selectedCard?.dataset.sku ? {
+    sku: selectedCard.dataset.sku,
+    name: selectedCard.dataset.plan || message.slice(0, 120),
+    price: Number(selectedCard.dataset.price) || fallbackPriceForSku(selectedCard.dataset.sku)
+  } : null;
+  const info = planInfo?.sku ? planInfo : (selectedInfo || { sku: fallbackSkuForTab(activeTabKey), name: message.slice(0, 120) });
   trackTikTokPlanEvent('InitiateCheckout', info);
   trackTikTokPlanEvent('Contact', info);
   const digits = String(phone).replace(/\D/g, '');
