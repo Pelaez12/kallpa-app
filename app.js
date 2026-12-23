@@ -12,7 +12,7 @@ const PROMO_FLYERS_DATA = {
     themeClass: 'kallpa-flyer-theme',
     category: 'NATACIÓN DE VERANO · NIÑAS Y NIÑOS',
     title: 'Natación de Verano — Niñas y niños',
-    image: 'assets/promo_verano_ninos.jpg',
+    image: 'assets/promo_verano_ninos.webp',
     description: 'Mayores de 6 años • Centro formativo de alto rendimiento en piscina temperada.',
     priceOptions: [
       { label: '8 CLASES/MES · MENSUAL', price: 'S/ 270', priceNum: 270, sku: 'KALLPA-NAT-NINO-8M', featured: false },
@@ -35,11 +35,11 @@ const PROMO_FLYERS_DATA = {
     themeClass: 'kallpa-flyer-theme',
     category: 'NATACIÓN DE VERANO · ADULTOS',
     title: 'Nada a tu ritmo — Natación de Verano',
-    image: 'assets/promo_verano_adultos.jpg',
+    image: 'assets/promo_verano_adultos.webp',
     description: 'Clases de natación de verano para adultos en piscina temperada.',
     priceOptions: [
-      { label: '8 CLASES/MES · MENSUAL', price: 'S/ 270', priceNum: 270, sku: 'KALLPA-NAT-ADUL-8B', featured: false },
-      { label: '12 CLASES/MES · MENSUAL', price: 'S/ 330', priceNum: 330, sku: 'KALLPA-NAT-ADUL-12B', featured: false },
+      { label: '8 CLASES/MES · MENSUAL', price: 'S/ 270', priceNum: 270, sku: 'KALLPA-NAT-ADUL-8M', featured: false },
+      { label: '12 CLASES/MES · MENSUAL', price: 'S/ 330', priceNum: 330, sku: 'KALLPA-NAT-ADUL-12M', featured: false },
       { label: '8 CLASES/MES · X 2 MESES', price: 'S/ 500', priceNum: 500, sku: 'KALLPA-NAT-ADUL-8B', featured: false, badge: 'PROMO VERANO' },
       { label: '12 CLASES/MES · X 2 MESES', price: 'S/ 600', priceNum: 600, sku: 'KALLPA-NAT-ADUL-12B', featured: true, badge: 'PROMO VERANO' }
     ],
@@ -59,7 +59,7 @@ const PROMO_FLYERS_DATA = {
     themeClass: 'bunker-flyer-theme',
     category: 'CROSSFIT • HYROX • NATACIÓN',
     title: 'Promoción x Nuevo Año 2027',
-    image: 'assets/promo_bunker_ox_2027.jpg',
+    image: 'assets/promo_bunker_ox_2027.webp',
     description: 'Gana resistencia, tonifica, sé más ágil y fuerte. Válido todo medio de pago.',
     priceOptions: [
       { label: '1 MES (ANTES S/ 160)', price: 'S/ 140', priceNum: 140, sku: 'BUNKER-GYM-1M', featured: false },
@@ -83,7 +83,7 @@ const PROMO_FLYERS_DATA = {
     themeClass: 'muay-thai-theme',
     category: 'MUAY THAI PARA MUJERES',
     title: 'Muay Thai para mujeres',
-    image: 'assets/muay-thai-mujeres.png',
+    image: 'assets/muay-thai-mujeres.webp',
     description: 'Una hora para enfocarte en ti. Anímate a practicar un deporte de contacto que puede ayudarte a controlar tus emociones. 😊',
     priceOptions: [
       { label: '8 CLASES', price: 'S/ 200', featured: false },
@@ -183,7 +183,7 @@ const PROMO_FLYERS_DATA = {
     themeClass: 'bunker-flyer-theme',
     category: 'CLUB DE ATLETAS JUVENILES · MENORES',
     title: 'CROSSFIT Y FUNCIONAL — VACACIONES ÚTILES',
-    image: 'assets/promo_atletas_juveniles.jpg',
+    image: 'assets/promo_atletas_juveniles.webp',
     description: 'Entrenamiento guiado de CrossFit y Funcional para menores en Av. Talara 450, Jesús María (fuerza funcional, velocidad, coordinación y disciplina).',
     priceOptions: [
       { label: '1 MES', price: 'S/ 150', priceNum: 150, sku: 'KALLPA-JUV-1M', featured: false },
@@ -232,7 +232,7 @@ const PROMO_FLYERS_DATA = {
     themeClass: 'triatlon-flyer-theme',
     category: 'TRIATLÓN',
     title: 'NADAR + CICLISMO + RUNNING',
-    image: 'assets/flyer_triatlon.jpg',
+    image: 'assets/flyer_triatlon.webp',
     description: 'Únete a nuestros entrenamientos para tu próxima Triatlón y cruza la meta con una guía planificada y en equipo.',
     priceOptions: [
       { label: 'PLAN MENSUAL', price: 'S/ 330', featured: false },
@@ -263,9 +263,11 @@ const PROMO_FLYERS_DATA = {
 function renderPromoFlyer(data) {
   if (!data) return '';
 
+  const imgDim = data.image && ({"assets/banner_verano_2026.webp":[1280,413],"assets/logo.webp":[192,257],"assets/icon_sol_verano.webp":[96,96],"assets/muay-thai-mujeres.webp":[960,1200],"assets/flyer_triatlon.webp":[960,717],"assets/promo_bunker_cross.webp":[960,639],"assets/promo_natacion_integral.webp":[681,1024],"assets/promo_verano_ninos.webp":[960,1280],"assets/promo_verano_adultos.webp":[960,1280],"assets/promo_bunker_ox_2027.webp":[960,1279],"assets/promo_atletas_juveniles.webp":[571,1024],"assets/club_nadadores_kallpa.webp":[805,604],"assets/contacto_jesus_maria.webp":[408,612],"assets/galeria_fachada_bunker.webp":[800,1063],"assets/galeria_piscina_grupal.webp":[800,1422],"assets/galeria_piscina_tecnica.webp":[800,1422],"assets/galeria_piscina_alumna.webp":[800,1422],"assets/galeria_bunker_flexibilidad.webp":[800,1067],"assets/galeria_nadadora_piscina.webp":[800,1423],"assets/pay_visa.webp":[240,240],"assets/pay_mastercard.webp":[240,145],"assets/pay_yape.webp":[240,240],"assets/pay_plin.webp":[240,135]})[data.image];
+  const imgSizeAttr = imgDim ? ` width="${imgDim[0]}" height="${imgDim[1]}"` : '';
   const imageHtml = data.image ? `
     <div class="image-viewer-wrapper">
-      <img src="${data.image}" alt="${data.title}" class="promo-image" loading="lazy" decoding="async">
+      <img src="${data.image}" alt="${data.title}" class="promo-image"${imgSizeAttr} loading="lazy" decoding="async">
       <button class="zoom-trigger-btn" onclick="openLightbox('${data.image}', '${data.brand} - ${data.title}')">
         <i class="fa-solid fa-expand"></i> Ver afiche completo
       </button>
@@ -625,8 +627,9 @@ function trackTikTokEvent(eventName, payload) {
 }
 
 function trackTikTokPlanEvent(eventName, info = {}) {
-  const sku = info.sku && TIKTOK_CATALOG_ITEMS[info.sku] ? info.sku : 'KALLPA-NAT-NINO-12B';
-  const meta = TIKTOK_CATALOG_ITEMS[sku];
+  const catalogMeta = info.sku ? TIKTOK_CATALOG_ITEMS[info.sku] : null;
+  const sku = info.sku || 'KALLPA-NAT-NINO-12B';
+  const meta = catalogMeta || TIKTOK_CATALOG_ITEMS['KALLPA-NAT-NINO-12B'];
   const price = Number(info.price) || meta.price;
   trackTikTokEvent(eventName, {
     contents: [{

@@ -7,7 +7,7 @@ import webpush from 'web-push';
 import { createTikTokStudioHandler } from './tiktok-studio.mjs';
 
 const ROOT = fileURLToPath(new URL('./', import.meta.url));
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.xml': 'application/xml', '.txt': 'text/plain' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.xml': 'application/xml', '.txt': 'text/plain' };
 const PUBLIC_FILES = new Set([
   'index.html', 'styles.css', 'seo-pages.css', 'app.js', 'pwa.js', 'sw.js',
   'manifest.webmanifest', 'sitemap.html', 'sitemap.xml', 'robots.txt',
@@ -141,7 +141,8 @@ export function createKallpaServer({ env = process.env, sendNotification = webpu
         return json(404, { error: 'No encontrado.' });
       }
       if (!['GET', 'HEAD'].includes(request.method)) return json(405, { error: 'Método no permitido.' });
-      const path = decodeURIComponent(url.pathname).replace(/^\//, '') || 'index.html';
+      let path = decodeURIComponent(url.pathname).replace(/^\//, '') || 'index.html';
+      if (!PUBLIC_FILES.has(path) && PUBLIC_FILES.has(`${path}.html`)) path = `${path}.html`;
       const isAsset = /^assets\/[a-zA-Z0-9_./-]+\.(png|jpg|jpeg|svg|webp)$/.test(path) && !path.split('/').some(part => part.startsWith('.'));
       if (!PUBLIC_FILES.has(path) && !isAsset) return json(404, { error: 'No encontrado.' });
       const file = resolve(ROOT, path);
