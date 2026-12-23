@@ -86,9 +86,9 @@ const PROMO_FLYERS_DATA = {
     image: 'assets/muay-thai-mujeres.webp',
     description: 'Una hora para enfocarte en ti. Anímate a practicar un deporte de contacto que puede ayudarte a controlar tus emociones. 😊',
     priceOptions: [
-      { label: '8 CLASES', price: 'S/ 200', featured: false },
-      { label: '12 CLASES', price: 'S/ 290', featured: false },
-      { label: '18 CLASES', price: 'S/ 360', featured: true, badge: 'PROMO' }
+      { label: '8 CLASES', price: 'S/ 200', priceNum: 200, sku: 'KALLPA-MUAY-8C', featured: false },
+      { label: '12 CLASES', price: 'S/ 290', priceNum: 290, sku: 'KALLPA-MUAY-12C', featured: false },
+      { label: '18 CLASES', price: 'S/ 360', priceNum: 360, sku: 'KALLPA-MUAY-18C', featured: true, badge: 'PROMO' }
     ],
     schedule: ['Martes y jueves: 7:00 p. m. a 8:00 p. m.'],
     note: 'Consulta por WhatsApp la sede, las vacantes y la vigencia de los paquetes.',
@@ -105,8 +105,8 @@ const PROMO_FLYERS_DATA = {
     image: null,
     description: 'Entrenamiento individual 1 a 1 en Piscina Temperada El Fanning',
     priceOptions: [
-      { label: '1 CLASE (1 HORA)', price: 'S/ 70', featured: false },
-      { label: 'PAQUETE X4 CLASES', price: 'S/ 240', featured: true, badge: 'AHORRA S/ 40' }
+      { label: '1 CLASE (1 HORA)', price: 'S/ 70', priceNum: 70, sku: 'KALLPA-NAT-PERS-1H', featured: false },
+      { label: 'PAQUETE X4 CLASES', price: 'S/ 240', priceNum: 240, sku: 'KALLPA-NAT-PERS-4C', featured: true, badge: 'AHORRA S/ 40' }
     ],
     schedule: [
       'Sábados: 2:00 pm',
@@ -125,8 +125,8 @@ const PROMO_FLYERS_DATA = {
     image: null,
     description: 'Rutina de musculación y mejora física guiada por Coach en GymBox',
     priceOptions: [
-      { label: '8 SESIONES', price: 'S/ 200', featured: false },
-      { label: '12 SESIONES', price: 'S/ 250', featured: true, badge: 'MEJOR PRECIO' }
+      { label: '8 SESIONES', price: 'S/ 200', priceNum: 200, sku: 'BUNKER-GYMBOX-8S', featured: false },
+      { label: '12 SESIONES', price: 'S/ 250', priceNum: 250, sku: 'BUNKER-GYMBOX-12S', featured: true, badge: 'MEJOR PRECIO' }
     ],
     schedule: [
       'Lunes a Viernes: 9:00 am – 4:00 pm',
@@ -145,8 +145,8 @@ const PROMO_FLYERS_DATA = {
     image: null,
     description: 'Aventura en el mar con equipo completo e instructor capacitado',
     priceOptions: [
-      { label: '1 SESIÓN', price: 'S/ 110', featured: false },
-      { label: 'PAQUETE X4 CLASES', price: 'S/ 360', featured: true, badge: 'AHORRA S/ 80' }
+      { label: '1 SESIÓN', price: 'S/ 110', priceNum: 110, sku: 'KALLPA-PAD-1S', featured: false },
+      { label: 'PAQUETE X4 CLASES', price: 'S/ 360', priceNum: 360, sku: 'KALLPA-PAD-4C', featured: true, badge: 'AHORRA S/ 80' }
     ],
     includes: [
       'Traslado ida y vuelta',
@@ -167,8 +167,8 @@ const PROMO_FLYERS_DATA = {
     image: null,
     description: 'Uso libre de máquinas, instalaciones y equipamiento GymBox Búnker',
     priceOptions: [
-      { label: 'MENSUALIDAD', price: 'S/ 70', featured: false },
-      { label: 'PAQUETE X2 MESES', price: 'S/ 120', featured: true, badge: 'AHORRA S/ 20' }
+      { label: 'MENSUALIDAD', price: 'S/ 70', priceNum: 70, sku: 'BUNKER-OPENBOX-1M', featured: false },
+      { label: 'PAQUETE X2 MESES', price: 'S/ 120', priceNum: 120, sku: 'BUNKER-OPENBOX-2M', featured: true, badge: 'AHORRA S/ 20' }
     ],
     schedule: [
       'Lunes a Viernes: 9:00 am – 4:00 pm'
@@ -215,8 +215,8 @@ const PROMO_FLYERS_DATA = {
     image: null,
     description: 'Formación técnica y entrenamiento personalizado de natación',
     priceOptions: [
-      { label: '1 CLASE (1 HORA)', price: 'S/ 70', featured: false },
-      { label: 'PAQUETE X4 CLASES', price: 'S/ 240', featured: true, badge: 'AHORRA S/ 40' }
+      { label: '1 CLASE (1 HORA)', price: 'S/ 70', priceNum: 70, sku: 'KALLPA-NAT-PERS-1H', featured: false },
+      { label: 'PAQUETE X4 CLASES', price: 'S/ 240', priceNum: 240, sku: 'KALLPA-NAT-PERS-4C', featured: true, badge: 'AHORRA S/ 40' }
     ],
     schedule: [
       'Sábados: 2:00 pm',
@@ -235,8 +235,8 @@ const PROMO_FLYERS_DATA = {
     image: 'assets/flyer_triatlon.webp',
     description: 'Únete a nuestros entrenamientos para tu próxima Triatlón y cruza la meta con una guía planificada y en equipo.',
     priceOptions: [
-      { label: 'PLAN MENSUAL', price: 'S/ 330', featured: false },
-      { label: 'PLAN TRIMESTRAL', price: 'S/ 890', featured: true, badge: 'AHORRO' }
+      { label: 'PLAN MENSUAL', price: 'S/ 330', priceNum: 330, sku: 'KALLPA-TRI-1M', featured: false },
+      { label: 'PLAN TRIMESTRAL', price: 'S/ 890', priceNum: 890, sku: 'KALLPA-TRI-3M', featured: true, badge: 'AHORRO' }
     ],
     schedule: [
       'Natación en Piscina (entre semana)',
@@ -586,33 +586,105 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+const KALLPA_CAPI_ENDPOINT = 'https://npekysjbvcqtqcunhgjp.supabase.co/functions/v1/social-tiktok/events';
+
 const TIKTOK_CATALOG_ITEMS = {
   'KALLPA-NAT-NINO-12B': { name: 'Natacion de Verano Ninos - Pack 2 Meses (12 Clases por Mes)', price: 600 },
   'KALLPA-NAT-NINO-12M': { name: 'Natacion de Verano Ninos - 12 Clases al Mes (1 Mes)', price: 330 },
   'KALLPA-NAT-NINO-8B': { name: 'Natacion de Verano Ninos - Pack 2 Meses (8 Clases por Mes)', price: 500 },
   'KALLPA-NAT-NINO-8M': { name: 'Natacion de Verano Ninos - 8 Clases al Mes (1 Mes)', price: 270 },
   'KALLPA-NAT-ADUL-12B': { name: 'Natacion de Verano Adultos - Pack 2 Meses (12 Clases por Mes)', price: 600 },
+  'KALLPA-NAT-ADUL-12M': { name: 'Natacion de Verano Adultos - 12 Clases al Mes (1 Mes)', price: 330 },
   'KALLPA-NAT-ADUL-8B': { name: 'Natacion de Verano Adultos - Pack 2 Meses (8 Clases por Mes)', price: 500 },
+  'KALLPA-NAT-ADUL-8M': { name: 'Natacion de Verano Adultos - 8 Clases al Mes (1 Mes)', price: 270 },
+  'KALLPA-NAT-INT-3M1': { name: 'Natacion Integral 3 Meses - Opcion 1 (8 Natacion + 10 Funcional)', price: 750 },
+  'KALLPA-NAT-INT-3M2': { name: 'Natacion Integral 3 Meses - Opcion 2 (12 Natacion + 15 Funcional)', price: 870 },
+  'KALLPA-NAT-PERS-1H': { name: 'Natacion Personalizada 1 a 1 - 1 Clase (1 Hora)', price: 70 },
+  'KALLPA-NAT-PERS-4C': { name: 'Natacion Personalizada 1 a 1 - Paquete x4 Clases', price: 240 },
   'BUNKER-GYM-1M': { name: 'Membresia Gimnasio Bunker Ox - Plan 1 Mes', price: 140 },
   'BUNKER-GYM-2M': { name: 'Membresia Gimnasio Bunker Ox - Plan 2 Meses', price: 250 },
   'BUNKER-GYM-3M': { name: 'Membresia Gimnasio Bunker Ox - Plan 3 Meses', price: 365 },
   'BUNKER-GYM-6M': { name: 'Membresia Gimnasio Bunker Ox - Plan 6 Meses', price: 642 },
+  'BUNKER-CROSS-3M': { name: 'Gimnasio Bunker Cross - Plan Trimestral', price: 375 },
+  'BUNKER-CROSS-12M': { name: 'Gimnasio Bunker Cross - Plan Anual', price: 1290 },
+  'BUNKER-GYMBOX-8S': { name: 'GymBox Personalizado - 8 Sesiones', price: 200 },
+  'BUNKER-GYMBOX-12S': { name: 'GymBox Personalizado - 12 Sesiones', price: 250 },
+  'BUNKER-OPENBOX-1M': { name: 'Gimnasio Libre OpenBox - 1 Mes', price: 70 },
+  'BUNKER-OPENBOX-2M': { name: 'Gimnasio Libre OpenBox - 2 Meses', price: 120 },
   'KALLPA-JUV-1M': { name: 'Club de Atletas Juveniles - CrossFit y Funcional (1 Mes)', price: 150 },
   'KALLPA-JUV-3M': { name: 'Club de Atletas Juveniles - Plan Ahorro 3 Meses', price: 360 },
-  'KALLPA-JUV-6M': { name: 'Club de Atletas Juveniles - Plan Elite 6 Meses', price: 660 }
+  'KALLPA-JUV-6M': { name: 'Club de Atletas Juveniles - Plan Elite 6 Meses', price: 660 },
+  'KALLPA-MUAY-8C': { name: 'Muay Thai para Mujeres - 8 Clases', price: 200 },
+  'KALLPA-MUAY-12C': { name: 'Muay Thai para Mujeres - 12 Clases', price: 290 },
+  'KALLPA-MUAY-18C': { name: 'Muay Thai para Mujeres - 18 Clases', price: 360 },
+  'KALLPA-TRI-1M': { name: 'Club de Triatlon Kallpa - Plan Mensual', price: 330 },
+  'KALLPA-TRI-3M': { name: 'Club de Triatlon Kallpa - Plan Trimestral', price: 890 },
+  'KALLPA-PAD-1S': { name: 'Paddle Surf Experiencia - 1 Sesion', price: 110 },
+  'KALLPA-PAD-4C': { name: 'Paddle Surf Experiencia - Paquete x4 Clases', price: 360 }
 };
 
+function persistTikTokClickId() {
+  try {
+    const q = new URLSearchParams(location.search).get('ttclid');
+    if (q) {
+      sessionStorage.setItem('kallpa_ttclid', q);
+      localStorage.setItem('kallpa_ttclid', q);
+    }
+    return sessionStorage.getItem('kallpa_ttclid') || localStorage.getItem('kallpa_ttclid') || '';
+  } catch {
+    return '';
+  }
+}
+
+function readTtpCookie() {
+  try {
+    const m = document.cookie.match(/(?:^|;\s*)_ttp=([^;]+)/);
+    return m ? decodeURIComponent(m[1]) : '';
+  } catch {
+    return '';
+  }
+}
+
+function generateEventId() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `evt-${Date.now()}-${Math.random().toString(16).slice(2, 10)}`;
+}
+
 function fallbackSkuForFlyer(flyerId) {
-  if (flyerId === 'veranoAdultos') return 'KALLPA-NAT-ADUL-12B';
-  if (flyerId === 'bunkerOx2027' || flyerId === 'bunkerGymBox' || flyerId === 'bunkerOpenBox') return 'BUNKER-GYM-1M';
-  if (flyerId === 'bunkerAtletas') return 'KALLPA-JUV-1M';
-  return 'KALLPA-NAT-NINO-12B';
+  const map = {
+    veranoNinos: 'KALLPA-NAT-NINO-12B',
+    veranoAdultos: 'KALLPA-NAT-ADUL-12B',
+    bunkerOx2027: 'BUNKER-GYM-1M',
+    muayThai: 'KALLPA-MUAY-8C',
+    bunkerNatacion: 'KALLPA-NAT-PERS-1H',
+    bunkerGymBox: 'BUNKER-GYMBOX-8S',
+    bunkerPaddleSurf: 'KALLPA-PAD-1S',
+    bunkerOpenBox: 'BUNKER-OPENBOX-1M',
+    bunkerAtletas: 'KALLPA-JUV-1M',
+    kallpaNatacion: 'KALLPA-NAT-PERS-1H',
+    triatlon: 'KALLPA-TRI-1M'
+  };
+  return map[flyerId] || 'KALLPA-NAT-NINO-12B';
 }
 
 function fallbackSkuForTab(tabKey) {
-  if (tabKey === 'atletas-juveniles') return 'KALLPA-JUV-1M';
-  if (tabKey === 'bunker' || tabKey === 'gimnasio-pers' || tabKey === 'paddle-openbox') return 'BUNKER-GYM-1M';
-  return 'KALLPA-NAT-NINO-12B';
+  const map = {
+    'verano-2026': 'KALLPA-NAT-NINO-12B',
+    natacion: 'KALLPA-NAT-INT-3M1',
+    bunker: 'BUNKER-GYM-1M',
+    kallpa: 'KALLPA-NAT-ADUL-12M',
+    'natacion-pers': 'KALLPA-NAT-PERS-1H',
+    'gimnasio-pers': 'BUNKER-GYMBOX-8S',
+    'atletas-juveniles': 'KALLPA-JUV-1M',
+    triatlon: 'KALLPA-TRI-1M',
+    'paddle-openbox': 'KALLPA-PAD-1S',
+    'muay-thai': 'KALLPA-MUAY-8C',
+    promociones: 'KALLPA-NAT-NINO-12B',
+    contacto: 'KALLPA-NAT-NINO-12B'
+  };
+  return map[tabKey] || 'KALLPA-NAT-NINO-12B';
 }
 
 function fallbackPriceForSku(sku) {
@@ -620,18 +692,53 @@ function fallbackPriceForSku(sku) {
 }
 
 function trackTikTokEvent(eventName, payload) {
-  if (typeof window.ttq?.track !== 'function') return;
+  const contents = Array.isArray(payload.contents) ? payload.contents : [];
+  const first = contents[0] || {};
+  const contentId = String(payload.content_id || first.content_id || 'KALLPA-NAT-NINO-12B');
+  const contentName = String(first.content_name || TIKTOK_CATALOG_ITEMS[contentId]?.name || 'Programa Kallpa & Bunker Cross');
+  const eventId = generateEventId();
+  const fullPayload = {
+    ...payload,
+    content_id: contentId,
+    content_type: 'product',
+    currency: payload.currency || 'PEN'
+  };
+  if (typeof window.ttq?.track === 'function') {
+    try {
+      window.ttq.track(eventName, fullPayload, { event_id: eventId });
+    } catch { /* Keep UI unaffected if analytics is blocked. */ }
+  }
   try {
-    window.ttq.track(eventName, payload);
-  } catch { /* Keep UI unaffected if analytics is blocked. */ }
+    if (typeof fetch === 'function') {
+      fetch(KALLPA_CAPI_ENDPOINT, {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          event: eventName,
+          event_id: eventId,
+          url: location.href,
+          ttclid: persistTikTokClickId(),
+          ttp: readTtpCookie(),
+          content_id: contentId,
+          content_name: contentName,
+          value: fullPayload.value,
+          currency: fullPayload.currency,
+          contents: fullPayload.contents
+        })
+      }).catch(() => {});
+    }
+  } catch { /* Ignore telemetry errors. */ }
 }
 
 function trackTikTokPlanEvent(eventName, info = {}) {
   const catalogMeta = info.sku ? TIKTOK_CATALOG_ITEMS[info.sku] : null;
-  const sku = info.sku || 'KALLPA-NAT-NINO-12B';
+  const sku = catalogMeta ? info.sku : (info.sku || 'KALLPA-NAT-NINO-12B');
   const meta = catalogMeta || TIKTOK_CATALOG_ITEMS['KALLPA-NAT-NINO-12B'];
   const price = Number(info.price) || meta.price;
   trackTikTokEvent(eventName, {
+    content_id: sku,
+    content_type: 'product',
     contents: [{
       content_id: sku,
       content_type: 'product',
@@ -648,16 +755,18 @@ function trackTikTokTabView(tabKey) {
   const skuMap = {
     'verano-2026': ['KALLPA-NAT-NINO-12B', 'KALLPA-NAT-ADUL-12B', 'BUNKER-GYM-1M'],
     promociones: ['KALLPA-NAT-NINO-12B', 'KALLPA-NAT-ADUL-12B', 'BUNKER-GYM-1M'],
-    natacion: ['KALLPA-NAT-NINO-12B'],
-    kallpa: ['KALLPA-NAT-NINO-12B'],
-    'natacion-pers': ['KALLPA-NAT-NINO-12B'],
-    bunker: ['BUNKER-GYM-1M'],
-    'gimnasio-pers': ['BUNKER-GYM-1M'],
-    'paddle-openbox': ['BUNKER-GYM-1M'],
-    'atletas-juveniles': ['KALLPA-JUV-1M']
+    natacion: ['KALLPA-NAT-INT-3M1', 'KALLPA-NAT-INT-3M2'],
+    kallpa: ['KALLPA-NAT-ADUL-12M', 'KALLPA-NAT-ADUL-8M'],
+    'natacion-pers': ['KALLPA-NAT-PERS-1H', 'KALLPA-NAT-PERS-4C'],
+    bunker: ['BUNKER-GYM-1M', 'BUNKER-CROSS-3M'],
+    'gimnasio-pers': ['BUNKER-GYMBOX-8S', 'BUNKER-GYMBOX-12S'],
+    'paddle-openbox': ['KALLPA-PAD-1S', 'BUNKER-OPENBOX-1M'],
+    'atletas-juveniles': ['KALLPA-JUV-1M', 'KALLPA-JUV-3M'],
+    triatlon: ['KALLPA-TRI-1M', 'KALLPA-TRI-3M'],
+    'muay-thai': ['KALLPA-MUAY-8C', 'KALLPA-MUAY-12C'],
+    contacto: ['KALLPA-NAT-NINO-12B', 'BUNKER-GYM-1M']
   };
-  const skus = skuMap[tabKey];
-  if (!skus) return;
+  const skus = skuMap[tabKey] || skuMap['verano-2026'];
   const contents = skus.map(id => ({
     content_id: id,
     content_type: 'product',
@@ -666,8 +775,10 @@ function trackTikTokTabView(tabKey) {
     price: TIKTOK_CATALOG_ITEMS[id].price
   }));
   const value = contents.reduce((sum, item) => sum + item.price, 0);
-  trackTikTokEvent('ViewContent', { contents, value, currency: 'PEN' });
+  trackTikTokEvent('ViewContent', { content_id: skus[0], content_type: 'product', contents, value, currency: 'PEN' });
 }
+
+persistTikTokClickId();
 
 function openWhatsApp(phone, planInfo) {
   const input = document.getElementById('custom-msg-input');
@@ -681,8 +792,8 @@ function openWhatsApp(phone, planInfo) {
   } : null;
   const info = planInfo?.sku ? planInfo : (selectedInfo || { sku: fallbackSkuForTab(activeTabKey), name: message.slice(0, 120) });
   trackTikTokPlanEvent('InitiateCheckout', info);
+  trackTikTokPlanEvent('PlaceAnOrder', info);
   trackTikTokPlanEvent('Contact', info);
-  trackTikTokPlanEvent('ClickButton', info);
   const digits = String(phone).replace(/\D/g, '');
   const number = digits.length === 9 ? `51${digits}` : digits;
   const waUrl = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;

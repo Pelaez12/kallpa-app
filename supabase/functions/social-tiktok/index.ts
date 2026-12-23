@@ -106,6 +106,100 @@ Deno.serve(async (req: Request) => {
     });
   }
 
+  if (req.method === "POST" && route === "/events") {
+    const ALLOWED_EVENTS = new Set([
+      "ViewContent",
+      "AddToCart",
+      "InitiateCheckout",
+      "PlaceAnOrder",
+      "Contact",
+      "ClickButton",
+      "PageView",
+      "CompleteRegistration",
+      "Lead",
+      "Purchase",
+    ]);
+    const body = await req.json().catch(() => ({})) as Record<string, unknown>;
+    const eventName = typeof body.event === "string" ? body.event.trim() : "";
+    if (!ALLOWED_EVENTS.has(eventName)) {
+      return json(req, 400, { ok: false, error: "Evento inválido." });
+    }
+    const eventsToken = (Deno.env.get("TIKTOK_EVENTS_API_TOKEN") || "").trim();
+    const pixelCode = (Deno.env.get("TIKTOK_PIXEL_CODE") || "DCKV8DRC77UABVQP5V10").trim();
+    if (!eventsToken) {
+      return json(req, 200, { ok: true, relayed: false, reason: "TIKTOK_EVENTS_API_TOKEN_NOT_SET" });
+    }
+    const eventId = typeof body.event_id === "string" && body.event_id.trim()
+      ? body.event_id.trim().slice(0, 128)
+      : crypto.randomUUID();
+    const pageUrl = typeof body.url === "string" && body.url.startsWith("https://")
+      ? body.url.slice(0, 1024)
+      : "https://info.comunidadfortaleza.com/";
+    const fwdIp = (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "").split(",")[0].trim();
+    const userAgent = (req.headers.get("user-agent") || "").slice(0, 512);
+    const userObj: Record<string, string> = {};
+    if (fwdIp) userObj.ip = fwdIp;
+    if (userAgent) userObj.user_agent = userAgent;
+    if (typeof body.ttclid === "string" && body.ttclid.trim()) userObj.ttclid = body.ttclid.trim().slice(0, 256);
+    if (typeof body.ttp === "string" && body.ttp.trim()) userObj.ttp = body.ttp.trim().slice(0, 256);
+
+    const rawContents = Array.isArray(body.contents) ? body.contents : [];
+    const firstItem = (rawContents[0] || {}) as Record<string, unknown>;
+    const contentId = String(body.content_id || firstItem.content_id || "KALLPA-NAT-NINO-12B").slice(0, 100);
+    const contentName = String(body.content_name || firstItem.content_name || "Programa Kallpa & Bunker Cross").slice(0, 200);
+    const val = Number(body.value) || Number(firstItem.price) || 140;
+    const currency = typeof body.currency === "string" && body.currency.length === 3 ? body.currency.toUpperCase() : "PEN";
+    const normalizedContents = rawContents.length
+      ? rawContents.map((c) => {
+          const item = (c || {}) as Record<string, unknown>;
+          return {
+            content_id: String(item.content_id || contentId).slice(0, 100),
+            content_type: "product",
+            content_name: String(item.content_name || contentName).slice(0, 200),
+            quantity: Math.max(1, Number(item.quantity) || 1),
+            price: Number(item.price) || val,
+          };
+        })
+      : [{ content_id: contentId, content_type: "product", content_name: contentName, quantity: 1, price: val }];
+
+    const payload = {
+      event_source: "web",
+      event_source_id: pixelCode,
+      data: [{
+        event: eventName,
+        event_time: Math.floor(Date.now() / 1000),
+        event_id: eventId,
+        user: userObj,
+        page: { url: pageUrl },
+        properties: {
+          currency,
+          value: val,
+          content_type: "product",
+          content_id: contentId,
+          contents: normalizedContents,
+        },
+      }],
+    };
+    const tikRes = await fetch("https://business-api.tiktok.com/open_api/v1.3/event/track/", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Access-Token": eventsToken,
+      },
+      body: JSON.stringify(payload),
+    }).catch(() => null);
+    if (!tikRes) {
+      return json(req, 502, { ok: false, relayed: false, reason: "EVENTS_API_NETWORK_ERROR" });
+    }
+    const tikJson = await tikRes.json().catch(() => ({})) as Record<string, unknown>;
+    return json(req, 200, {
+      ok: true,
+      relayed: tikRes.ok && Number(tikJson.code) === 0,
+      status: tikRes.status,
+      code: tikJson.code,
+    });
+  }
+
   const authHeader = req.headers.get("authorization") || "";
   if (!authHeader.startsWith("Bearer ")) {
     return json(req, 401, { error: "Inicia sesión en Fortaleza Social Studio primero." });

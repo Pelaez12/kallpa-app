@@ -222,17 +222,57 @@
       w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=i,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};n=document.createElement("script");n.type="text/javascript",n.async=!0,n.src=i+"?sdkid="+e+"&lib="+t;e=document.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)};
       ttq.load('DCKV8DRC77UABVQP5V10');
       ttq.page();
-      ttq.track('ViewContent', {
-        contents: [{
-          content_id: 'KALLPA-NAT-NINO-12B',
-          content_type: 'product',
-          content_name: 'Natacion de Verano - Pack 2 Meses',
-          quantity: 1,
-          price: 600
-        }],
-        value: 600,
-        currency: 'PEN'
-      });
+      (function () {
+        var CAPI = 'https://npekysjbvcqtqcunhgjp.supabase.co/functions/v1/social-tiktok/events';
+        var DEF = { sku: 'KALLPA-NAT-NINO-12B', name: 'Natacion de Verano - Pack 2 Meses', price: 600 };
+        var RULES = [
+          { re: /870/, sku: 'KALLPA-NAT-INT-3M2', name: 'Natacion Integral 3 Meses - Opcion 2', price: 870 },
+          { re: /750/, sku: 'KALLPA-NAT-INT-3M1', name: 'Natacion Integral 3 Meses - Opcion 1', price: 750 },
+          { re: /600/, sku: 'KALLPA-NAT-NINO-12B', name: 'Natacion de Verano - Pack 2 Meses (12 Clases)', price: 600 },
+          { re: /500/, sku: 'KALLPA-NAT-NINO-8B', name: 'Natacion de Verano - Pack 2 Meses (8 Clases)', price: 500 },
+          { re: /330|12%20clases|12\s+clases/i, sku: 'KALLPA-NAT-ADUL-12M', name: 'Natacion Grupal - 12 Clases', price: 330 },
+          { re: /270|8%20clases|8\s+clases/i, sku: 'KALLPA-NAT-ADUL-8M', name: 'Natacion Grupal - 8 Clases', price: 270 },
+          { re: /240|pack%20x4|x4/i, sku: 'KALLPA-NAT-PERS-4C', name: 'Natacion Personalizada 1 a 1 - Pack x4', price: 240 },
+          { re: /70|1%20a%201|1\s+a\s+1/i, sku: 'KALLPA-NAT-PERS-1H', name: 'Natacion Personalizada 1 a 1 - 1 Hora', price: 70 }
+        ];
+        function getTtclid() {
+          try {
+            var q = new URLSearchParams(location.search).get('ttclid');
+            if (q) { sessionStorage.setItem('kallpa_ttclid', q); localStorage.setItem('kallpa_ttclid', q); }
+            return sessionStorage.getItem('kallpa_ttclid') || localStorage.getItem('kallpa_ttclid') || '';
+          } catch (e) { return ''; }
+        }
+        function getTtp() {
+          try { var m = document.cookie.match(/(?:^|;\s*)_ttp=([^;]+)/); return m ? decodeURIComponent(m[1]) : ''; } catch (e) { return ''; }
+        }
+        function eid() {
+          return (w.crypto && w.crypto.randomUUID) ? w.crypto.randomUUID() : ('evt-' + Date.now() + '-' + Math.random().toString(16).slice(2, 10));
+        }
+        function send(ev, item) {
+          var id = eid();
+          var contents = [{ content_id: item.sku, content_type: 'product', content_name: item.name, quantity: 1, price: item.price }];
+          try { ttq.track(ev, { content_id: item.sku, content_type: 'product', contents: contents, value: item.price, currency: 'PEN' }, { event_id: id }); } catch (e) {}
+          try {
+            fetch(CAPI, {
+              method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ event: ev, event_id: id, url: location.href, ttclid: getTtclid(), ttp: getTtp(), content_id: item.sku, content_name: item.name, value: item.price, currency: 'PEN', contents: contents })
+            }).catch(function () {});
+          } catch (e) {}
+        }
+        send('ViewContent', DEF);
+        d.addEventListener('DOMContentLoaded', function () {
+          d.querySelectorAll('a[href*="wa.me/"]').forEach(function (a) {
+            a.addEventListener('click', function () {
+              var s = (a.getAttribute('href') || '') + ' ' + (a.textContent || '');
+              var chosen = DEF;
+              for (var i = 0; i < RULES.length; i++) { if (RULES[i].re.test(s)) { chosen = RULES[i]; break; } }
+              send('InitiateCheckout', chosen);
+              send('PlaceAnOrder', chosen);
+              send('Contact', chosen);
+            });
+          });
+        });
+      })();
     }(window, document, 'ttq');
   </script>
   <!-- TikTok Pixel Code End -->
