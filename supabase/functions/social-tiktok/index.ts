@@ -125,7 +125,7 @@ Deno.serve(async (req: Request) => {
       return json(req, 400, { ok: false, error: "Evento inválido." });
     }
     const eventsToken = (Deno.env.get("TIKTOK_EVENTS_API_TOKEN") || "").trim();
-    const pixelCode = (Deno.env.get("TIKTOK_PIXEL_CODE") || "DCKV8DRC77UABVQP5V10").trim();
+    const pixelCode = (Deno.env.get("TIKTOK_PIXEL_CODE") || "DCM0PGBC77UALB0LLOTG").trim();
     if (!eventsToken) {
       return json(req, 200, { ok: true, relayed: false, reason: "TIKTOK_EVENTS_API_TOKEN_NOT_SET" });
     }
@@ -197,6 +197,10 @@ Deno.serve(async (req: Request) => {
       relayed: tikRes.ok && Number(tikJson.code) === 0,
       status: tikRes.status,
       code: tikJson.code,
+      pixel_code: pixelCode,
+      ...(tikJson.code && Number(tikJson.code) !== 0 && typeof tikJson.message === "string"
+        ? { message: tikJson.message }
+        : {}),
     });
   }
 
