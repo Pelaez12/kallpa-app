@@ -74,8 +74,13 @@ const PROMO_FLYERS_DATA = {
       'Todo medio de pago',
       'Sede: Av. Talara 450, Jesús María'
     ],
-    ctaText: 'Haz clic aquí para consultar esta promoción',
-    ctaSubtext: 'Abrir WhatsApp • Búnker OX 2027'
+    schedule: [
+      'Lunes a viernes: 6:00 a. m. a 9:00 a. m. y 6:00 p. m. a 9:00 p. m.',
+      'Sábados (mañana): 6:00 a. m. a 9:00 a. m.',
+      'Feriados: Cerrado'
+    ],
+    ctaText: 'Armar horario o consultar promoción',
+    ctaSubtext: 'Pre-reserva, clase gratis o WhatsApp • Búnker OX'
   },
   muayThai: {
     id: 'muayThai',
@@ -90,10 +95,13 @@ const PROMO_FLYERS_DATA = {
       { label: '12 CLASES', price: 'S/ 290', priceNum: 290, sku: 'KALLPA-MUAY-12C', featured: false },
       { label: '18 CLASES', price: 'S/ 360', priceNum: 360, sku: 'KALLPA-MUAY-18C', featured: true, badge: 'PROMO' }
     ],
-    schedule: ['Martes y jueves: 7:00 p. m. a 8:00 p. m.'],
-    note: 'Consulta por WhatsApp la sede, las vacantes y la vigencia de los paquetes.',
-    ctaText: 'Haz clic aquí para consultar por WhatsApp',
-    ctaSubtext: 'Abrir WhatsApp • Muay Thai para mujeres'
+    schedule: [
+      'Horario: Próximamente (por confirmar)',
+      'Sede: Av. Talara 450, Jesús María'
+    ],
+    note: 'Aplica reserva por WhatsApp o asistente. Te confirmaremos fecha y horario de inicio.',
+    ctaText: 'Reservar cupo (Próximamente)',
+    ctaSubtext: 'Av. Talara 450 • Muay Thai para mujeres'
   },
   bunkerNatacion: {
     id: 'bunkerNatacion',
@@ -154,7 +162,10 @@ const PROMO_FLYERS_DATA = {
       'Tabla + Chaleco',
       'Instructor dedicado'
     ],
-    ctaText: 'Haz clic aquí para consultar por WhatsApp',
+    schedule: [
+      'Salidas y horarios: Siempre por coordinación con el instructor'
+    ],
+    ctaText: 'Haz clic aquí para coordinar por WhatsApp',
     ctaSubtext: 'Abrir WhatsApp • Paddle Surf'
   },
   bunkerOpenBox: {
@@ -239,9 +250,11 @@ const PROMO_FLYERS_DATA = {
       { label: 'PLAN TRIMESTRAL', price: 'S/ 890', priceNum: 890, sku: 'KALLPA-TRI-3M', featured: true, badge: 'AHORRO' }
     ],
     schedule: [
-      'Natación en Piscina (entre semana)',
-      'Sábados: Acuatlón',
-      'Domingos: Fondos Ciclismo y/o Running'
+      'Mismo horario que Natación (Colegio Fanning):',
+      'Lunes a viernes: 9:00 p. m. a 10:00 p. m.',
+      'Sábados (Acuatlón): 1:00 p. m. a 2:00 p. m.',
+      'Domingos (Fondos Ciclismo y/o Running): 9:00 a. m.',
+      'Feriados: Cerrado'
     ],
     includes: [
       'Club Registrado',
@@ -404,7 +417,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'gimnasio-pers': ['GymBox 1 a 1 • Desde S/ 200', 'Av. Talara 450, Jesús María'],
     triatlon: ['Triatlón • S/ 330/mes', 'Nadar + Bici + Running'],
     'paddle-openbox': ['Paddle S/ 110 • OpenBox S/ 70', 'Consulta vacantes aquí'],
-    'muay-thai': ['Muay Thai • Desde S/ 200', 'Mar y jue 7–8 p. m.'],
+    'muay-thai': ['Muay Thai • Desde S/ 200', 'Av. Talara 450 • Próximamente (Reserva)'],
     promociones: ['Promos Kallpa & Búnker OX', 'Jesús María • WhatsApp'],
     contacto: ['Sedes y Horarios', 'Jesús María • WhatsApp']
   };
@@ -419,7 +432,32 @@ document.addEventListener('DOMContentLoaded', () => {
     stickyPlanEl.textContent = title;
     stickySubEl.textContent = sub;
   }
-  stickyWaBtn?.addEventListener('click', () => openWhatsApp('955882306'));
+  stickyWaBtn?.addEventListener('click', () => {
+    const tabProgramMap = {
+      'verano-2026': 'veranoNinos',
+      natacion: 'natacionIntegral',
+      bunker: 'bunkerOx2027',
+      kallpa: 'kallpaNatacion',
+      'natacion-pers': 'bunkerNatacion',
+      'gimnasio-pers': 'bunkerGymBox',
+      'atletas-juveniles': 'bunkerAtletas',
+      triatlon: 'triatlon',
+      'paddle-openbox': 'bunkerOpenBox',
+      'muay-thai': 'muayThai',
+    };
+    const state = stateFor(activeTab);
+    if (typeof window.openKallpaWizard === 'function') {
+      window.openKallpaWizard({
+        programId: tabProgramMap[activeTab] || 'veranoNinos',
+        planLabel: state?.plan || '',
+        priceText: state?.price ? `S/ ${state.price}` : '',
+        priceNum: state?.price || 0,
+        sku: state?.sku || fallbackSkuForTab(activeTab),
+      });
+    } else {
+      openWhatsApp('955882306');
+    }
+  });
   function updateMessage() {
     const state = stateFor(activeTab);
     if (!state.message) state.message = makeMessage(state.plan);
@@ -567,8 +605,32 @@ document.addEventListener('DOMContentLoaded', () => {
       state.message = makeMessage(plan);
       updateMessage();
     }
-    openWhatsApp('955882306', { sku: state.sku, name: state.plan, price: state.price });
+    if (typeof window.openKallpaWizard === 'function') {
+      window.openKallpaWizard({
+        programId: cta.dataset.reserveFlyer,
+        planLabel: state.plan,
+        priceText: state.price ? `S/ ${state.price}` : '',
+        priceNum: state.price || 0,
+        sku: state.sku,
+      });
+    } else {
+      openWhatsApp('955882306', { sku: state.sku, name: state.plan, price: state.price });
+    }
   });
+  // Apply compiled Meta StyleX atomic classes to MonkeyFit and TikTok sections
+  if (window.STYLEX?.section) {
+    const sc = window.STYLEX.section;
+    const mkCard = document.getElementById('monkeyfit-promo');
+    const mkBadge = document.getElementById('monkeyfit-badge');
+    const mkCta = document.getElementById('monkeyfit-cta');
+    const ttSec = document.getElementById('tiktok-reels-section');
+    const ttGrid = document.getElementById('tiktok-reels-grid');
+    if (mkCard && sc.monkeyCard) mkCard.className += ` ${sc.monkeyCard}`;
+    if (mkBadge && sc.monkeyBadge) mkBadge.className += ` ${sc.monkeyBadge}`;
+    if (mkCta && sc.monkeyCta) mkCta.className += ` ${sc.monkeyCta}`;
+    if (ttSec && sc.tiktokSection) ttSec.className += ` ${sc.tiktokSection}`;
+    if (ttGrid && sc.tiktokGrid) ttGrid.className += ` ${sc.tiktokGrid}`;
+  }
   msgInput.addEventListener('input', () => { stateFor(activeTab).message = msgInput.value; });
   document.querySelectorAll('img').forEach(img => {
     img.decoding = 'async';

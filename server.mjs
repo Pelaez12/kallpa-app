@@ -9,7 +9,7 @@ import { createTikTokStudioHandler } from './tiktok-studio.mjs';
 const ROOT = fileURLToPath(new URL('./', import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.xml': 'application/xml', '.txt': 'text/plain' };
 const PUBLIC_FILES = new Set([
-  'index.html', 'styles.css', 'seo-pages.css', 'app.js', 'pwa.js', 'sw.js',
+  'index.html', 'styles.css', 'stylex-generated.css', 'stylex-classes.js', 'wizard.js', 'seo-pages.css', 'app.js', 'pwa.js', 'sw.js',
   'manifest.webmanifest', 'sitemap.html', 'sitemap.xml', 'robots.txt',
   'google782eddfc18437c54.html',
   'tiktokdZPUdlFGAofI5jnjU5Wmd1gob24Gq0CM.txt',

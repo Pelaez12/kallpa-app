@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 export const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 export const publicFiles = [
-  'index.html', 'styles.css', 'seo-pages.css', 'app.js', 'pwa.js', 'sw.js',
+  'index.html', 'styles.css', 'stylex-generated.css', 'stylex-classes.js', 'wizard.js', 'seo-pages.css', 'app.js', 'pwa.js', 'sw.js',
   'manifest.webmanifest', 'robots.txt', 'sitemap.xml', 'sitemap.html',
   'google782eddfc18437c54.html',
   'tiktokdZPUdlFGAofI5jnjU5Wmd1gob24Gq0CM.txt',

@@ -3,6 +3,9 @@
 *
 !index.html
 !styles.css
+!stylex-generated.css
+!stylex-classes.js
+!wizard.js
 !seo-pages.css
 !app.js
 !pwa.js

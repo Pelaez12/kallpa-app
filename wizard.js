@@ -1,0 +1,763 @@
+/**
+ * Kallpa & Búnker OX — Minimalist Multi-Step Enrollment & Free-Trial Wizard
+ * Styled exclusively with Meta StyleX atomic classes (stylex-generated.css / stylex-classes.js).
+ */
+(() => {
+  const PERU_HOLIDAYS = new Map([
+    ['2026-01-01', 'Año Nuevo'],
+    ['2026-04-02', 'Jueves Santo'],
+    ['2026-04-03', 'Viernes Santo'],
+    ['2026-05-01', 'Día del Trabajo'],
+    ['2026-06-07', 'Batalla de Arica'],
+    ['2026-06-29', 'San Pedro y San Pablo'],
+    ['2026-07-23', 'Día de la Fuerza Aérea'],
+    ['2026-07-28', 'Fiestas Patrias'],
+    ['2026-07-29', 'Fiestas Patrias'],
+    ['2026-08-06', 'Batalla de Junín'],
+    ['2026-08-30', 'Santa Rosa de Lima'],
+    ['2026-10-08', 'Combate de Angamos'],
+    ['2026-11-01', 'Todos los Santos'],
+    ['2026-12-08', 'Inmaculada Concepción'],
+    ['2026-12-09', 'Batalla de Ayacucho'],
+    ['2026-12-25', 'Navidad'],
+    ['2027-01-01', 'Año Nuevo'],
+    ['2027-03-25', 'Jueves Santo'],
+    ['2027-03-26', 'Viernes Santo'],
+    ['2027-05-01', 'Día del Trabajo'],
+    ['2027-06-07', 'Batalla de Arica'],
+    ['2027-06-29', 'San Pedro y San Pablo'],
+    ['2027-07-23', 'Día de la Fuerza Aérea'],
+    ['2027-07-28', 'Fiestas Patrias'],
+    ['2027-07-29', 'Fiestas Patrias'],
+    ['2027-08-06', 'Batalla de Junín'],
+    ['2027-08-30', 'Santa Rosa de Lima'],
+    ['2027-10-08', 'Combate de Angamos'],
+    ['2027-11-01', 'Todos los Santos'],
+    ['2027-12-08', 'Inmaculada Concepción'],
+    ['2027-12-09', 'Batalla de Ayacucho'],
+    ['2027-12-25', 'Navidad'],
+  ]);
+
+  const DAY_NAMES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  const MONTH_NAMES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic'];
+
+  const MAP_SWIM_EMBED = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3901.604345820127!2d-77.04777982493863!3d-12.070720888167786!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9105c98bcd1d29eb%3A0xa5c76c0ca4e061c8!2sAcademia%20de%20Natacion%20Kallpa%20Triatlon!5e0!3m2!1ses-419!2spe!4v1797895280458!5m2!1ses-419!2spe';
+  const MAP_GYM_EMBED = 'https://maps.google.com/maps?q=Av.%20Talara%20450,%20Jesus%20Maria,%20Lima,%20Peru&t=&z=16&ie=UTF8&iwloc=&output=embed';
+
+  const SWIM_PERSONALIZED_OPTIONS = [
+    { id: 'swim-1a1-1h', label: 'Natación Personalizada 1 a 1 — 1 clase (1 hora)', price: 'S/ 70', priceNum: 70, sku: 'KALLPA-NAT-PERS-1H', schedule: 'Sáb 2:00 p. m. o Dom 9:00 a. m. (coordinación con profesor)', days: [0, 6] },
+    { id: 'swim-1a1-4c', label: 'Natación Personalizada 1 a 1 — Paquete x4 clases', price: 'S/ 240', priceNum: 240, sku: 'KALLPA-NAT-PERS-4C', schedule: 'Sáb 2:00 p. m. o Dom 9:00 a. m. (coordinación con profesor)', days: [0, 6] },
+  ];
+
+  const GYM_PERSONALIZED_OPTIONS = [
+    { id: 'gym-1a1-8s', label: 'GymBox Personalizado — 8 sesiones con Coach', price: 'S/ 200', priceNum: 200, sku: 'BUNKER-GYMBOX-8S', schedule: 'L–V 9:00 a. m.–4:00 p. m. / Sáb 8:00, 9:00 u 11:00 a. m.', days: [1, 2, 3, 4, 5, 6] },
+    { id: 'gym-1a1-12s', label: 'GymBox Personalizado — 12 sesiones con Coach', price: 'S/ 250', priceNum: 250, sku: 'BUNKER-GYMBOX-12S', schedule: 'L–V 9:00 a. m.–4:00 p. m. / Sáb 8:00, 9:00 u 11:00 a. m.', days: [1, 2, 3, 4, 5, 6] },
+  ];
+
+  const PROGRAM_CONFIG = {
+    veranoNinos: {
+      name: 'Natación de Verano — Niñas y niños',
+      type: 'swim',
+      defaultPrice: 'Desde S/ 270',
+      defaultSku: 'KALLPA-NAT-NINO-8M',
+      slots: [
+        { id: 'ninos-lmv', label: 'Lun, mié y vie · 1:00 p. m.', note: '12 clases al mes (S/ 330/mes o S/ 600 x 2 meses)', days: [1, 3, 5] },
+        { id: 'ninos-mj', label: 'Mar y jue · 1:00 p. m.', note: '8 clases al mes (S/ 270/mes o S/ 500 x 2 meses)', days: [2, 4] },
+      ],
+    },
+    veranoAdultos: {
+      name: 'Natación de Verano — Adultos',
+      type: 'swim',
+      defaultPrice: 'Desde S/ 270',
+      defaultSku: 'KALLPA-NAT-ADUL-8M',
+      slots: [
+        { id: 'adul-lmv', label: 'Lun, mié y vie · 9:00 p. m.', note: '12 clases al mes (S/ 330/mes o S/ 600 x 2 meses)', days: [1, 3, 5] },
+        { id: 'adul-mj', label: 'Mar y jue · 9:00 p. m.', note: '8 clases al mes (S/ 270/mes o S/ 500 x 2 meses)', days: [2, 4] },
+        { id: 'adul-sd', label: 'Sáb · 1:00 p. m. / Dom · 9:00 a. m.', note: '8 clases al mes (S/ 270/mes o S/ 500 x 2 meses)', days: [0, 6] },
+      ],
+    },
+    natacionIntegral: {
+      name: 'Natación Integral (Natación + Gimnasio — 3 Meses)',
+      type: 'integral',
+      cashOnly: true,
+      defaultPrice: 'S/ 750 / S/ 870',
+      defaultSku: 'KALLPA-NAT-INT-3M1',
+      slots: [
+        { id: 'int-lmv', label: 'Natación Lun–Vie · 9:00 p. m. a 10:00 p. m.', note: 'Gimnasio Búnker OX: 6:00–9:00 a. m. y 6:00–9:00 p. m.', days: [1, 2, 3, 4, 5] },
+        { id: 'int-sab', label: 'Natación Sábados · 1:00 p. m. a 2:00 p. m.', note: 'Gimnasio Búnker OX: 6:00–9:00 a. m. y 6:00–9:00 p. m.', days: [6] },
+        { id: 'int-dom', label: 'Natación Domingos · 9:00 a. m.', note: 'Gimnasio Búnker OX: 6:00–9:00 a. m. y 6:00–9:00 p. m.', days: [0] },
+      ],
+    },
+    bunkerOx2027: {
+      name: 'Gimnasio Búnker OX (CrossFit • Hyrox • Natación)',
+      type: 'gym',
+      allowFreeTrial: true,
+      defaultPrice: 'Desde S/ 140',
+      defaultSku: 'BUNKER-GYM-1M',
+      slots: [
+        { id: 'ox-am', label: 'Turno Mañana · 6:00 a. m. a 9:00 a. m.', note: 'Lunes a sábado (feriados cerrado)', days: [1, 2, 3, 4, 5, 6] },
+        { id: 'ox-pm', label: 'Turno Noche · 6:00 p. m. a 9:00 p. m.', note: 'Lunes a viernes (feriados cerrado)', days: [1, 2, 3, 4, 5] },
+      ],
+    },
+    bunkerAtletas: {
+      name: 'Club de Atletas Juveniles — CrossFit y Funcional',
+      type: 'gym',
+      allowFreeTrial: true,
+      defaultPrice: 'Desde S/ 150',
+      defaultSku: 'KALLPA-JUV-1M',
+      slots: [
+        { id: 'juv-9', label: 'Mañana · 9:00 a. m.', note: 'Av. Talara 450, Jesús María', days: [1, 2, 3, 4, 5] },
+        { id: 'juv-10', label: 'Mañana · 10:00 a. m.', note: 'Av. Talara 450, Jesús María', days: [1, 2, 3, 4, 5] },
+        { id: 'juv-15', label: 'Tarde · 3:00 p. m.', note: 'Av. Talara 450, Jesús María', days: [1, 2, 3, 4, 5] },
+        { id: 'juv-16', label: 'Avanzados · 4:00 p. m.', note: 'Av. Talara 450, Jesús María', days: [1, 2, 3, 4, 5] },
+        { id: 'juv-17', label: 'Tarde · 5:00 p. m.', note: 'Av. Talara 450, Jesús María', days: [1, 2, 3, 4, 5] },
+      ],
+    },
+    bunkerCross: {
+      name: 'Gimnasio Búnker Cross / Búnker OX',
+      type: 'gym',
+      allowFreeTrial: true,
+      defaultPrice: 'Desde S/ 160',
+      defaultSku: 'BUNKER-GYM-1M',
+      slots: [
+        { id: 'bc-am', label: 'Turno Mañana · 6:00 a. m. a 9:00 a. m.', note: 'Lunes a sábado (feriados cerrado)', days: [1, 2, 3, 4, 5, 6] },
+        { id: 'bc-pm', label: 'Turno Noche · 6:00 p. m. a 9:00 p. m.', note: 'Lunes a viernes (feriados cerrado)', days: [1, 2, 3, 4, 5] },
+      ],
+    },
+    muayThai: {
+      name: 'Muay Thai para mujeres',
+      type: 'gym',
+      allowFreeTrial: false,
+      defaultPrice: 'Desde S/ 200',
+      defaultSku: 'KALLPA-MUAY-8C',
+      slots: [
+        { id: 'mt-prox', label: 'Próximamente — Horario por confirmar', note: 'Aplica reserva • Sede: Av. Talara 450, Jesús María', days: [1, 2, 3, 4, 5, 6] },
+      ],
+    },
+    bunkerNatacion: {
+      name: 'Natación Personalizada 1 a 1',
+      type: 'swim',
+      defaultPrice: 'S/ 70 / S/ 240',
+      defaultSku: 'KALLPA-NAT-PERS-1H',
+      slots: [
+        { id: 'np-sab', label: 'Sábados · 2:00 p. m.', note: '1 hora S/ 70 · Pack x4 S/ 240', days: [6] },
+        { id: 'np-dom', label: 'Domingos · 9:00 a. m.', note: '1 hora S/ 70 · Pack x4 S/ 240', days: [0] },
+      ],
+    },
+    kallpaNatacion: {
+      name: 'Clases Grupales de Natación',
+      type: 'swim',
+      defaultPrice: 'Desde S/ 270',
+      defaultSku: 'KALLPA-NAT-ADUL-8M',
+      slots: [
+        { id: 'kn-lv', label: 'Lunes a viernes · 9:00 p. m. a 10:00 p. m.', note: 'Piscina temperada Col. Fanning', days: [1, 2, 3, 4, 5] },
+        { id: 'kn-sab', label: 'Sábados · 1:00 p. m. a 2:00 p. m.', note: 'Piscina temperada Col. Fanning', days: [6] },
+        { id: 'kn-dom', label: 'Domingos · 9:00 a. m.', note: 'Piscina temperada Col. Fanning', days: [0] },
+      ],
+    },
+    bunkerGymBox: {
+      name: 'Gimnasio Personalizado (GymBox)',
+      type: 'gym',
+      allowFreeTrial: true,
+      defaultPrice: 'S/ 200 / S/ 250',
+      defaultSku: 'BUNKER-GYMBOX-8S',
+      slots: [
+        { id: 'gb-lv', label: 'Lunes a viernes · 9:00 a. m. a 4:00 p. m.', note: 'Coach dedicado en Av. Talara 450', days: [1, 2, 3, 4, 5] },
+        { id: 'gb-sab', label: 'Sábados · 8:00 a. m., 9:00 a. m. u 11:00 a. m.', note: 'Coach dedicado en Av. Talara 450', days: [6] },
+      ],
+    },
+    bunkerOpenBox: {
+      name: 'Gimnasio Libre (OpenBox)',
+      type: 'gym',
+      allowFreeTrial: true,
+      defaultPrice: 'S/ 70 / S/ 120',
+      defaultSku: 'BUNKER-OPENBOX-1M',
+      slots: [
+        { id: 'ob-lv', label: 'Lunes a viernes · 9:00 a. m. a 4:00 p. m.', note: 'Uso libre de instalaciones en Av. Talara 450', days: [1, 2, 3, 4, 5] },
+      ],
+    },
+    triatlon: {
+      name: 'Club de Triatlón Kallpa',
+      type: 'swim',
+      defaultPrice: 'S/ 330 / S/ 890',
+      defaultSku: 'KALLPA-TRI-1M',
+      slots: [
+        { id: 'tri-lv', label: 'Natación Lun–Vie · 9:00 p. m. a 10:00 p. m.', note: 'Mismo horario que Natación • Feriados cerrado', days: [1, 2, 3, 4, 5] },
+        { id: 'tri-sab', label: 'Sábados (Acuatlón) · 1:00 p. m. a 2:00 p. m.', note: 'Mismo horario que Natación • Feriados cerrado', days: [6] },
+        { id: 'tri-dom', label: 'Domingos (Fondos Ciclismo/Running) · 9:00 a. m.', note: 'Mismo horario que Natación • Feriados cerrado', days: [0] },
+      ],
+    },
+    bunkerPaddleSurf: {
+      name: 'Paddle Surf Experiencia',
+      type: 'swim',
+      defaultPrice: 'S/ 110 / S/ 360',
+      defaultSku: 'KALLPA-PAD-1S',
+      slots: [
+        { id: 'pad-coord', label: 'Siempre por coordinación con el instructor', note: 'Incluye traslado ida y vuelta, wetsuit, tabla y chaleco', days: [0, 1, 2, 3, 4, 5, 6] },
+      ],
+    },
+  };
+
+  function getStyles() {
+    return window.STYLEX?.wizard || {};
+  }
+
+  function cls(...keys) {
+    const map = getStyles();
+    return keys.filter(Boolean).map(k => map[k] || '').filter(Boolean).join(' ');
+  }
+
+  function isoDate(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function buildUpcomingDays(allowedWeekdays, count = 16) {
+    const out = [];
+    const base = new Date();
+    base.setHours(12, 0, 0, 0);
+    for (let i = 0; i < count; i++) {
+      const d = new Date(base);
+      d.setDate(base.getDate() + i);
+      const dow = d.getDay();
+      if (allowedWeekdays && allowedWeekdays.length && !allowedWeekdays.includes(dow)) continue;
+      const key = isoDate(d);
+      const holidayName = PERU_HOLIDAYS.get(key) || null;
+      out.push({
+        key,
+        label: `${DAY_NAMES[dow]} ${d.getDate()} ${MONTH_NAMES[d.getMonth()]}`,
+        dayName: DAY_NAMES[dow],
+        dayNum: d.getDate(),
+        monthName: MONTH_NAMES[d.getMonth()],
+        holidayName,
+      });
+    }
+    return out;
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  const state = {
+    open: false,
+    step: 'choice', // 'choice' | 1 | 2 | 3 | 'personalized'
+    programId: 'veranoNinos',
+    planLabel: '',
+    priceText: '',
+    priceNum: 0,
+    sku: '',
+    isFreeTrial: false,
+    selectedSlotId: '',
+    selectedDates: [],
+    locationNear: null,
+    fullName: '',
+    age: '',
+    swimLevel: 'Principiante (desde cero)',
+    personalizedSource: 'step1',
+  };
+
+  let modalEl = null;
+  let openerEl = null;
+
+  function ensureModal() {
+    if (modalEl) return modalEl;
+    modalEl = document.createElement('div');
+    modalEl.id = 'kallpa-wizard-backdrop';
+    modalEl.setAttribute('role', 'dialog');
+    modalEl.setAttribute('aria-modal', 'true');
+    modalEl.setAttribute('aria-labelledby', 'kallpa-wizard-title');
+    modalEl.setAttribute('aria-hidden', 'true');
+    modalEl.className = `${cls('backdrop', 'backdropHidden')}`;
+    modalEl.innerHTML = `<div id="kallpa-wizard-dialog" class="${cls('dialog')}"></div>`;
+    modalEl.addEventListener('click', e => {
+      if (e.target === modalEl) closeWizard();
+    });
+    document.body.appendChild(modalEl);
+
+    document.addEventListener('keydown', e => {
+      if (state.open && e.key === 'Escape') closeWizard();
+    });
+    return modalEl;
+  }
+
+  function getConfig() {
+    return PROGRAM_CONFIG[state.programId] || PROGRAM_CONFIG.veranoNinos;
+  }
+
+  function isSwimProgram(cfg) {
+    return cfg.type === 'swim' || cfg.type === 'integral';
+  }
+
+  function getSelectedSlot(cfg) {
+    return cfg.slots.find(s => s.id === state.selectedSlotId) || cfg.slots[0];
+  }
+
+  function copyText(text, btn) {
+    const fallback = () => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch { /* ignore */ }
+      ta.remove();
+    };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).catch(fallback);
+    } else {
+      fallback();
+    }
+    const prev = btn.textContent;
+    btn.textContent = '¡Copiado!';
+    setTimeout(() => { btn.textContent = prev; }, 1400);
+  }
+
+  function buildWhatsAppMessage() {
+    const cfg = getConfig();
+    const slot = getSelectedSlot(cfg);
+    const daysText = state.selectedDates.length
+      ? state.selectedDates.map(k => {
+        const [y, m, d] = k.split('-').map(Number);
+        const dt = new Date(y, m - 1, d, 12);
+        return `${DAY_NAMES[dt.getDay()]} ${d}/${String(m).padStart(2, '0')}`;
+      }).join(', ')
+      : 'Por coordinar';
+
+    if (state.isFreeTrial) {
+      return [
+        `¡Hola! Quiero reservar mi CLASE GRATIS en ${cfg.name}.`,
+        `• Nombres: ${state.fullName || 'Por indicar'}`,
+        `• Edad: ${state.age || 'Por indicar'}`,
+        `• Horario elegido: ${slot.label}`,
+        `• Día de asistencia (sin feriados): ${daysText}`,
+        `• Sede: Av. Talara 450, Jesús María`,
+      ].join('\n');
+    }
+
+    const lines = [
+      `Hola 👋 Envío mi pre-reserva y baucher de abono:`,
+      `• Programa: ${cfg.name}`,
+      `• Plan / Costo: ${state.planLabel || state.priceText} (${state.priceText || cfg.defaultPrice})`,
+      cfg.cashOnly ? `• Modalidad de pago: AL CONTADO (Promoción Natación Integral)` : null,
+      `• Nombres completos: ${state.fullName || 'Por indicar'}`,
+      `• Edad: ${state.age || 'Por indicar'}`,
+      isSwimProgram(cfg) ? `• Nivel de Natación: ${state.swimLevel}` : null,
+      `• Horario elegido: ${slot.label}`,
+      `• Días que asistiré: ${daysText}`,
+      isSwimProgram(cfg)
+        ? `• Sede piscina: Colegio Teresa González de Fanning (Matrículas en Av. Talara 450, Jesús María)`
+        : `• Sede: Av. Talara 450, Jesús María`,
+      ``,
+      `Adjunto mi baucher de abono (Yape/Plin 955 882 306 Luis Peláez o BBVA).`,
+    ].filter(Boolean);
+    return lines.join('\n');
+  }
+
+  function sendToWhatsApp(direct = false) {
+    const cfg = getConfig();
+    const message = direct
+      ? `¡Hola! Quiero consultar sobre ${state.planLabel || cfg.name} (${state.priceText || cfg.defaultPrice}).`
+      : buildWhatsAppMessage();
+    const input = document.getElementById('custom-msg-input');
+    if (input) input.value = message;
+    if (typeof window.openWhatsApp === 'function') {
+      window.openWhatsApp('955882306', {
+        sku: state.sku || cfg.defaultSku,
+        name: state.planLabel || cfg.name,
+        price: state.priceNum || 0,
+      });
+    } else {
+      window.open(`https://wa.me/51955882306?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+    }
+    closeWizard();
+  }
+
+  function renderStepBar(current) {
+    if (current === 'choice' || current === 'personalized') return '';
+    const steps = [
+      { n: 1, label: '1. Horario' },
+      { n: 2, label: '2. Ubicación' },
+      { n: 3, label: state.isFreeTrial ? '3. Clase gratis' : '3. Pago' },
+    ];
+    return `<div class="${cls('stepBar')}">
+      ${steps.map(s => {
+        const extra = s.n === current ? 'stepPillActive' : (s.n < current ? 'stepPillDone' : '');
+        return `<div class="${cls('stepPill', extra)}">${s.label}</div>`;
+      }).join('')}
+    </div>`;
+  }
+
+  function render() {
+    const dialog = document.getElementById('kallpa-wizard-dialog');
+    if (!dialog) return;
+    const cfg = getConfig();
+    const slot = getSelectedSlot(cfg);
+    const headerHtml = `
+      <div class="${cls('header')}">
+        <div>
+          <span class="${cls('kicker')}">${escapeHtml(cfg.name)} • ${escapeHtml(state.priceText || cfg.defaultPrice)}</span>
+          <h3 id="kallpa-wizard-title" class="${cls('title')}">${
+            state.step === 'choice' ? '¿Cómo quieres continuar?' :
+            state.step === 1 ? (state.isFreeTrial ? 'Elige el día de tu Clase Gratis' : 'Arma tu horario') :
+            state.step === 2 ? 'Confirma la ubicación' :
+            state.step === 3 ? (state.isFreeTrial ? 'Confirma tu Clase Gratis' : 'Pasos de Matrícula y Pago') :
+            'Horarios personalizados 1:1 con profesor'
+          }</h3>
+        </div>
+        <button type="button" class="${cls('closeBtn')}" data-wiz-close aria-label="Cerrar asistente">&times;</button>
+      </div>
+      ${renderStepBar(state.step)}
+    `;
+
+    let body = '';
+
+    if (state.step === 'choice') {
+      const trialBanner = cfg.allowFreeTrial ? `
+        <div class="${cls('noticeBox')}">
+          <strong>¿No estás decidido?</strong> Puedes reservar tu <strong>CLASE GRATIS</strong> eligiendo el día que puedas asistir (no abrimos feriados).
+        </div>
+        <button type="button" class="${cls('choiceCard', 'choiceCardTrial')}" data-wiz-action="start-trial">
+          <strong style="font-size:1rem;color:#fde047;">Reservar mi Clase Gratis ya</strong>
+          <span style="font-size:0.82rem;color:#f8fafc;">Elige tu día disponible en el calendario y confirma por WhatsApp.</span>
+        </button>
+      ` : '';
+
+      const cashBanner = cfg.cashOnly ? `
+        <div class="${cls('noticeBox')}">
+          <strong>Promoción combinada (Natación + Gimnasio):</strong> Esta promoción se paga <strong>SÍ O SÍ al contado</strong>. Elige tus días de natación y completa el abono.
+        </div>
+      ` : '';
+
+      body = `
+        ${cashBanner}
+        ${trialBanner}
+        <div class="${cls('choiceGrid')}">
+          <button type="button" class="${cls('choiceCard')}" data-wiz-action="start-wizard">
+            <strong style="font-size:1rem;color:#00d2ff;">Armar tu horario</strong>
+            <span style="font-size:0.82rem;color:#9fb0c7;">Elige tus días en calendario, revisa la sede en Google Maps y los pasos de matrícula.</span>
+          </button>
+          <button type="button" class="${cls('choiceCard')}" data-wiz-action="direct-wa">
+            <strong style="font-size:1rem;color:#25d366;">Consultar directo por WhatsApp</strong>
+            <span style="font-size:0.82rem;color:#9fb0c7;">Habla ahora mismo con un asesor al 955 882 306.</span>
+          </button>
+        </div>
+      `;
+    } else if (state.step === 1) {
+      const days = buildUpcomingDays(slot.days, state.isFreeTrial ? 14 : 21);
+      body = `
+        ${cfg.cashOnly ? `<div class="${cls('noticeBox')}"><strong>Pago al contado:</strong> La promoción Natación Integral requiere pago al contado. Selecciona tus días de natación.</div>` : ''}
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <strong style="font-size:0.88rem;">1. Elige tu turno:</strong>
+          ${cfg.slots.map(s => `
+            <button type="button" class="${cls('slotCard', s.id === slot.id ? 'slotCardSelected' : '')}" data-wiz-slot="${s.id}">
+              <span style="font-weight:800;font-size:0.9rem;">${escapeHtml(s.label)}</span>
+              <span style="font-size:0.78rem;color:#9fb0c7;">${escapeHtml(s.note)}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <strong style="font-size:0.88rem;">2. Selecciona ${state.isFreeTrial ? 'el día de tu clase gratis' : 'los días que asistirás'} <span style="color:#9fb0c7;font-weight:500;">(feriados cerrado)</span>:</strong>
+          <div class="${cls('calendarGrid')}">
+            ${days.map(d => {
+              const selected = state.selectedDates.includes(d.key);
+              const disabled = !!d.holidayName;
+              return `
+                <button type="button" class="${cls('dayChip', selected ? 'dayChipSelected' : '', disabled ? 'dayChipHoliday' : '')}"
+                  data-wiz-day="${d.key}" ${disabled ? 'disabled title="Feriado — Cerrado"' : ''}>
+                  <span>${d.dayName}</span>
+                  <span style="font-size:1rem;">${d.dayNum}</span>
+                  <span style="font-size:0.68rem;opacity:0.85;">${d.holidayName ? 'FERIADO' : d.monthName}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+        <button type="button" class="${cls('linkBtn')}" data-wiz-action="open-personalized">
+          ¿Aún no te decides por estos horarios? Ver horarios personalizados 1:1 con profesor
+        </button>
+        <div class="${cls('footerRow')}">
+          <button type="button" class="${cls('secondaryBtn')}" data-wiz-action="back-choice">← Atrás</button>
+          <button type="button" class="${cls('primaryBtn')}" data-wiz-action="go-step2">Siguiente: Ver ubicación →</button>
+        </div>
+      `;
+    } else if (state.step === 2) {
+      const swim = isSwimProgram(cfg);
+      const mapSrc = swim ? MAP_SWIM_EMBED : MAP_GYM_EMBED;
+      const mapsLink = swim
+        ? 'https://maps.google.com/?q=Colegio+Teresa+Gonzalez+de+Fanning+Jesus+Maria'
+        : 'https://maps.google.com/?q=Av.+Talara+450+Jesus+Maria';
+      body = `
+        <div class="${cls('infoBox')}">
+          ${swim
+            ? `<p style="margin:0 0 8px;"><strong>Las matrículas se realizan en Av. Talara 450, Jesús María</strong>, pero la <strong>sede de la piscina</strong> es en el <strong>Colegio Teresa González de Fanning, Jesús María</strong>.</p>`
+            : `<p style="margin:0 0 8px;"><strong>Sede:</strong> Av. Talara 450, Jesús María, Lima.</p>`
+          }
+          <a href="${mapsLink}" target="_blank" rel="noopener noreferrer" style="color:#00d2ff;font-size:0.82rem;font-weight:700;">Abrir en Google Maps ↗</a>
+        </div>
+        <div style="border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.14);background:#0b1220;">
+          <iframe title="Ubicación sede Kallpa y Búnker" src="${mapSrc}" style="width:100%;height:240px;border:0;display:block;" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <strong style="font-size:0.95rem;text-align:center;">¿Te queda cerca esta ubicación?</strong>
+          <div class="${cls('choiceGrid')}">
+            <button type="button" class="${cls('primaryBtn')}" data-wiz-action="loc-yes">Sí, continuar →</button>
+            <button type="button" class="${cls('secondaryBtn')}" data-wiz-action="loc-no">No, ver horarios personalizados 1:1</button>
+          </div>
+        </div>
+        <div class="${cls('footerRow')}">
+          <button type="button" class="${cls('secondaryBtn')}" data-wiz-action="back-step1">← Cambiar horario</button>
+        </div>
+      `;
+    } else if (state.step === 'personalized') {
+      const swim = isSwimProgram(cfg);
+      const opts = swim ? SWIM_PERSONALIZED_OPTIONS : GYM_PERSONALIZED_OPTIONS;
+      body = `
+        <div class="${cls('infoBox')}">
+          <strong>${swim ? 'Natación Personalizada 1:1 con Profesor' : 'GymBox Personalizado 1:1 con Coach'}</strong>
+          <p style="margin:4px 0 0;color:#9fb0c7;">Si los horarios grupales no se ajustan a tu rutina, elige un paquete personalizado:</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          ${opts.map(o => `
+            <button type="button" class="${cls('choiceCard')}" data-wiz-pers="${o.id}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <strong style="font-size:0.92rem;">${escapeHtml(o.label)}</strong>
+                <span style="color:#ffc700;font-weight:900;font-size:1.05rem;white-space:nowrap;">${escapeHtml(o.price)}</span>
+              </div>
+              <span style="font-size:0.78rem;color:#9fb0c7;">${escapeHtml(o.schedule)}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div class="${cls('footerRow')}">
+          <button type="button" class="${cls('secondaryBtn')}" data-wiz-action="back-from-pers">← Volver</button>
+          <button type="button" class="${cls('secondaryBtn')}" data-wiz-action="direct-wa">Consultar por WhatsApp</button>
+        </div>
+      `;
+    } else if (state.step === 3) {
+      const swim = isSwimProgram(cfg);
+      const daysSummary = state.selectedDates.length
+        ? state.selectedDates.map(k => {
+          const [y, m, d] = k.split('-').map(Number);
+          const dt = new Date(y, m - 1, d, 12);
+          return `${DAY_NAMES[dt.getDay()]} ${d}/${String(m).padStart(2, '0')}`;
+        }).join(', ')
+        : 'Por coordinar';
+
+      body = `
+        <div class="${cls('infoBox')}" style="display:flex;flex-direction:column;gap:6px;">
+          <strong>Resumen de tu pre-reserva:</strong>
+          <span>• <strong>Plan / Costo:</strong> ${escapeHtml(state.planLabel || cfg.name)} — <strong style="color:#ffc700;">${escapeHtml(state.priceText || cfg.defaultPrice)}</strong>${cfg.cashOnly ? ' (AL CONTADO)' : ''}</span>
+          <span>• <strong>Horario:</strong> ${escapeHtml(slot.label)}</span>
+          <span>• <strong>Días seleccionados:</strong> ${escapeHtml(daysSummary)}</span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr;gap:10px;">
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.82rem;font-weight:700;">
+            1. Nombres completos
+            <input type="text" id="wiz-fullname" class="${cls('field')}" placeholder="Ej. María Pérez López" value="${escapeHtml(state.fullName)}">
+          </label>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;">
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:0.82rem;font-weight:700;">
+              Edad
+              <input type="number" id="wiz-age" min="4" max="99" class="${cls('field')}" placeholder="Ej. 28" value="${escapeHtml(state.age)}">
+            </label>
+            ${swim ? `
+              <label style="display:flex;flex-direction:column;gap:4px;font-size:0.82rem;font-weight:700;">
+                2. Nivel de Natación
+                <select id="wiz-level" class="${cls('field')}">
+                  <option value="Principiante (desde cero)" ${state.swimLevel === 'Principiante (desde cero)' ? 'selected' : ''}>Principiante (desde cero)</option>
+                  <option value="Intermedio" ${state.swimLevel === 'Intermedio' ? 'selected' : ''}>Intermedio</option>
+                  <option value="Avanzado / Competencia" ${state.swimLevel === 'Avanzado / Competencia' ? 'selected' : ''}>Avanzado / Competencia</option>
+                </select>
+              </label>
+            ` : ''}
+          </div>
+        </div>
+
+        ${state.isFreeTrial ? `
+          <div class="${cls('noticeBox')}">
+            Tu clase gratuita no requiere pago previo. Al presionar el botón, enviaremos tus datos y el día elegido por WhatsApp para confirmarte el cupo.
+          </div>
+        ` : `
+          <div class="${cls('infoBox')}" style="display:flex;flex-direction:column;gap:8px;border-color:rgba(255,199,0,0.4);">
+            <p style="margin:0;font-weight:800;color:#ffc700;">Hola 👋 Para Matrículas seguir los siguientes pasos:</p>
+            <ol style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:0.82rem;">
+              <li>Enviar Nombres completos y edad</li>
+              <li>Indicar Nivel y horarios elegidos (solo para curso de Natación)</li>
+              <li>Enviar Baucher de Abono</li>
+              <li>
+                Yape o Plinear al <strong>955882306</strong> a nombre de <strong>Luis Peláez</strong>
+                <button type="button" class="${cls('copyBtn')}" data-wiz-copy="955882306" style="margin-left:6px;">Copiar</button>
+              </li>
+              <li>
+                <strong>BBVA</strong> CCI <strong>01116600020073587466</strong>
+                <button type="button" class="${cls('copyBtn')}" data-wiz-copy="01116600020073587466" style="margin-left:6px;">Copiar CCI</button>
+                <br>Cta <strong>001101660200735874</strong>
+                <button type="button" class="${cls('copyBtn')}" data-wiz-copy="001101660200735874" style="margin-left:6px;">Copiar Cta</button>
+              </li>
+            </ol>
+          </div>
+        `}
+
+        <div class="${cls('footerRow')}">
+          <button type="button" class="${cls('secondaryBtn')}" data-wiz-action="back-step2">← Atrás</button>
+          <button type="button" class="${cls('primaryBtn')}" data-wiz-action="submit-wa">
+            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+            ${state.isFreeTrial ? 'Confirmar mi Clase Gratis por WhatsApp' : 'Enviar Baucher de Abono por WhatsApp'}
+          </button>
+        </div>
+      `;
+    }
+
+    dialog.innerHTML = headerHtml + body;
+    bindEvents(dialog);
+  }
+
+  function syncInputs() {
+    const fn = document.getElementById('wiz-fullname');
+    const age = document.getElementById('wiz-age');
+    const lvl = document.getElementById('wiz-level');
+    if (fn) state.fullName = fn.value.trim();
+    if (age) state.age = age.value.trim();
+    if (lvl) state.swimLevel = lvl.value;
+  }
+
+  function bindEvents(dialog) {
+    dialog.querySelector('[data-wiz-close]')?.addEventListener('click', closeWizard);
+
+    dialog.querySelectorAll('[data-wiz-copy]').forEach(btn => {
+      btn.addEventListener('click', () => copyText(btn.dataset.wizCopy, btn));
+    });
+
+    dialog.querySelectorAll('[data-wiz-slot]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.selectedSlotId = btn.dataset.wizSlot;
+        state.selectedDates = [];
+        render();
+      });
+    });
+
+    dialog.querySelectorAll('[data-wiz-day]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.disabled) return;
+        const key = btn.dataset.wizDay;
+        if (state.isFreeTrial) {
+          state.selectedDates = [key];
+        } else {
+          const idx = state.selectedDates.indexOf(key);
+          if (idx >= 0) state.selectedDates.splice(idx, 1);
+          else if (state.selectedDates.length < 5) state.selectedDates.push(key);
+        }
+        render();
+      });
+    });
+
+    dialog.querySelectorAll('[data-wiz-pers]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cfg = getConfig();
+        const opts = isSwimProgram(cfg) ? SWIM_PERSONALIZED_OPTIONS : GYM_PERSONALIZED_OPTIONS;
+        const chosen = opts.find(o => o.id === btn.dataset.wizPers);
+        if (!chosen) return;
+        state.planLabel = chosen.label;
+        state.priceText = chosen.price;
+        state.priceNum = chosen.priceNum;
+        state.sku = chosen.sku;
+        state.isFreeTrial = false;
+        state.step = 3;
+        render();
+      });
+    });
+
+    dialog.querySelectorAll('[data-wiz-action]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        syncInputs();
+        const act = btn.dataset.wizAction;
+        if (act === 'start-wizard') {
+          state.isFreeTrial = false;
+          state.step = 1;
+          render();
+        } else if (act === 'start-trial') {
+          state.isFreeTrial = true;
+          state.step = 1;
+          render();
+        } else if (act === 'direct-wa') {
+          sendToWhatsApp(true);
+        } else if (act === 'back-choice') {
+          state.step = 'choice';
+          render();
+        } else if (act === 'go-step2') {
+          state.step = 2;
+          render();
+        } else if (act === 'back-step1') {
+          state.step = 1;
+          render();
+        } else if (act === 'loc-yes') {
+          state.locationNear = true;
+          state.step = 3;
+          render();
+        } else if (act === 'loc-no') {
+          state.locationNear = false;
+          state.personalizedSource = 'step2';
+          state.step = 'personalized';
+          render();
+        } else if (act === 'open-personalized') {
+          state.personalizedSource = 'step1';
+          state.step = 'personalized';
+          render();
+        } else if (act === 'back-from-pers') {
+          state.step = state.personalizedSource === 'step2' ? 2 : 1;
+          render();
+        } else if (act === 'back-step2') {
+          state.step = 2;
+          render();
+        } else if (act === 'submit-wa') {
+          sendToWhatsApp(false);
+        }
+      });
+    });
+  }
+
+  function openWizard(opts = {}) {
+    const backdrop = ensureModal();
+    openerEl = document.activeElement;
+    const pid = PROGRAM_CONFIG[opts.programId] ? opts.programId : 'veranoNinos';
+    const cfg = PROGRAM_CONFIG[pid];
+
+    state.open = true;
+    state.step = opts.initialStep || 'choice';
+    state.programId = pid;
+    state.planLabel = opts.planLabel || cfg.name;
+    state.priceText = opts.priceText || cfg.defaultPrice;
+    state.priceNum = Number(opts.priceNum) || 0;
+    state.sku = opts.sku || cfg.defaultSku;
+    state.isFreeTrial = Boolean(opts.isFreeTrial);
+    state.selectedSlotId = cfg.slots[0].id;
+    state.selectedDates = [];
+    state.locationNear = null;
+
+    backdrop.className = cls('backdrop');
+    backdrop.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    render();
+    document.querySelector('#kallpa-wizard-dialog button')?.focus();
+  }
+
+  function closeWizard() {
+    if (!modalEl || !state.open) return;
+    state.open = false;
+    modalEl.className = cls('backdrop', 'backdropHidden');
+    modalEl.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    openerEl?.focus?.();
+  }
+
+  window.openKallpaWizard = openWizard;
+  window.closeKallpaWizard = closeWizard;
+})();
