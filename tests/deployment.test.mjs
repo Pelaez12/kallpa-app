@@ -51,3 +51,28 @@ test('build output contains the complete PWA and only public files', () => {
   const manifest = JSON.parse(readFileSync(join(output, 'manifest.webmanifest'), 'utf8'));
   for (const icon of manifest.icons) assert(files.includes(icon.src));
 });
+
+test('built HTML has zero SVG logos, verified Búnker Cross hours, and complete terms', () => {
+  const { output, files } = buildStatic();
+  const htmlFiles = files.filter(file => file.endsWith('.html'));
+  assert(htmlFiles.includes('gimnasio-bunker-cross-jesus-maria.html'));
+  assert(htmlFiles.includes('terminos-y-condiciones.html'));
+
+  for (const htmlFile of htmlFiles) {
+    const html = readFileSync(join(output, htmlFile), 'utf8');
+    assert.equal(/<svg\b/i.test(html), false, `${htmlFile} must not contain inline <svg> tags`);
+    assert.equal(/\.svg(?:["'?#]|$)/i.test(html), false, `${htmlFile} must not reference .svg logo assets`);
+  }
+
+  const bunkerSeoHtml = readFileSync(join(output, 'gimnasio-bunker-cross-jesus-maria.html'), 'utf8');
+  assert.equal(/5:00\s*PM/i.test(bunkerSeoHtml), false, 'Legacy 5:00 PM string must not appear in gimnasio-bunker-cross-jesus-maria.html');
+  assert.equal(/5\s*[–-]\s*9\s*PM/i.test(bunkerSeoHtml), false, 'Legacy 5–9 PM string must not appear in gimnasio-bunker-cross-jesus-maria.html');
+  assert.match(bunkerSeoHtml, /6:00\s*PM\s*a\s*9:00\s*PM/i);
+
+  const termsHtml = readFileSync(join(output, 'terminos-y-condiciones.html'), 'utf8');
+  const listItems = [...termsHtml.matchAll(/<li\b[^>]*>/gi)];
+  assert.equal(listItems.length, 8, 'terminos-y-condiciones.html must contain all 8 normative items');
+
+  const swJs = readFileSync(join(output, 'sw.js'), 'utf8');
+  assert.equal(/['"]kallpa-v8['"]/.test(swJs), false, 'sw.js must bump cache past kallpa-v8');
+});

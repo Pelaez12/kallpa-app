@@ -220,23 +220,26 @@ const PROMO_FLYERS_DATA = {
   },
   kallpaNatacion: {
     id: 'kallpaNatacion',
-    brand: 'Kallpa Natación',
-    accentColor: '#25b7e0',
+    brand: 'Kallpa Triatlón',
+    accentColor: '#00d2ff',
     themeClass: 'kallpa-flyer-theme',
-    category: 'KALLPA NATACIÓN',
-    title: 'CLASES DE NATACIÓN',
-    image: null,
-    description: 'Formación técnica y entrenamiento personalizado de natación',
+    category: 'CLASES GRUPALES DE NATACIÓN',
+    title: 'Clases Grupales de Natación',
+    image: 'assets/club_nadadores_kallpa.webp',
+    description: 'Entrena en la piscina temperada del Colegio Teresa González de Fanning (Jesús María). Aprende desde cero o perfecciona tu técnica.',
     priceOptions: [
-      { label: '1 CLASE (1 HORA)', price: 'S/ 70', priceNum: 70, sku: 'KALLPA-NAT-PERS-1H', featured: false },
-      { label: 'PAQUETE X4 CLASES', price: 'S/ 240', priceNum: 240, sku: 'KALLPA-NAT-PERS-4C', featured: true, badge: 'AHORRA S/ 40' }
+      { label: '4 CLASES/MES', price: 'S/ 160', priceNum: 160, sku: 'KALLPA-NAT-ADUL-4M', featured: false },
+      { label: '8 CLASES/MES', price: 'S/ 270', priceNum: 270, sku: 'KALLPA-NAT-ADUL-8M', featured: false },
+      { label: '12 CLASES/MES', price: 'S/ 330', priceNum: 330, sku: 'KALLPA-NAT-ADUL-12M', featured: true, badge: 'MÁS POPULAR' }
     ],
     schedule: [
-      'Sábados: 2:00 pm',
-      'Domingos: 9:00 am'
+      'Lunes a viernes · 9:00 p. m. a 10:00 p. m.',
+      'Sábados · 1:00 p. m. a 2:00 p. m.',
+      'Domingos · 9:00 a. m.',
+      'Sede: Piscina Temperada Col. Teresa González de Fanning, Jesús María'
     ],
     ctaText: 'Armar mi horario / Pre-reserva',
-    ctaSubtext: 'Elige tus días del mes • Kallpa Natación'
+    ctaSubtext: 'Elige tus días del mes • Clases Grupales de Natación'
   },
   triatlon: {
     id: 'triatlon',
@@ -447,14 +450,24 @@ document.addEventListener('DOMContentLoaded', () => {
       'paddle-openbox': 'bunkerOpenBox',
     };
     const state = stateFor(activeTab);
+    if (state?.sku?.startsWith('KALLPA-PAD') || /paddle/i.test(state?.plan || '')) {
+      openWhatsApp('955882306', {
+        sku: state.sku || 'KALLPA-PAD-1S',
+        name: state.plan || 'Paddle Surf Experiencia',
+        price: state.price || fallbackPriceForSku(state.sku || 'KALLPA-PAD-1S'),
+      });
+      return;
+    }
     const mapped = tabProgramMap[activeTab];
     if (mapped && typeof window.openKallpaWizard === 'function') {
+      const resolvedSku = state?.sku || (mapped === 'bunkerOpenBox' ? 'BUNKER-OPENBOX-1M' : fallbackSkuForTab(activeTab));
+      const resolvedPrice = state?.price || fallbackPriceForSku(resolvedSku);
       window.openKallpaWizard({
         programId: mapped,
         planLabel: state?.plan || '',
-        priceText: state?.price ? `S/ ${state.price}` : '',
-        priceNum: state?.price || 0,
-        sku: state?.sku || fallbackSkuForTab(activeTab),
+        priceText: resolvedPrice ? `S/ ${resolvedPrice}` : '',
+        priceNum: resolvedPrice,
+        sku: resolvedSku,
       });
     } else {
       openWhatsApp('955882306');
@@ -653,7 +666,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (ttGrid && sc.tiktokGrid) ttGrid.className += ` ${sc.tiktokGrid}`;
   }
   msgInput.addEventListener('input', () => { stateFor(activeTab).message = msgInput.value; });
+  const initialLightboxImg = document.getElementById('lightbox-img');
+  if (initialLightboxImg && !initialLightboxImg.getAttribute('src')) {
+    initialLightboxImg.hidden = true;
+  }
   document.querySelectorAll('img').forEach(img => {
+    if (img.id === 'lightbox-img') return;
     img.decoding = 'async';
     img.addEventListener('error', () => {
       const viewer = img.closest('.image-viewer-wrapper');
@@ -680,6 +698,7 @@ const TIKTOK_CATALOG_ITEMS = {
   'KALLPA-NAT-ADUL-12M': { name: 'Natacion de Verano Adultos - 12 Clases al Mes (1 Mes)', price: 330 },
   'KALLPA-NAT-ADUL-8B': { name: 'Natacion de Verano Adultos - Pack 2 Meses (8 Clases por Mes)', price: 500 },
   'KALLPA-NAT-ADUL-8M': { name: 'Natacion de Verano Adultos - 8 Clases al Mes (1 Mes)', price: 270 },
+  'KALLPA-NAT-ADUL-4M': { name: 'Clases Grupales de Natacion - 4 Clases al Mes (1 Mes)', price: 160 },
   'KALLPA-NAT-INT-3M1': { name: 'Natacion Integral 3 Meses - Opcion 1 (8 Natacion + 10 Funcional)', price: 750 },
   'KALLPA-NAT-INT-3M2': { name: 'Natacion Integral 3 Meses - Opcion 2 (12 Natacion + 15 Funcional)', price: 870 },
   'KALLPA-NAT-PERS-1H': { name: 'Natacion Personalizada 1 a 1 - 1 Clase (1 Hora)', price: 70 },
@@ -746,7 +765,7 @@ function fallbackSkuForFlyer(flyerId) {
     bunkerPaddleSurf: 'KALLPA-PAD-1S',
     bunkerOpenBox: 'BUNKER-OPENBOX-1M',
     bunkerAtletas: 'KALLPA-JUV-1M',
-    kallpaNatacion: 'KALLPA-NAT-PERS-1H',
+    kallpaNatacion: 'KALLPA-NAT-ADUL-12M',
     triatlon: 'KALLPA-TRI-1M'
   };
   return map[flyerId] || 'KALLPA-NAT-NINO-12B';
@@ -896,32 +915,33 @@ function openLightbox(imageSrc, captionText) {
   const image = document.getElementById('lightbox-img');
   lightboxOpener = document.activeElement;
   savedBodyOverflow = document.body.style.overflow;
+  image.hidden = false;
   image.src = imageSrc;
   image.alt = captionText || 'Afiche promocional';
   document.getElementById('lightbox-caption').textContent = captionText || 'Afiche promocional';
   modal.classList.add('active');
   modal.setAttribute('aria-hidden', 'false');
-  document.querySelector('.app-viewport').inert = true;
+  const vp = document.querySelector('.app-viewport');
+  if (vp) vp.inert = true;
   document.body.style.overflow = 'hidden';
   modal.querySelector('button').focus();
 }
 function closeLightbox() {
   const modal = document.getElementById('lightbox-modal');
   if (!modal.classList.contains('active')) return;
+  const image = document.getElementById('lightbox-img');
   modal.classList.remove('active');
   modal.setAttribute('aria-hidden', 'true');
-  document.querySelector('.app-viewport').inert = false;
+  if (image) {
+    image.hidden = true;
+    image.removeAttribute('src');
+  }
+  const vp = document.querySelector('.app-viewport');
+  if (vp) vp.inert = false;
   document.body.style.overflow = savedBodyOverflow;
   lightboxOpener?.focus();
 }
 document.addEventListener('keydown', event => {
-  const drawerBackdrop = document.getElementById('shortcuts-drawer-backdrop');
-  if (drawerBackdrop && !drawerBackdrop.hidden && event.key === 'Escape') {
-    drawerBackdrop.hidden = true;
-    document.getElementById('open-shortcuts-btn')?.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-    return;
-  }
   if (!document.getElementById('lightbox-modal').classList.contains('active')) return;
   if (event.key === 'Escape') closeLightbox();
   if (event.key === 'Tab') {
@@ -935,21 +955,46 @@ document.addEventListener('keydown', event => {
   const openBtn = document.getElementById('open-shortcuts-btn');
   const closeBtn = document.getElementById('close-shortcuts-btn');
   const backdrop = document.getElementById('shortcuts-drawer-backdrop');
+  const drawer = document.getElementById('shortcuts-drawer');
+  let drawerOpener = null;
+
+  function setDrawerBackgroundInert(isInert) {
+    const vp = document.querySelector('.app-viewport');
+    if (!vp) return;
+    if (backdrop && !vp.contains(backdrop)) {
+      vp.inert = isInert;
+      return;
+    }
+    for (const child of vp.children) {
+      if (child !== backdrop) {
+        child.inert = isInert;
+      }
+    }
+  }
 
   function closeDrawer() {
-    if (!backdrop) return;
+    if (!backdrop || backdrop.hidden) return;
     backdrop.hidden = true;
     openBtn?.setAttribute('aria-expanded', 'false');
+    setDrawerBackgroundInert(false);
     document.body.style.overflow = '';
+    (drawerOpener || openBtn)?.focus?.();
+    drawerOpener = null;
   }
 
   openBtn?.addEventListener('click', () => {
     if (!backdrop) return;
     const opening = backdrop.hidden;
-    backdrop.hidden = !opening;
-    openBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
-    document.body.style.overflow = opening ? 'hidden' : '';
-    if (opening) closeBtn?.focus();
+    if (opening) {
+      drawerOpener = document.activeElement;
+      backdrop.hidden = false;
+      openBtn.setAttribute('aria-expanded', 'true');
+      setDrawerBackgroundInert(true);
+      document.body.style.overflow = 'hidden';
+      closeBtn?.focus();
+    } else {
+      closeDrawer();
+    }
   });
 
   closeBtn?.addEventListener('click', closeDrawer);
@@ -957,15 +1002,49 @@ document.addEventListener('keydown', event => {
     if (e.target === backdrop) closeDrawer();
   });
 
+  document.addEventListener('keydown', event => {
+    if (!backdrop || backdrop.hidden) return;
+    if (event.key === 'Escape') {
+      closeDrawer();
+      return;
+    }
+    if (event.key === 'Tab' && drawer) {
+      const focusables = [...drawer.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+        .filter(el => el.offsetParent !== null || el.getClientRects().length > 0);
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !drawer.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !drawer.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
   document.querySelectorAll('[data-close-drawer]').forEach(el => {
     el.addEventListener('click', () => closeDrawer());
   });
 
   document.querySelectorAll('[data-shortcut-tab]').forEach(link => {
-    link.addEventListener('click', () => {
+    link.addEventListener('click', event => {
+      event.preventDefault();
       const tabKey = link.getAttribute('data-shortcut-tab');
       const tabBtn = document.querySelector(`.nav-btn[data-tab="${tabKey}"]`);
       tabBtn?.click();
+      const href = link.getAttribute('href') || '';
+      const anchorId = href.startsWith('#') ? href.slice(1) : '';
+      if (anchorId && anchorId !== tabKey) {
+        requestAnimationFrame(() => {
+          const targetEl = document.getElementById(anchorId);
+          targetEl?.scrollIntoView({
+            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+            block: 'start',
+          });
+        });
+      }
     });
   });
 
@@ -984,14 +1063,44 @@ document.addEventListener('keydown', event => {
     contacto: 'especial',
   };
 
+  const programasNav = document.getElementById('programas');
   const searchInput = document.getElementById('program-quick-search');
   const filterChips = document.querySelectorAll('[data-filter-group]');
   let activeGroup = 'all';
+  let emptyStateEl = null;
+
+  function ensureEmptyState() {
+    if (emptyStateEl) return emptyStateEl;
+    if (!programasNav) return null;
+    emptyStateEl = document.createElement('div');
+    emptyStateEl.id = 'program-filter-empty';
+    emptyStateEl.className = 'program-filter-empty';
+    emptyStateEl.setAttribute('role', 'status');
+    emptyStateEl.hidden = true;
+    emptyStateEl.style.cssText = 'display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;border-radius:14px;background:rgba(24,32,48,0.9);border:1px solid rgba(255,255,255,0.18);text-align:center;color:#f1f5f9;';
+    emptyStateEl.innerHTML = `
+      <p style="margin:0;font-size:0.96rem;font-weight:700;">No encontramos programas con esa búsqueda o filtro.</p>
+      <button type="button" id="reset-program-filters-btn" style="min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid #00d2ff;background:rgba(0,210,255,0.16);color:#ffffff;font-weight:800;font-size:0.92rem;cursor:pointer;">Mostrar todos</button>
+    `;
+    programasNav.after(emptyStateEl);
+    emptyStateEl.querySelector('#reset-program-filters-btn')?.addEventListener('click', () => {
+      if (searchInput) searchInput.value = '';
+      activeGroup = 'all';
+      filterChips.forEach(c => c.classList.toggle('active', c.getAttribute('data-filter-group') === 'all'));
+      applyProgramFilters();
+      document.querySelector('#programas .nav-btn.active')?.focus();
+    });
+    return emptyStateEl;
+  }
 
   function applyProgramFilters() {
     const q = (searchInput?.value || '').trim().toLowerCase();
+    const hasActiveFilter = Boolean(q) || activeGroup !== 'all';
+    programasNav?.classList.toggle('has-active-filter', hasActiveFilter);
+
     const tabs = document.querySelectorAll('#programas .nav-btn');
     let firstVisible = null;
+    let visibleCount = 0;
     tabs.forEach(btn => {
       const key = btn.getAttribute('data-tab') || '';
       const text = (btn.textContent || '').toLowerCase();
@@ -999,9 +1108,19 @@ document.addEventListener('keydown', event => {
       const queryOk = !q || text.includes(q) || key.includes(q);
       const show = groupOk && queryOk;
       btn.style.display = show ? '' : 'none';
-      if (show && !firstVisible) firstVisible = btn;
+      if (show) {
+        visibleCount++;
+        if (!firstVisible) firstVisible = btn;
+      }
     });
-    if (firstVisible && (q || activeGroup !== 'all') && firstVisible.getAttribute('aria-selected') !== 'true') {
+
+    const emptyBox = ensureEmptyState();
+    if (emptyBox) {
+      emptyBox.hidden = visibleCount > 0;
+      emptyBox.style.display = visibleCount === 0 ? 'flex' : 'none';
+    }
+
+    if (firstVisible && hasActiveFilter && firstVisible.getAttribute('aria-selected') !== 'true') {
       const currentActive = document.querySelector('#programas .nav-btn.active');
       if (!currentActive || currentActive.style.display === 'none') {
         firstVisible.click();

@@ -102,6 +102,32 @@
     ['2027-12-25', 'Navidad'],
   ]);
 
+  const FIXED_PERU_HOLIDAYS = new Map([
+    ['01-01', 'Año Nuevo'],
+    ['05-01', 'Día del Trabajo'],
+    ['06-07', 'Batalla de Arica'],
+    ['06-29', 'San Pedro y San Pablo'],
+    ['07-23', 'Día de la Fuerza Aérea'],
+    ['07-28', 'Fiestas Patrias'],
+    ['07-29', 'Fiestas Patrias'],
+    ['08-06', 'Batalla de Junín'],
+    ['08-30', 'Santa Rosa de Lima'],
+    ['10-08', 'Combate de Angamos'],
+    ['11-01', 'Todos los Santos'],
+    ['12-08', 'Inmaculada Concepción'],
+    ['12-09', 'Batalla de Ayacucho'],
+    ['12-25', 'Navidad'],
+  ]);
+
+  function getPeruHoliday(isoKey) {
+    if (PERU_HOLIDAYS.has(isoKey)) return PERU_HOLIDAYS.get(isoKey);
+    const year = Number(isoKey.slice(0, 4));
+    if (year >= 2028) {
+      return FIXED_PERU_HOLIDAYS.get(isoKey.slice(5)) || null;
+    }
+    return null;
+  }
+
   const DAY_NAMES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
   const MONTH_NAMES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic'];
 
@@ -390,8 +416,15 @@
     return `${y}-${m}-${day}`;
   }
 
+  function getEffectiveCyclesCount(cfg = getConfig()) {
+    if (cfg?.cyclesCount === 3) return 3;
+    if (isTwoMonthSummerPromo()) return 2;
+    return 1;
+  }
+
   function getAvailableCycles(cfg = getConfig()) {
-    const count = cfg?.cyclesCount === 3 ? 3 : 2;
+    const effective = getEffectiveCyclesCount(cfg);
+    const count = effective >= 2 ? effective : 2;
     return buildDynamicCycles(count);
   }
 
@@ -410,7 +443,7 @@
       const dow = cursor.getDay();
       if (!allowedWeekdays || !allowedWeekdays.length || allowedWeekdays.includes(dow)) {
         const key = isoDate(cursor);
-        const holidayName = PERU_HOLIDAYS.get(key) || null;
+        const holidayName = getPeruHoliday(key);
         out.push({
           key,
           label: `${DAY_NAMES[dow]} ${cursor.getDate()} ${MONTH_NAMES[cursor.getMonth()]}`,
@@ -438,7 +471,7 @@
         const dow = cursor.getDay();
         if (!allowedWeekdays || !allowedWeekdays.length || allowedWeekdays.includes(dow)) {
           const key = isoDate(cursor);
-          const holidayName = PERU_HOLIDAYS.get(key) || null;
+          const holidayName = getPeruHoliday(key);
           out.push({
             key,
             label: `${DAY_NAMES[dow]} ${cursor.getDate()} ${MONTH_NAMES[cursor.getMonth()]}`,
@@ -455,7 +488,7 @@
     }
 
     const cfg = getConfig();
-    if (cfg.cyclesCount === 3 && state.selectedCycleId === 'all') {
+    if (getEffectiveCyclesCount(cfg) >= 2 && state.selectedCycleId === 'all') {
       return getAvailableCycles(cfg).flatMap(c => buildDaysForCycle(c, allowedWeekdays));
     }
     return buildDaysForCycle(getSelectedCycle(), allowedWeekdays);
@@ -464,7 +497,7 @@
   function formatGroupedSelectedDates(cfg = getConfig()) {
     if (!state.selectedDates.length) return 'Por coordinar';
     const sorted = [...state.selectedDates].sort();
-    if (cfg.cyclesCount === 3) {
+    if (getEffectiveCyclesCount(cfg) >= 2) {
       const cycles = getAvailableCycles(cfg);
       const parts = cycles.map(c => {
         const prefix = `${c.year}-${String(c.monthIndex + 1).padStart(2, '0')}-`;
@@ -540,7 +573,27 @@
     document.body.appendChild(modalEl);
 
     document.addEventListener('keydown', e => {
-      if (state.open && e.key === 'Escape') closeWizard();
+      if (!state.open) return;
+      if (e.key === 'Escape') {
+        closeWizard();
+        return;
+      }
+      if (e.key === 'Tab') {
+        const dialog = document.getElementById('kallpa-wizard-dialog');
+        if (!dialog) return;
+        const focusables = [...dialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])')]
+          .filter(el => el.offsetParent !== null || el.getClientRects().length > 0);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     });
     return modalEl;
   }
@@ -606,6 +659,27 @@
     if (state.isFreeTrial || !cfg.autoSelectSlotDays) return;
     const slot = getSelectedSlot(cfg);
     const limit = getMonthlyClassLimit(cfg);
+    const effCount = getEffectiveCyclesCount(cfg);
+    if (effCount >= 2 && state.selectedCycleId === 'all') {
+      state.selectedDates = getAvailableCycles(cfg).flatMap(c => {
+        const keys = buildDaysForCycle(c, slot.days)
+          .filter(d => !d.holidayName)
+          .map(d => d.key);
+        return limit ? keys.slice(0, limit) : keys;
+      });
+      return;
+    }
+    if (effCount >= 2) {
+      const c = getSelectedCycle();
+      const prefix = `${c.year}-${String(c.monthIndex + 1).padStart(2, '0')}-`;
+      const others = state.selectedDates.filter(k => !k.startsWith(prefix));
+      const keys = buildDaysForCycle(c, slot.days)
+        .filter(d => !d.holidayName)
+        .map(d => d.key);
+      const capped = limit ? keys.slice(0, limit) : keys;
+      state.selectedDates = [...others, ...capped];
+      return;
+    }
     const validKeys = buildUpcomingDays(slot.days, false)
       .filter(d => !d.holidayName)
       .map(d => d.key);
@@ -668,12 +742,20 @@
   }
 
   function isTwoMonthSummerPromo() {
-    return /2\s*meses/i.test(state.planLabel || '') && (state.basePriceNum === 500 || state.basePriceNum === 600 || state.priceNum === 500 || state.priceNum === 600);
+    return /-(8B|12B)$/i.test(state.sku || '')
+      || state.basePriceNum === 500
+      || state.basePriceNum === 600
+      || state.priceNum === 500
+      || state.priceNum === 600
+      || /2\s*meses/i.test(state.planLabel || '');
   }
 
   function getEffectiveBasePrice(cfg = getConfig()) {
     if (state.basePriceNum > 0) return state.basePriceNum;
     const slot = getSelectedSlot(cfg);
+    if (isTwoMonthSummerPromo() && slot?.monthlyLimit) {
+      return slot.monthlyLimit === 12 ? 600 : 500;
+    }
     if (slot?.defaultMonthlyPrice) return slot.defaultMonthlyPrice;
     return 0;
   }
@@ -767,10 +849,11 @@
       ].join('\n');
     }
 
+      const effCount = getEffectiveCyclesCount(cfg);
       const cyclesList = getAvailableCycles(cfg);
       const groupedLabel = cyclesList.map(c => c.monthLabel).join(' + ');
-      const cycleSummary = cfg.cyclesCount === 3
-        ? `Paquete agrupado 3 meses: ${groupedLabel} (inicio día 7 de cada mes)`
+      const cycleSummary = effCount >= 2
+        ? `Paquete agrupado ${effCount} meses: ${groupedLabel} (inicio día 7 de cada mes)`
         : `${getSelectedCycle().label} (${getSelectedCycle().sublabel})`;
     const dyn = getDynamicPriceInfo();
     const extraInfo = getExtraClassesBreakdown(cfg);
@@ -833,9 +916,30 @@
     </div>`;
   }
 
+  function escapeAttrVal(v) {
+    const s = String(v ?? '');
+    return typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+      ? CSS.escape(s)
+      : s.replace(/["\\]/g, '\\$&');
+  }
+
+  function getWizardFocusSelector(dialog) {
+    const active = document.activeElement;
+    if (!active || !dialog || !dialog.contains(active)) return null;
+    if (active.id) return `#${escapeAttrVal(active.id)}`;
+    const attrs = ['data-wiz-day', 'data-wiz-slot', 'data-wiz-cycle', 'data-wiz-plan-opt', 'data-wiz-action', 'data-wiz-copy', 'data-wiz-pers'];
+    for (const attr of attrs) {
+      const val = active.getAttribute(attr);
+      if (val !== null) return `[${attr}="${escapeAttrVal(val)}"]`;
+    }
+    if (active.hasAttribute('data-wiz-close')) return '[data-wiz-close]';
+    return null;
+  }
+
   function render() {
     const dialog = document.getElementById('kallpa-wizard-dialog');
     if (!dialog) return;
+    const focusSelector = getWizardFocusSelector(dialog);
     const cfg = getConfig();
     const slot = getSelectedSlot(cfg);
     syncDynamicPriceState();
@@ -892,18 +996,18 @@
       `;
     } else if (state.step === 1) {
       const days = buildUpcomingDays(slot.days, state.isFreeTrial);
-      const selectableDays = days.filter(d => !d.holidayName);
-      const allSelected = selectableDays.length > 0 && selectableDays.every(d => state.selectedDates.includes(d.key));
       const availableCycles = getAvailableCycles(cfg);
       const activeCycle = getSelectedCycle();
-      const isGrouped3m = cfg.cyclesCount === 3;
+      const effCyclesCount = getEffectiveCyclesCount(cfg);
+      const isGroupedMulti = effCyclesCount >= 2;
+      const isGrouped3m = effCyclesCount === 3;
       const groupedMonthsTitle = availableCycles.map(c => c.monthLabel).join(' + ');
       const hasPlanOptions = Array.isArray(cfg.planOptions) && cfg.planOptions.length > 0;
       const stepOffset = hasPlanOptions ? 1 : 0;
       const monthlyLimit = getMonthlyClassLimit(cfg);
       const hasAnySelected = state.selectedDates.length > 0;
       const quickSelectLabel = monthlyLimit
-        ? (isGrouped3m && state.selectedCycleId === 'all'
+        ? (isGroupedMulti && state.selectedCycleId === 'all'
           ? `✓ Marcar mis ${monthlyLimit} clases por mes`
           : `✓ Marcar mis ${monthlyLimit} clases del mes`)
         : '✓ Seleccionar todo el ciclo';
@@ -923,10 +1027,10 @@
               <button type="button" class="${cls('dayChip', chipVariant)}"
                 style="${lockedByQuota ? 'opacity:0.42;cursor:not-allowed;' : ''}"
                 data-wiz-day="${d.key}" aria-pressed="${selected ? 'true' : 'false'}" ${disabled ? `disabled title="${isHoliday ? 'Feriado — Cerrado' : 'Cupo completo del paquete contratado'}"` : ''}>
-                <span style="font-size:0.74rem;opacity:0.9;">${d.dayName}</span>
+                <span style="font-size:0.82rem;opacity:0.92;">${d.dayName}</span>
                 <span style="font-size:1.12rem;font-weight:900;line-height:1.1;">${d.dayNum} ${d.monthName}</span>
-                <span style="font-size:0.62rem;font-weight:900;letter-spacing:0.03em;margin-top:2px;${selected ? 'color:#00f0ff;' : (d.isCycleStart && !lockedByQuota ? 'color:#fde047;' : 'color:#94a3b8;')}">${
-                  isHoliday ? 'FERIADO' : (selected ? '✓ SELECCIONADO' : (lockedByQuota ? 'Cupo lleno' : (d.isCycleStart ? 'INICIO DÍA 7' : 'Tocar')))
+                <span style="font-size:0.74rem;font-weight:900;letter-spacing:0.02em;margin-top:2px;white-space:nowrap;${selected ? 'color:#00f0ff;' : (d.isCycleStart && !lockedByQuota ? 'color:#fde047;' : 'color:#cbd5e1;')}">${
+                  isHoliday ? 'FERIADO' : (selected ? '✓ Elegido' : (lockedByQuota ? 'Cupo lleno' : (d.isCycleStart ? 'INICIO DÍA 7' : 'Tocar')))
                 }</span>
               </button>
             `;
@@ -935,23 +1039,24 @@
       `;
       body = `
         ${cfg.cashOnly ? `<div class="${cls('noticeBox')}"><strong>Pago al contado:</strong> La promoción Natación Integral agrupa <strong>3 meses (${escapeHtml(groupedMonthsTitle)})</strong>. ${escapeHtml(getTodayBannerText())}.</div>` : ''}
+        ${!cfg.cashOnly && effCyclesCount === 2 && !state.isFreeTrial ? `<div class="${cls('noticeBox')}"><strong>Promoción Verano 2 meses:</strong> Agrupa <strong>2 meses consecutivos (${escapeHtml(groupedMonthsTitle)})</strong>. ${escapeHtml(getTodayBannerText())}.</div>` : ''}
         ${hasPlanOptions ? `
           <div style="display:flex;flex-direction:column;gap:8px;">
-            <strong style="font-size:0.94rem;">1. Elige tu opción de paquete${isGrouped3m ? ' (3 meses)' : ''}:</strong>
+            <strong style="font-size:0.98rem;">1. Elige tu opción de paquete${isGrouped3m ? ' (3 meses)' : ''}:</strong>
             <div class="${cls('cycleRow')}">
               ${cfg.planOptions.map(opt => {
                 const active = opt.id === state.selectedPlanOptionId;
                 return `
                   <button type="button" class="${cls('slotCard', active ? 'slotCardSelected' : 'slotCardIdle')}" data-wiz-plan-opt="${opt.id}" aria-pressed="${active ? 'true' : 'false'}">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">
-                      <span style="font-size:0.72rem;font-weight:900;text-transform:uppercase;color:${opt.badge === 'Más Popular' ? '#ffc700' : '#00d2ff'};">${escapeHtml(opt.badge)}</span>
-                      <span style="font-size:0.72rem;font-weight:900;padding:3px 9px;border-radius:999px;${active ? 'background:#00f0ff;color:#04121d;box-shadow:0 0 10px rgba(0,240,255,0.55);' : 'background:rgba(255,255,255,0.08);color:#9fb0c7;'}">${active ? '✓ SELECCIONADO' : 'Elegir'}</span>
+                      <span style="font-size:0.8rem;font-weight:900;text-transform:uppercase;color:${opt.badge === 'Más Popular' ? '#ffc700' : '#00d2ff'};">${escapeHtml(opt.badge)}</span>
+                      <span style="font-size:0.8rem;font-weight:900;padding:3px 9px;border-radius:999px;white-space:nowrap;${active ? 'background:#00f0ff;color:#04121d;box-shadow:0 0 10px rgba(0,240,255,0.55);' : 'background:rgba(255,255,255,0.10);color:#cbd5e1;'}">${active ? '✓ Elegido' : 'Elegir'}</span>
                     </div>
                     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;">
-                      <strong style="font-size:0.94rem;">${escapeHtml(opt.shortTitle)}</strong>
+                      <strong style="font-size:0.96rem;">${escapeHtml(opt.shortTitle)}</strong>
                       <span style="font-size:1.15rem;font-weight:900;color:#ffc700;white-space:nowrap;">${escapeHtml(opt.priceText)}</span>
                     </div>
-                    <span style="font-size:0.76rem;color:#cbd5e1;line-height:1.35;">${escapeHtml(opt.details)}</span>
+                    <span style="font-size:0.84rem;color:#cbd5e1;line-height:1.4;">${escapeHtml(opt.details)}</span>
                   </button>
                 `;
               }).join('')}
@@ -960,12 +1065,12 @@
         ` : ''}
         ${!state.isFreeTrial ? `
           <div style="display:flex;flex-direction:column;gap:8px;">
-            <strong style="font-size:0.94rem;">${1 + stepOffset}. ${isGrouped3m ? `Ciclos agrupados: ${escapeHtml(groupedMonthsTitle)}` : 'Elige tu ciclo mensual'} <span style="color:#9fb0c7;font-weight:500;">(${escapeHtml(getTodayBannerText())} · cada ciclo inicia el día 7)</span>:</strong>
+            <strong style="font-size:0.98rem;">${1 + stepOffset}. ${isGroupedMulti ? `Ciclos agrupados (${effCyclesCount} meses): ${escapeHtml(groupedMonthsTitle)}` : 'Elige tu ciclo mensual'} <span style="color:#cbd5e1;font-weight:500;">(${escapeHtml(getTodayBannerText())} · cada ciclo inicia el día 7)</span>:</strong>
             <div class="${cls('cycleRow')}">
-              ${isGrouped3m ? `
+              ${isGroupedMulti ? `
                 <button type="button" class="${cls('cyclePill', state.selectedCycleId === 'all' ? 'cyclePillSelected' : 'cyclePillIdle')}" data-wiz-cycle="all" aria-pressed="${state.selectedCycleId === 'all' ? 'true' : 'false'}">
-                  <span>Ver 3 meses juntos ${state.selectedCycleId === 'all' ? '· ✓' : ''}</span>
-                  <span style="font-size:0.72rem;font-weight:600;color:${state.selectedCycleId === 'all' ? '#a5f3fc' : '#9fb0c7'};">${escapeHtml(groupedMonthsTitle)}</span>
+                  <strong>Ver ${effCyclesCount} meses juntos${state.selectedCycleId === 'all' ? ' ✓' : ''}</strong>
+                  <span style="font-size:0.82rem;font-weight:600;color:${state.selectedCycleId === 'all' ? '#a5f3fc' : '#cbd5e1'};">${escapeHtml(groupedMonthsTitle)}</span>
                 </button>
               ` : ''}
               ${availableCycles.map(c => {
@@ -974,8 +1079,8 @@
                 const countInCycle = state.selectedDates.filter(k => k.startsWith(monthPrefix)).length;
                 return `
                   <button type="button" class="${cls('cyclePill', active ? 'cyclePillSelected' : 'cyclePillIdle')}" data-wiz-cycle="${c.id}" aria-pressed="${active ? 'true' : 'false'}">
-                    <span>${escapeHtml(c.label)} ${active ? '· ✓' : ''}</span>
-                    <span style="font-size:0.72rem;font-weight:600;color:${active ? '#a5f3fc' : '#9fb0c7'};">${escapeHtml(c.statusLabel)}${countInCycle ? ` · ${countInCycle} d.` : ''}</span>
+                    <strong>${escapeHtml(c.label)}${active ? ' ✓' : ''}</strong>
+                    <span style="font-size:0.82rem;font-weight:600;color:${active ? '#a5f3fc' : '#cbd5e1'};">${escapeHtml(c.statusLabel)}${countInCycle ? ` · ${countInCycle} d.` : ''}</span>
                   </button>
                 `;
               }).join('')}
@@ -983,29 +1088,29 @@
           </div>
         ` : ''}
         <div style="display:flex;flex-direction:column;gap:8px;">
-          <strong style="font-size:0.94rem;">${state.isFreeTrial ? '1' : String(2 + stepOffset)}. Toca tu turno preferido${cfg.autoSelectSlotDays ? ' <span style="color:#a5f3fc;font-weight:500;">(marca automáticamente tus días)</span>' : ''}:</strong>
+          <strong style="font-size:0.98rem;">${state.isFreeTrial ? '1' : String(2 + stepOffset)}. Toca tu turno preferido${cfg.autoSelectSlotDays ? ' <span style="color:#a5f3fc;font-weight:500;">(marca automáticamente tus días)</span>' : ''}:</strong>
           ${cfg.slots.map(s => {
             const isSelected = s.id === slot.id;
             return `
             <button type="button" class="${cls('slotCard', isSelected ? 'slotCardSelected' : 'slotCardIdle')}" data-wiz-slot="${s.id}" aria-pressed="${isSelected ? 'true' : 'false'}">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">
-                <span style="font-weight:800;font-size:0.94rem;">${escapeHtml(s.label)}</span>
-                <span style="font-size:0.74rem;font-weight:900;letter-spacing:0.03em;padding:4px 10px;border-radius:999px;white-space:nowrap;${isSelected ? 'background:#00f0ff;color:#04121d;box-shadow:0 0 12px rgba(0,240,255,0.6);' : 'background:rgba(255,255,255,0.08);color:#9fb0c7;'}">${isSelected ? '✓ SELECCIONADO' : 'Tocar para elegir'}</span>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;flex-wrap:wrap;">
+                <span style="font-weight:800;font-size:0.96rem;">${escapeHtml(s.label)}</span>
+                <span style="font-size:0.8rem;font-weight:900;letter-spacing:0.02em;padding:4px 10px;border-radius:999px;white-space:nowrap;${isSelected ? 'background:#00f0ff;color:#04121d;box-shadow:0 0 12px rgba(0,240,255,0.6);' : 'background:rgba(255,255,255,0.10);color:#cbd5e1;'}">${isSelected ? '✓ Elegido' : 'Tocar para elegir'}</span>
               </div>
-              <span style="font-size:0.8rem;color:#cbd5e1;">${escapeHtml(s.note)}</span>
+              <span style="font-size:0.86rem;color:#cbd5e1;">${escapeHtml(s.note)}</span>
             </button>`;
           }).join('')}
         </div>
         <div id="wiz-calendar-section" style="display:flex;flex-direction:column;gap:10px;">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-            <strong style="font-size:0.94rem;">${state.isFreeTrial ? '2' : String(3 + stepOffset)}. ${cfg.autoSelectSlotDays ? 'Días marcados según tu turno' : `Marca ${state.isFreeTrial ? 'el día de tu clase gratis' : 'los días que asistirás'}`} <span style="color:#fde047;font-weight:700;">(${monthlyLimit && !state.isFreeTrial ? `paquete: ${monthlyLimit} clases/mes · ` : ''}obligatorio)</span>:</strong>
+            <strong style="font-size:0.98rem;">${state.isFreeTrial ? '2' : String(3 + stepOffset)}. ${cfg.autoSelectSlotDays ? 'Días marcados según tu turno' : `Marca ${state.isFreeTrial ? 'el día de tu clase gratis' : 'los días que asistirás'}`} <span style="color:#fde047;font-weight:700;">(${monthlyLimit && !state.isFreeTrial ? `paquete: ${monthlyLimit} clases/mes · ` : ''}obligatorio)</span>:</strong>
             ${!state.isFreeTrial ? `
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="${cls('copyBtn')}" data-wiz-action="select-package-days" style="min-height:38px;padding:6px 12px;font-size:0.8rem;">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="${cls('copyBtn')}" data-wiz-action="select-package-days" style="min-height:44px;padding:8px 14px;font-size:0.85rem;">
                   ${escapeHtml(quickSelectLabel)}
                 </button>
                 ${hasAnySelected ? `
-                  <button type="button" class="${cls('copyBtn')}" data-wiz-action="clear-days" style="min-height:38px;padding:6px 12px;font-size:0.8rem;border-color:rgba(255,255,255,0.25);color:#cbd5e1;background:rgba(255,255,255,0.06);">
+                  <button type="button" class="${cls('copyBtn')}" data-wiz-action="clear-days" style="min-height:44px;padding:8px 14px;font-size:0.85rem;border-color:rgba(255,255,255,0.28);color:#e2e8f0;background:rgba(255,255,255,0.08);">
                     Quitar selección
                   </button>
                 ` : ''}
@@ -1015,45 +1120,45 @@
           ${isSwimProgram(cfg) && monthlyLimit && !state.isFreeTrial ? (
             state.allowExtraClasses ? `
               <div id="wiz-extra-active" class="${cls('noticeBox')}" style="border-width:2px;border-color:#00f0ff;background:rgba(0,240,255,0.12);color:#e0f2fe;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
-                <div style="display:flex;flex-direction:column;gap:2px;">
-                  <strong style="color:#00f0ff;">✓ Clases adicionales habilitadas (+S/ 45 por clase adicional)</strong>
-                  <span style="font-size:0.78rem;color:#cbd5e1;">Puedes marcar días por encima de tus ${monthlyLimit} ${monthlyLimit === 1 ? 'clase contratada' : 'clases contratadas'}/mes. Cada clase adicional cuesta <strong>S/ 45</strong>, es exclusiva de ese mes y <strong>no es recuperable</strong>.</span>
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                  <strong style="color:#00f0ff;font-size:0.96rem;">✓ Clases adicionales habilitadas (+S/ 45 por clase adicional)</strong>
+                  <span style="font-size:0.88rem;color:#e2e8f0;">Puedes marcar días por encima de tus ${monthlyLimit} ${monthlyLimit === 1 ? 'clase contratada' : 'clases contratadas'}/mes. Cada clase adicional cuesta <strong>S/ 45</strong>, es exclusiva de ese mes y <strong>no es recuperable</strong>.</span>
                 </div>
-                <button type="button" class="${cls('secondaryBtn')}" data-wiz-action="disable-extra-classes" style="min-height:38px;padding:6px 12px;font-size:0.78rem;border-color:#fde047;color:#fde047;">
+                <button type="button" class="${cls('secondaryBtn')}" data-wiz-action="disable-extra-classes" style="min-height:44px;padding:8px 14px;font-size:0.85rem;border-color:#fde047;color:#fde047;">
                   Desactivar adicionales (dejar solo ${monthlyLimit}/mes)
                 </button>
               </div>
             ` : (state.showExtraNotice ? `
               <div id="wiz-extra-notice" class="${cls('noticeBox')}" role="alertdialog" aria-live="assertive" style="border-width:2px;border-color:#ffc700;background:rgba(255,199,0,0.15);display:flex;flex-direction:column;gap:10px;box-shadow:0 0 20px rgba(255,199,0,0.25);">
-                <strong style="font-size:0.95rem;color:#fde047;">Notificación: Clases Adicionales (+S/ 45 c/u)</strong>
-                <p style="margin:0;color:#ffffff;font-size:0.85rem;line-height:1.45;">
+                <strong style="font-size:1rem;color:#fde047;">Notificación: Clases Adicionales (+S/ 45 c/u)</strong>
+                <p style="margin:0;color:#ffffff;font-size:0.94rem;line-height:1.45;">
                   Tu paquete contratado permite marcar hasta <strong>${monthlyLimit} ${monthlyLimit === 1 ? 'clase' : 'clases'} por mes</strong>. Si habilitas clases adicionales:
                 </p>
-                <p style="margin:0;color:#fef08a;font-size:0.81rem;line-height:1.4;">
+                <p style="margin:0;color:#fef08a;font-size:0.9rem;line-height:1.45;">
                   • Se cobrará <strong>S/ 45 por cada clase adicional</strong> que agregues sobre tu paquete.<br>
                   • Cada clase adicional es <strong>exclusiva para ese ciclo mensual y NO se podrá recuperar</strong>.
                 </p>
                 <div style="display:flex;flex-wrap:wrap;gap:10px;">
-                  <button type="button" class="${cls('primaryBtn')}" data-wiz-action="enable-extra-classes" style="min-height:42px;padding:8px 14px;font-size:0.84rem;">
+                  <button type="button" class="${cls('primaryBtn')}" data-wiz-action="enable-extra-classes" style="min-height:44px;padding:10px 16px;font-size:0.9rem;">
                     ✓ Entendido, habilitar clases adicionales (+S/ 45 c/u)
                   </button>
-                  <button type="button" class="${cls('secondaryBtn')}" data-wiz-action="cancel-extra-notice" style="min-height:42px;padding:8px 14px;font-size:0.84rem;">
+                  <button type="button" class="${cls('secondaryBtn')}" data-wiz-action="cancel-extra-notice" style="min-height:44px;padding:10px 16px;font-size:0.9rem;">
                     No, mantener solo mi paquete (${monthlyLimit}/mes)
                   </button>
                 </div>
               </div>
             ` : `
               <div style="display:flex;justify-content:flex-end;">
-                <button type="button" id="wiz-toggle-extra-btn" class="${cls('copyBtn')}" data-wiz-action="open-extra-notice" style="min-height:40px;padding:8px 14px;font-size:0.82rem;border-color:#ffc700;color:#fde047;background:rgba(255,199,0,0.10);">
+                <button type="button" id="wiz-toggle-extra-btn" class="${cls('copyBtn')}" data-wiz-action="open-extra-notice" style="min-height:44px;padding:8px 14px;font-size:0.88rem;border-color:#ffc700;color:#fde047;background:rgba(255,199,0,0.10);">
                   + ¿Deseas clases adicionales? (+S/ 45 c/u)
                 </button>
               </div>
             `)
           ) : ''}
-          <div style="font-size:0.82rem;color:#a5f3fc;font-weight:700;padding:8px 12px;border-radius:10px;background:rgba(0,240,255,0.08);border:1px solid rgba(0,240,255,0.28);">
-            ${!state.isFreeTrial ? `${isGrouped3m && state.selectedCycleId === 'all' ? `Paquete 3 meses (${escapeHtml(groupedMonthsTitle)})` : `${escapeHtml(activeCycle.label)} (${escapeHtml(activeCycle.sublabel)})`} · ` : ''}Turno: ${escapeHtml(slot.label)} · <strong>${state.selectedDates.length ? `${state.selectedDates.length} ${state.selectedDates.length === 1 ? 'día marcado' : 'días marcados'}${monthlyLimit && !isGrouped3m ? ` (paquete: ${monthlyLimit}/mes)` : ''}` : 'Aún no marcas ningún día'}</strong>
+          <div style="font-size:0.88rem;color:#a5f3fc;font-weight:700;padding:10px 12px;border-radius:10px;background:rgba(0,240,255,0.08);border:1px solid rgba(0,240,255,0.28);">
+            ${!state.isFreeTrial ? `${isGroupedMulti && state.selectedCycleId === 'all' ? `Paquete ${effCyclesCount} meses (${escapeHtml(groupedMonthsTitle)})` : `${escapeHtml(activeCycle.label)} (${escapeHtml(activeCycle.sublabel)})`} · ` : ''}Turno: ${escapeHtml(slot.label)} · <strong>${state.selectedDates.length ? `${state.selectedDates.length} ${state.selectedDates.length === 1 ? 'día marcado' : 'días marcados'}${monthlyLimit && !isGroupedMulti ? ` (paquete: ${monthlyLimit}/mes)` : ''}` : 'Aún no marcas ningún día'}</strong>
           </div>
-          ${isGrouped3m && state.selectedCycleId === 'all' ? availableCycles.map(c => {
+          ${isGroupedMulti && state.selectedCycleId === 'all' ? availableCycles.map(c => {
             const monthDays = buildDaysForCycle(c, slot.days);
             const prefix = `${c.year}-${String(c.monthIndex + 1).padStart(2, '0')}-`;
             const countInMonth = state.selectedDates.filter(k => k.startsWith(prefix)).length;
@@ -1064,10 +1169,10 @@
                 : `${countInMonth} / ${monthlyLimit} clases del paquete`)
               : `${countInMonth} d.`;
             return `
-              <div style="display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.09);">
+              <div style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.12);">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <strong style="font-size:0.86rem;color:#f8fafc;">${escapeHtml(c.label)} · <span style="color:#00f0ff;">${escapeHtml(c.statusLabel)}</span></strong>
-                  <span style="font-size:0.76rem;color:${extrasInMonth > 0 ? '#fde047' : '#cbd5e1'};"><strong>${escapeHtml(quotaLabel)}</strong></span>
+                  <strong style="font-size:0.92rem;color:#f8fafc;">${escapeHtml(c.label)} · <span style="color:#00f0ff;">${escapeHtml(c.statusLabel)}</span></strong>
+                  <span style="font-size:0.84rem;color:${extrasInMonth > 0 ? '#fde047' : '#cbd5e1'};"><strong>${escapeHtml(quotaLabel)}</strong></span>
                 </div>
                 ${renderDayChips(monthDays)}
               </div>
@@ -1076,14 +1181,14 @@
           ${dynPrice ? `
             <div id="wiz-dynamic-price" class="${cls('infoBox')}" style="border-color:rgba(255,199,0,0.45);background:rgba(255,199,0,0.08);display:flex;flex-direction:column;gap:4px;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                <strong style="font-size:0.92rem;color:#f8fafc;">Costo estimado (${state.selectedDates.length} ${state.selectedDates.length === 1 ? 'clase' : 'clases'}):</strong>
-                <span style="font-size:1.2rem;font-weight:900;color:#ffc700;">S/ ${dynPrice.total}</span>
+                <strong style="font-size:0.96rem;color:#f8fafc;">Costo estimado (${state.selectedDates.length} ${state.selectedDates.length === 1 ? 'clase' : 'clases'}):</strong>
+                <span style="font-size:1.25rem;font-weight:900;color:#ffc700;">S/ ${dynPrice.total}</span>
               </div>
-              <span style="font-size:0.78rem;color:#e2e8f0;">${escapeHtml(dynPrice.detail)}</span>
-              ${dynPrice.tip ? `<span style="font-size:0.76rem;color:#00f0ff;font-weight:700;">${escapeHtml(dynPrice.tip)}</span>` : ''}
+              <span style="font-size:0.86rem;color:#e2e8f0;">${escapeHtml(dynPrice.detail)}</span>
+              ${dynPrice.tip ? `<span style="font-size:0.84rem;color:#00f0ff;font-weight:700;">${escapeHtml(dynPrice.tip)}</span>` : ''}
             </div>
           ` : (cfg.dynamicSwimPricing && !state.isFreeTrial && !isTwoMonthSummerPromo() ? `
-            <div class="${cls('infoBox')}" style="font-size:0.78rem;color:#cbd5e1;padding:10px 12px;">
+            <div class="${cls('infoBox')}" style="font-size:0.86rem;color:#cbd5e1;padding:12px;">
               <strong>Tarifario:</strong> 4 clases <strong>S/ 160</strong> • 8 clases <strong>S/ 270</strong> • 12 clases <strong>S/ 330</strong> • Clase adicional o paquete personalizado: <strong>S/ 45 c/u</strong>.
             </div>
           ` : '')}
@@ -1154,28 +1259,29 @@
       const daysSummary = formatGroupedSelectedDates(cfg);
       const cyclesList = getAvailableCycles(cfg);
       const groupedLabel = cyclesList.map(c => c.monthLabel).join(' + ');
+      const effCyclesCount = getEffectiveCyclesCount(cfg);
 
       body = `
         <div class="${cls('infoBox')}" style="display:flex;flex-direction:column;gap:6px;">
           <strong>Resumen de tu pre-reserva:</strong>
           <span>• <strong>Plan / Costo:</strong> ${escapeHtml(state.planLabel || cfg.name)} — <strong style="color:#ffc700;">${escapeHtml(state.priceText || cfg.defaultPrice)}</strong>${dynPrice ? ` (${escapeHtml(dynPrice.detail)})` : ''}${cfg.cashOnly ? ' (AL CONTADO)' : ''}</span>
           <span>• <strong>Horario:</strong> ${escapeHtml(slot.label)}</span>
-          ${!state.isFreeTrial ? `<span>• <strong>Ciclo:</strong> ${cfg.cyclesCount === 3 ? `Paquete agrupado 3 meses: ${escapeHtml(groupedLabel)} (inicio día 7)` : `${escapeHtml(getSelectedCycle().label)} (${escapeHtml(getSelectedCycle().sublabel)})`}</span>` : ''}
+          ${!state.isFreeTrial ? `<span>• <strong>Ciclo:</strong> ${effCyclesCount >= 2 ? `Paquete agrupado ${effCyclesCount} meses: ${escapeHtml(groupedLabel)} (inicio día 7)` : `${escapeHtml(getSelectedCycle().label)} (${escapeHtml(getSelectedCycle().sublabel)})`}</span>` : ''}
           <span>• <strong>Días seleccionados:</strong> ${escapeHtml(daysSummary)}</span>
         </div>
 
         <div style="display:grid;grid-template-columns:1fr;gap:10px;">
-          <label style="display:flex;flex-direction:column;gap:4px;font-size:0.82rem;font-weight:700;">
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:0.9rem;font-weight:700;">
             1. Nombres completos
             <input type="text" id="wiz-fullname" class="${cls('field')}" placeholder="Ej. María Pérez López" value="${escapeHtml(state.fullName)}">
           </label>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;">
-            <label style="display:flex;flex-direction:column;gap:4px;font-size:0.82rem;font-weight:700;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:0.9rem;font-weight:700;">
               Edad
               <input type="number" id="wiz-age" min="4" max="99" class="${cls('field')}" placeholder="Ej. 28" value="${escapeHtml(state.age)}">
             </label>
             ${swim ? `
-              <label style="display:flex;flex-direction:column;gap:4px;font-size:0.82rem;font-weight:700;">
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:0.9rem;font-weight:700;">
                 2. Nivel de Natación
                 <select id="wiz-level" class="${cls('field')}">
                   <option value="Principiante (desde cero)" ${state.swimLevel === 'Principiante (desde cero)' ? 'selected' : ''}>Principiante (desde cero)</option>
@@ -1193,8 +1299,8 @@
           </div>
         ` : `
           <div class="${cls('infoBox')}" style="display:flex;flex-direction:column;gap:8px;border-color:rgba(255,199,0,0.4);">
-            <p style="margin:0;font-weight:800;color:#ffc700;">Hola 👋 Para Matrículas seguir los siguientes pasos:</p>
-            <ol style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:0.82rem;">
+            <p style="margin:0;font-weight:800;color:#ffc700;font-size:0.96rem;">Hola 👋 Para Matrículas seguir los siguientes pasos:</p>
+            <ol style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:0.88rem;">
               <li>Enviar Nombres completos y edad</li>
               <li>Indicar Nivel y horarios elegidos (solo para curso de Natación)</li>
               <li>Enviar Baucher de Abono</li>
@@ -1211,19 +1317,19 @@
             </ol>
           </div>
 
-          <div id="wiz-terms-box" class="${cls('infoBox')}" style="display:flex;flex-direction:column;gap:10px;border-width:2px;border-color:${state.acceptedTerms ? '#00f0ff' : 'rgba(255,255,255,0.22)'};background:${state.acceptedTerms ? 'rgba(0,240,255,0.10)' : 'rgba(14,20,32,0.85)'};">
-            <label for="wiz-accept-terms" style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:0.88rem;font-weight:800;color:#ffffff;line-height:1.4;">
-              <input type="checkbox" id="wiz-accept-terms" ${state.acceptedTerms ? 'checked' : ''} style="width:22px;height:22px;margin-top:2px;accent-color:#00f0ff;flex-shrink:0;cursor:pointer;">
+          <div id="wiz-terms-box" class="${cls('infoBox')}" style="display:flex;flex-direction:column;gap:10px;border-width:2px;border-color:${state.acceptedTerms ? '#00f0ff' : 'rgba(255,255,255,0.24)'};background:${state.acceptedTerms ? 'rgba(0,240,255,0.10)' : 'rgba(14,20,32,0.85)'};">
+            <label for="wiz-accept-terms" style="display:flex;align-items:flex-start;gap:12px;cursor:pointer;font-size:0.94rem;font-weight:800;color:#ffffff;line-height:1.45;">
+              <input type="checkbox" id="wiz-accept-terms" ${state.acceptedTerms ? 'checked' : ''} style="width:24px;height:24px;margin-top:2px;accent-color:#00f0ff;flex-shrink:0;cursor:pointer;">
               <span>Acepto nuestros <strong>Términos y Condiciones (Normativa de Matrícula)</strong> <span style="color:#fde047;">(obligatorio)</span> ${state.acceptedTerms ? '<span style="color:#00f0ff;">· ✓ ACEPTADO</span>' : ''}</span>
             </label>
-            <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding-left:32px;font-size:0.8rem;">
-              <a href="/terminos-y-condiciones" target="_blank" rel="noopener noreferrer" style="color:#00f0ff;font-weight:800;text-decoration:underline;">
+            <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding-left:36px;font-size:0.86rem;">
+              <a href="/terminos-y-condiciones" target="_blank" rel="noopener noreferrer" style="color:#00f0ff;font-weight:800;text-decoration:underline;min-height:44px;display:inline-flex;align-items:center;">
                 Abrir Términos y Condiciones en /terminos-y-condiciones ↗
               </a>
             </div>
-            <details style="padding-left:32px;font-size:0.79rem;color:#cbd5e1;">
-              <summary style="cursor:pointer;font-weight:700;color:#fde047;">Leer los 8 puntos de la Normativa aquí mismo</summary>
-              <ol style="margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;line-height:1.45;">
+            <details style="padding-left:36px;font-size:0.86rem;color:#cbd5e1;">
+              <summary style="cursor:pointer;font-weight:700;color:#fde047;min-height:44px;display:flex;align-items:center;">Leer los 8 puntos de la Normativa aquí mismo</summary>
+              <ol style="margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;line-height:1.5;">
                 <li>Una vez generada la matrícula no hay devolución de dinero.</li>
                 <li>Es responsabilidad del alumno asistir, cuidar su salud e implementos personales.</li>
                 <li>Previa presentación de descanso médico se brindará como máximo 3 clases de recuperación. Para Damas en periodo menstrual UN día.</li>
@@ -1250,6 +1356,12 @@
 
     dialog.innerHTML = headerHtml + body;
     bindEvents(dialog);
+    if (focusSelector) {
+      const target = dialog.querySelector(focusSelector);
+      if (target && !target.disabled) {
+        target.focus({ preventScroll: true });
+      }
+    }
   }
 
   function syncInputs() {
@@ -1291,7 +1403,7 @@
         state.showExtraNotice = false;
         if (cfg.autoSelectSlotDays) {
           applyAutoSelectForCurrentSlot();
-        } else if (cfg.cyclesCount !== 3) {
+        } else if (getEffectiveCyclesCount(cfg) < 2) {
           state.selectedDates = [];
         }
         state.step1Error = '';
@@ -1305,18 +1417,39 @@
         state.selectedSlotId = btn.dataset.wizSlot;
         const slot = getSelectedSlot(cfg);
         if (!Array.isArray(cfg.planOptions) && slot?.defaultMonthlyPrice) {
-          if (isTwoMonthSummerPromo()) {
-            state.basePriceNum = slot.monthlyLimit === 12 ? 600 : 500;
+          const twoMonth = isTwoMonthSummerPromo();
+          const isTwelve = slot.monthlyLimit === 12;
+          if (twoMonth) {
+            state.basePriceNum = isTwelve ? 600 : 500;
             state.basePriceText = `S/ ${state.basePriceNum}`;
           } else {
             state.basePriceNum = slot.defaultMonthlyPrice;
             state.basePriceText = `S/ ${slot.defaultMonthlyPrice}`;
           }
+          const suffix = `${isTwelve ? 12 : 8}${twoMonth ? 'B' : 'M'}`;
+          if (/-(4|8|12)[MB]$/i.test(state.sku || '')) {
+            state.sku = state.sku.replace(/-(4|8|12)[MB]$/i, `-${suffix}`);
+          } else if (state.programId === 'veranoNinos') {
+            state.sku = `KALLPA-NAT-NINO-${suffix}`;
+          } else if (state.programId === 'veranoAdultos') {
+            state.sku = `KALLPA-NAT-ADUL-${suffix}`;
+          }
+          const classesText = isTwelve ? '12 CLASES/MES' : '8 CLASES/MES';
+          const termText = twoMonth ? 'X 2 MESES' : 'MENSUAL';
+          state.planLabel = `${cfg.name} (${classesText} · ${termText} x ${state.basePriceText})`;
         }
-        state.selectedDates = [];
         state.showExtraNotice = false;
         if (cfg.autoSelectSlotDays) {
           applyAutoSelectForCurrentSlot();
+        } else {
+          state.selectedDates = state.selectedDates.filter(k => {
+            const [y, m, d] = k.split('-').map(Number);
+            const dow = new Date(y, m - 1, d, 12).getDay();
+            return !slot.days?.length || slot.days.includes(dow);
+          });
+        }
+        if (slot?.monthlyLimit && !state.allowExtraClasses) {
+          trimDatesToMonthlyLimit(slot.monthlyLimit);
         }
         state.step1Error = '';
         render();
@@ -1342,7 +1475,7 @@
             if (limit && !state.allowExtraClasses && countInMonth >= limit) {
               return;
             }
-            const maxDays = cfg.cyclesCount === 3 ? 93 : 31;
+            const maxDays = getEffectiveCyclesCount(cfg) * 31;
             if (state.selectedDates.length < maxDays) state.selectedDates.push(key);
           }
         }
@@ -1402,8 +1535,9 @@
           const cfg = getConfig();
           const slot = getSelectedSlot(cfg);
           const limit = getMonthlyClassLimit(cfg);
+          const effCount = getEffectiveCyclesCount(cfg);
           state.showExtraNotice = false;
-          if (cfg.cyclesCount === 3 && state.selectedCycleId === 'all') {
+          if (effCount >= 2 && state.selectedCycleId === 'all') {
             const picked = getAvailableCycles(cfg).flatMap(c => {
               const keys = buildDaysForCycle(c, slot.days).filter(d => !d.holidayName).map(d => d.key);
               return limit ? keys.slice(0, limit) : keys;
@@ -1414,7 +1548,7 @@
               .filter(d => !d.holidayName)
               .map(d => d.key);
             const capped = limit ? cycleKeys.slice(0, limit) : cycleKeys;
-            if (cfg.cyclesCount === 3) {
+            if (effCount >= 2) {
               const c = getSelectedCycle();
               const prefix = `${c.year}-${String(c.monthIndex + 1).padStart(2, '0')}-`;
               const others = state.selectedDates.filter(k => !k.startsWith(prefix));
@@ -1428,7 +1562,7 @@
         } else if (act === 'clear-days') {
           const cfg = getConfig();
           state.showExtraNotice = false;
-          if (cfg.cyclesCount === 3 && state.selectedCycleId !== 'all') {
+          if (getEffectiveCyclesCount(cfg) >= 2 && state.selectedCycleId !== 'all') {
             const c = getSelectedCycle();
             const prefix = `${c.year}-${String(c.monthIndex + 1).padStart(2, '0')}-`;
             state.selectedDates = state.selectedDates.filter(k => !k.startsWith(prefix));
@@ -1519,8 +1653,35 @@
       applyPlanOption(defaultOpt);
     }
     const availableCycles = getAvailableCycles(cfg);
-    state.selectedCycleId = cfg.cyclesCount === 3 ? 'all' : availableCycles[0].id;
-    state.selectedSlotId = cfg.slots[0].id;
+    state.selectedCycleId = getEffectiveCyclesCount(cfg) >= 2 ? 'all' : availableCycles[0].id;
+    let initialSlot = cfg.slots[0];
+    if (!Array.isArray(cfg.planOptions)) {
+      const isEightClasses = /-8[MB]$/i.test(state.sku || '')
+        || /\b8\s+CLASES/i.test(state.planLabel || '')
+        || state.priceNum === 270
+        || state.priceNum === 500;
+      const isTwelveClasses = /-12[MB]$/i.test(state.sku || '')
+        || /\b12\s+CLASES/i.test(state.planLabel || '')
+        || state.priceNum === 330
+        || state.priceNum === 600;
+      if (isEightClasses) {
+        initialSlot = cfg.slots.find(s => s.monthlyLimit === 8) || cfg.slots[0];
+      } else if (isTwelveClasses) {
+        initialSlot = cfg.slots.find(s => s.monthlyLimit === 12) || cfg.slots[0];
+      }
+    }
+    state.selectedSlotId = initialSlot.id;
+    if (!Array.isArray(cfg.planOptions) && state.basePriceNum <= 0) {
+      const initPrice = isTwoMonthSummerPromo() && initialSlot?.monthlyLimit
+        ? (initialSlot.monthlyLimit === 12 ? 600 : 500)
+        : (initialSlot?.defaultMonthlyPrice || 0);
+      if (initPrice > 0) {
+        state.basePriceNum = initPrice;
+        state.basePriceText = `S/ ${initPrice}`;
+        state.priceNum = initPrice;
+        state.priceText = `S/ ${initPrice}`;
+      }
+    }
     state.selectedDates = [];
     if (state.step === 1) {
       applyAutoSelectForCurrentSlot();
@@ -1530,6 +1691,8 @@
 
     backdrop.className = cls('backdrop', 'backdropVisible');
     backdrop.setAttribute('aria-hidden', 'false');
+    const viewport = document.querySelector('.app-viewport');
+    if (viewport) viewport.inert = true;
     document.body.style.overflow = 'hidden';
     render();
     document.querySelector('#kallpa-wizard-dialog button')?.focus();
@@ -1540,6 +1703,8 @@
     state.open = false;
     modalEl.className = cls('backdrop', 'backdropHidden');
     modalEl.setAttribute('aria-hidden', 'true');
+    const viewport = document.querySelector('.app-viewport');
+    if (viewport) viewport.inert = false;
     document.body.style.overflow = '';
     openerEl?.focus?.();
   }
