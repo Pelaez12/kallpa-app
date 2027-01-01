@@ -3491,6 +3491,123 @@ p { text-wrap: pretty; }
   font-weight: 600;
 }
 
+.banner-carousel-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.banner-carousel-stage .smart-banner-link {
+  width: 100%;
+}
+
+#hero-banner-img {
+  transition: opacity 0.22s ease;
+}
+
+.banner-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: rgba(10, 14, 23, 0.78);
+  color: #ffffff;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.banner-nav-btn.prev {
+  left: 10px;
+}
+
+.banner-nav-btn.next {
+  right: 10px;
+}
+
+.banner-nav-btn:hover,
+.banner-nav-btn:focus-visible {
+  background: rgba(255, 199, 0, 0.94);
+  border-color: #ffffff;
+  color: #0b101b;
+  outline: 2px solid #00d2ff;
+  outline-offset: 2px;
+}
+
+.banner-carousel-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.banner-dot-btn {
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(19, 27, 46, 0.9);
+  color: #cbd5e1;
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.banner-dot-btn:hover,
+.banner-dot-btn:focus-visible {
+  border-color: var(--accent-cyan);
+  color: #ffffff;
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+.banner-dot-btn.active {
+  background: var(--accent-gold);
+  border-color: var(--accent-gold);
+  color: #0b101b;
+  font-weight: 800;
+}
+
+@media (max-width: 600px) {
+  .banner-nav-btn {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    font-size: 0.85rem;
+  }
+
+  .banner-nav-btn.prev {
+    left: 6px;
+  }
+
+  .banner-nav-btn.next {
+    right: 6px;
+  }
+
+  .banner-dot-btn {
+    font-size: 0.78rem;
+    padding: 6px 12px;
+  }
+}
+
 /* Prominent In-Person Enrollment Callout & Dual Sedes Maps Grid */
 .enrollment-visit-callout {
   display: flex;

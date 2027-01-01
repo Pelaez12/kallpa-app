@@ -431,14 +431,14 @@ try {
 }
 
 // 8. Responsive horizontal overflow across 320, 390, 768, 1280, 1440 & Desktop navbar checks
-const tabCount = await page.locator('[role=tab]').count();
+const tabCount = await page.locator('#programas [role=tab]').count();
 assert.equal(tabCount, 12, 'Expected 12 main tabs');
 for (const width of VIEWPORT_WIDTHS) {
   await page.setViewportSize({ width, height: 900 });
   if (width >= 1280) {
     await checkDesktopNavbarLayout(page, width);
   }
-  for (const tab of await page.locator('[role=tab]').all()) {
+  for (const tab of await page.locator('#programas [role=tab]').all()) {
     await tab.click();
     const key = await tab.getAttribute('data-tab');
     await page.waitForSelector(`#panel-${key}.active`);
@@ -525,18 +525,9 @@ for (const programId of scheduledPrograms) {
   await page.locator('[data-wiz-close]').click();
 }
 
-// 11d. Peruvian Calendar Seasonal Banner Switcher checks
-const bannerChecks = [
-  { fecha: '2027-02-14', file: 'banner_02_febrero_amor.webp', badge: /Amor y la Amistad|San Valent[ií]n/i },
-  { fecha: '2027-03-21', file: 'banner_03_marzo_flores_amarillas.webp', badge: /Flores Amarillas/i },
-  { fecha: '2027-07-28', file: 'banner_07_julio_fiestas_patrias.webp', badge: /Fiestas Patrias/i },
-  { fecha: '2027-10-31', file: 'banner_10_octubre_cancion_criolla.webp', badge: /Canci[oó]n Criolla/i },
-  { fecha: '2027-12-25', file: 'banner_12_diciembre_navidad.webp', badge: /Navidad/i },
-];
-for (const chk of bannerChecks) {
-  await page.goto(`${BASE_URL}/?fecha=${chk.fecha}`);
-  await page.waitForSelector('#hero-banner-img');
-  const info = await page.evaluate(async () => {
+// 11d. Rotating Hero Banner Carousel & Peruvian Calendar checks
+async function readHeroBanner(pg) {
+  return await pg.evaluate(async () => {
     const img = document.getElementById('hero-banner-img');
     if (img && !img.complete) {
       await new Promise((res, rej) => { img.addEventListener('load', res, { once: true }); img.addEventListener('error', rej, { once: true }); });
@@ -545,9 +536,50 @@ for (const chk of bannerChecks) {
       src: img?.getAttribute('src') || '',
       naturalWidth: img?.naturalWidth || 0,
       badge: document.getElementById('seasonal-campaign-badge')?.textContent || '',
-      note: document.getElementById('seasonal-campaign-note')?.textContent || '',
+      dotsCount: document.querySelectorAll('#banner-carousel-dots .banner-dot-btn').length,
     };
   });
+}
+
+// Late Dec & Jan 1–15: Slide 1 = Verano 2027 (priority #1), Slide 2 = Feliz Año Nuevo 2027
+for (const nyDate of ['2026-12-31', '2027-01-01']) {
+  await page.goto(`${BASE_URL}/?fecha=${nyDate}`);
+  await page.waitForSelector('#hero-banner-img');
+  const s1 = await readHeroBanner(page);
+  assert(s1.src.includes('banner_verano_2027.webp'), `${nyDate} Slide 1 expected banner_verano_2027.webp, got ${s1.src}`);
+  assert(s1.naturalWidth > 0, `banner_verano_2027.webp failed to load`);
+  assert(s1.dotsCount >= 2, `Expected rotating carousel dots on ${nyDate}`);
+
+  await page.locator('#hero-banner-next').click();
+  await page.waitForTimeout(100);
+  const s2 = await readHeroBanner(page);
+  assert(s2.src.includes('banner_ano_nuevo_2027.webp'), `${nyDate} Slide 2 expected banner_ano_nuevo_2027.webp, got ${s2.src}`);
+  assert(s2.naturalWidth > 0, `banner_ano_nuevo_2027.webp failed to load`);
+  assert.match(s2.badge, /A[ñn]o Nuevo 2027/i, `${nyDate} Slide 2 badge mismatch: ${s2.badge}`);
+}
+
+// Feb 14: Slide 1 = Verano 2027 (Enero y Febrero priority #1), Slide 2 = Amor y la Amistad
+await page.goto(`${BASE_URL}/?fecha=2027-02-14`);
+await page.waitForSelector('#hero-banner-img');
+const feb1 = await readHeroBanner(page);
+assert(feb1.src.includes('banner_verano_2027.webp'), `2027-02-14 Slide 1 expected banner_verano_2027.webp, got ${feb1.src}`);
+await page.locator('#hero-banner-next').click();
+await page.waitForTimeout(100);
+const feb2 = await readHeroBanner(page);
+assert(feb2.src.includes('banner_02_febrero_amor.webp'), `2027-02-14 Slide 2 expected banner_02_febrero_amor.webp, got ${feb2.src}`);
+assert(feb2.naturalWidth > 0, 'banner_02_febrero_amor.webp failed to load');
+assert.match(feb2.badge, /Amor y la Amistad|San Valent[ií]n/i, `2027-02-14 Slide 2 badge mismatch: ${feb2.badge}`);
+
+const bannerChecks = [
+  { fecha: '2027-03-21', file: 'banner_03_marzo_flores_amarillas.webp', badge: /Flores Amarillas/i },
+  { fecha: '2027-07-28', file: 'banner_07_julio_fiestas_patrias.webp', badge: /Fiestas Patrias/i },
+  { fecha: '2027-10-31', file: 'banner_10_octubre_cancion_criolla.webp', badge: /Canci[oó]n Criolla/i },
+  { fecha: '2027-12-25', file: 'banner_12_diciembre_navidad.webp', badge: /Navidad/i },
+];
+for (const chk of bannerChecks) {
+  await page.goto(`${BASE_URL}/?fecha=${chk.fecha}`);
+  await page.waitForSelector('#hero-banner-img');
+  const info = await readHeroBanner(page);
   assert(info.src.includes(chk.file), `Date ${chk.fecha} expected ${chk.file}, got ${info.src}`);
   assert(info.naturalWidth > 0, `Banner ${chk.file} failed to load (naturalWidth=0)`);
   assert.match(info.badge, chk.badge, `Date ${chk.fecha} badge mismatch: ${info.badge}`);

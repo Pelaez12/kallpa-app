@@ -511,10 +511,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
   const heroBannerBtn = document.getElementById('hero-summer-banner-btn');
-  const seasonalCampaign = initPeruvianSeasonalBanner();
+  const seasonalCarousel = initPeruvianSeasonalBanner();
   if (heroBannerBtn) {
     heroBannerBtn.addEventListener('click', () => {
-      const targetTab = seasonalCampaign?.targetTab || 'verano-2026';
+      const targetTab = seasonalCarousel?.getActiveSlide?.()?.targetTab || 'verano-2026';
       if (location.hash === `#${targetTab}`) activate(targetTab, true);
       else {
         pendingScroll = true;
@@ -1145,32 +1145,160 @@ function initPeruvianSeasonalBanner() {
   const base = MONTH_CAMPAIGNS[month] || MONTH_CAMPAIGNS[1];
   const { matched, isHoliday } = getPeruSpecialDay(year, month, day);
 
-  const badgeText = matched?.badge || base.badge;
-  const noteBase = matched?.note || base.note;
-  const noteText = isHoliday
-    ? `${noteBase} · Hoy feriado (sede cerrada, consultas por WhatsApp)`
-    : noteBase;
+  const primaryBadge = matched?.badge || base.badge;
+  const primaryNote = matched?.note || base.note;
+  const verano2027Slide = {
+    src: 'assets/banner_verano_2027.webp',
+    shortLabel: 'Verano 2027',
+    badge: 'Vacaciones Útiles · Verano 2027 (Enero y Febrero)',
+    note: 'Enero y Febrero · Piscina temperada y CrossFit Menores',
+    alt: 'Vacaciones Útiles Verano 2027 Kallpa y Búnker OX: Natación 2 meses desde S/ 500 y Búnker OX 1 mes S/ 140',
+    ariaLabel: 'Ir a Vacaciones Útiles Verano 2027',
+    targetTab: 'verano-2026'
+  };
+  const anoNuevo2027Slide = {
+    src: 'assets/banner_ano_nuevo_2027.webp',
+    shortLabel: 'Feliz Año Nuevo 2027',
+    badge: '¡Feliz Año Nuevo 2027! · Empieza el Año Entrenando',
+    note: 'Natación Temperada y Gimnasio Búnker OX • Promo Año Nuevo S/ 140',
+    alt: 'Feliz Año Nuevo 2027 Kallpa y Búnker OX: Empieza el año entrenando. Natación desde S/ 270/mes y Búnker OX 1 mes S/ 140',
+    ariaLabel: 'Ir a Promoción Año Nuevo 2027',
+    targetTab: 'verano-2026'
+  };
+  const promosVeranoSlide = {
+    src: 'assets/banner_verano_2026.webp',
+    shortLabel: 'Promos Verano',
+    badge: 'Promociones Verano · Natación y Gimnasio',
+    note: 'Ciclo enero inicia día 7 · 2 meses desde S/ 500',
+    alt: MONTH_CAMPAIGNS[1].alt,
+    ariaLabel: MONTH_CAMPAIGNS[1].ariaLabel,
+    targetTab: 'verano-2026'
+  };
+  const currentMonthSlide = {
+    src: base.src,
+    shortLabel: month === 2 ? 'Amor y Amistad' : (month === 3 ? 'Flores Amarillas' : (month === 7 ? 'Fiestas Patrias' : (month === 10 ? 'Canción Criolla' : (month === 12 ? 'Navidad' : base.badge.split('·')[0].trim())))),
+    badge: primaryBadge,
+    note: primaryNote,
+    alt: base.alt,
+    ariaLabel: base.ariaLabel,
+    targetTab: base.targetTab
+  };
+
+  let slides = [];
+  const isNewYearWindow = (month === 12 && day >= 27) || (month === 1 && day <= 15);
+  if (isNewYearWindow) {
+    // Priority #1: Vacaciones Útiles Verano 2027 (Enero y Febrero); Slide 2: ¡Feliz Año Nuevo 2027!
+    slides = [verano2027Slide, anoNuevo2027Slide];
+  } else if (month === 1 && day >= 16) {
+    slides = [verano2027Slide, promosVeranoSlide];
+  } else if (month === 2) {
+    // Priority #1: Vacaciones Útiles Verano 2027 (Enero y Febrero); Slide 2: Campaña del Amor
+    slides = [verano2027Slide, currentMonthSlide];
+  } else {
+    const nextMonthNum = (month % 12) + 1;
+    const nextMonth = MONTH_CAMPAIGNS[nextMonthNum];
+    const nextSlide = nextMonthNum === 1
+      ? verano2027Slide
+      : {
+          src: nextMonth.src,
+          shortLabel: `Próximo: ${nextMonth.badge.split('·')[0].trim()}`,
+          badge: nextMonth.badge,
+          note: nextMonth.note,
+          alt: nextMonth.alt,
+          ariaLabel: nextMonth.ariaLabel,
+          targetTab: nextMonth.targetTab
+        };
+    slides = [currentMonthSlide, nextSlide];
+  }
 
   const imgEl = document.getElementById('hero-banner-img');
   const btnEl = document.getElementById('hero-summer-banner-btn');
   const badgeEl = document.getElementById('seasonal-campaign-badge');
   const noteEl = document.getElementById('seasonal-campaign-note');
+  const dotsEl = document.getElementById('banner-carousel-dots');
+  const prevBtn = document.getElementById('hero-banner-prev');
+  const nextBtn = document.getElementById('hero-banner-next');
+  const stageEl = document.getElementById('banner-carousel-stage');
 
-  if (imgEl) {
-    imgEl.src = base.src;
-    imgEl.alt = base.alt;
-  }
-  if (btnEl) {
-    btnEl.setAttribute('aria-label', base.ariaLabel);
-  }
-  if (badgeEl) {
-    badgeEl.innerHTML = `<i class="fa-solid fa-calendar-days" aria-hidden="true"></i> ${badgeText}`;
-  }
-  if (noteEl) {
-    noteEl.textContent = noteText;
+  let activeIdx = 0;
+  let timerId = null;
+
+  function renderSlide(idx) {
+    activeIdx = ((idx % slides.length) + slides.length) % slides.length;
+    const s = slides[activeIdx];
+    const noteText = isHoliday
+      ? `${s.note} · Hoy feriado (sede cerrada, consultas por WhatsApp)`
+      : s.note;
+
+    if (imgEl) {
+      imgEl.src = s.src;
+      imgEl.alt = s.alt;
+    }
+    if (btnEl) {
+      btnEl.setAttribute('aria-label', s.ariaLabel);
+    }
+    if (badgeEl) {
+      badgeEl.innerHTML = `<i class="fa-solid fa-calendar-days" aria-hidden="true"></i> ${s.badge}`;
+    }
+    if (noteEl) {
+      noteEl.textContent = noteText;
+    }
+    if (dotsEl) {
+      dotsEl.querySelectorAll('.banner-dot-btn').forEach((d, i) => {
+        const isActive = i === activeIdx;
+        d.classList.toggle('active', isActive);
+        d.setAttribute('aria-selected', String(isActive));
+      });
+    }
   }
 
-  return base;
+  if (dotsEl) {
+    dotsEl.innerHTML = slides.map((s, i) => (
+      `<button type="button" class="banner-dot-btn${i === 0 ? ' active' : ''}" role="tab" aria-selected="${i === 0 ? 'true' : 'false'}" data-banner-slide="${i}">${i + 1}. ${s.shortLabel}</button>`
+    )).join('');
+    dotsEl.querySelectorAll('[data-banner-slide]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        renderSlide(Number(btn.dataset.bannerSlide));
+        restartAutoRotate();
+      });
+    });
+  }
+
+  function stopAutoRotate() {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  }
+
+  function restartAutoRotate() {
+    stopAutoRotate();
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || slides.length < 2) return;
+    timerId = setInterval(() => {
+      if (document.body.style.overflow === 'hidden' || document.hidden) return;
+      renderSlide(activeIdx + 1);
+    }, 5500);
+  }
+
+  prevBtn?.addEventListener('click', () => {
+    renderSlide(activeIdx - 1);
+    restartAutoRotate();
+  });
+  nextBtn?.addEventListener('click', () => {
+    renderSlide(activeIdx + 1);
+    restartAutoRotate();
+  });
+  stageEl?.addEventListener('mouseenter', stopAutoRotate);
+  stageEl?.addEventListener('mouseleave', restartAutoRotate);
+  stageEl?.addEventListener('focusin', stopAutoRotate);
+  stageEl?.addEventListener('focusout', restartAutoRotate);
+
+  renderSlide(0);
+  restartAutoRotate();
+
+  window.setSeasonalBannerSlide = renderSlide;
+  return { getActiveSlide: () => slides[activeIdx], goToSlide: renderSlide };
 }
 
 // Quick-Shortcut Menu Drawer, Top Navbar Shortcuts & SmartFit-style Program Filter

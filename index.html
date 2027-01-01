@@ -50,7 +50,7 @@
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   
-  <link rel="preload" as="image" href="assets/banner_verano_2026.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/banner_verano_2027.webp" fetchpriority="high">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="stylex-generated.css">
 
@@ -361,15 +361,24 @@
     <!-- Main Container -->
     <main class="main-container" id="contenido">
 
-      <!-- SmartFit-Inspired Panoramic Ribbon Promotional Banner (Calendario Perú / Nano Banana) -->
-      <section class="smart-banner-section" aria-label="Banner promocional de temporada">
+      <!-- SmartFit-Inspired Panoramic Ribbon Promotional Banner Carousel (Calendario Perú / Nano Banana) -->
+      <section class="smart-banner-section" aria-label="Banners promocionales de temporada">
         <div id="seasonal-campaign-bar" class="seasonal-campaign-bar" aria-live="polite">
-          <span id="seasonal-campaign-badge" class="seasonal-campaign-badge"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Campaña de Enero · Verano 2026</span>
-          <span id="seasonal-campaign-note" class="seasonal-campaign-note">Calendario Perú · Promociones vigentes</span>
+          <span id="seasonal-campaign-badge" class="seasonal-campaign-badge"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Vacaciones Útiles · Verano 2027 (Enero y Febrero)</span>
+          <span id="seasonal-campaign-note" class="seasonal-campaign-note">Enero y Febrero · Piscina temperada y CrossFit Menores</span>
         </div>
-        <button type="button" id="hero-summer-banner-btn" class="smart-banner-link" aria-label="Ir a Promocionales de Verano 2026">
-          <img id="hero-banner-img" src="assets/banner_verano_2026.webp" alt="Promociones de Verano 2026 Kallpa y Búnker OX: Natación 2 meses desde S/ 500 y Búnker OX 1 mes S/ 140" class="smart-banner-img" width="1344" height="356" fetchpriority="high" decoding="async">
-        </button>
+        <div class="banner-carousel-stage" id="banner-carousel-stage">
+          <button type="button" id="hero-banner-prev" class="banner-nav-btn prev" aria-label="Banner anterior">
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+          </button>
+          <button type="button" id="hero-summer-banner-btn" class="smart-banner-link" aria-label="Ir a Vacaciones Útiles Verano 2027">
+            <img id="hero-banner-img" src="assets/banner_verano_2027.webp" alt="Vacaciones Útiles Verano 2027 Kallpa y Búnker OX: Natación 2 meses desde S/ 500 y Búnker OX 1 mes S/ 140" class="smart-banner-img" width="1344" height="356" fetchpriority="high" decoding="async">
+          </button>
+          <button type="button" id="hero-banner-next" class="banner-nav-btn next" aria-label="Siguiente banner">
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div id="banner-carousel-dots" class="banner-carousel-dots" role="tablist" aria-label="Banners de campaña activos"></div>
       </section>
       
       <!-- SmartFit-Inspired Hero Headline & Quick Filter Bar -->
