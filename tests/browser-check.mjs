@@ -241,6 +241,21 @@ await page.locator('[data-wiz-slot="ninos-lmv"]').click();
 assert.match(await page.locator('#kallpa-wizard-dialog').innerText(), /S\/\s*600/);
 await page.locator('[data-wiz-close]').click();
 
+// 3b. Verify flyer CTA appears BEFORE schedule/includes and "Ver más beneficios y horarios" toggles cleanly
+const veranoCardOrder = await page.evaluate(() => {
+  const card = document.querySelector('#panel-verano-2026 [data-flyer="bunkerOx2027"]');
+  if (!card) return null;
+  const cta = card.querySelector('.flyer-cta-bar');
+  const sched = card.querySelector('.flyer-schedule-box');
+  const more = card.querySelector('.flyer-more-details');
+  return {
+    ctaBeforeSched: Boolean(cta && sched && (cta.compareDocumentPosition(sched) & Node.DOCUMENT_POSITION_FOLLOWING)),
+    hasMore: Boolean(more),
+    startsClosed: more ? !more.open : false,
+  };
+});
+assert.deepEqual(veranoCardOrder, { ctaBeforeSched: true, hasMore: true, startsClosed: true }, `Unexpected flyer card order: ${JSON.stringify(veranoCardOrder)}`);
+
 // 4. kallpaNatacion Step 1 -> 2 -> 3: quota lock, +S/ 45 opt-in non-recoverable warning, mandatory terms, Yape/BBVA & mobile #wiz-level
 await page.locator('[data-tab="kallpa"]').click();
 await page.waitForSelector('#panel-kallpa.active');

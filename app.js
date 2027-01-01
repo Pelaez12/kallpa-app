@@ -300,22 +300,60 @@ function renderPromoFlyer(data) {
     </div>
   `).join('');
 
-  const scheduleHtml = data.schedule ? `
+  const scheduleItems = Array.isArray(data.schedule) ? data.schedule : [];
+  const includeItems = Array.isArray(data.includes) ? data.includes : [];
+
+  const schedulePreview = scheduleItems.slice(0, 2);
+  const scheduleRest = scheduleItems.slice(2);
+  const includePreview = includeItems.slice(0, 2);
+  const includeRest = includeItems.slice(2);
+
+  const scheduleHtml = schedulePreview.length ? `
     <div class="flyer-schedule-box">
-      <strong><i class="fa-regular fa-clock"></i> Horarios:</strong>
+      <strong><i class="fa-regular fa-clock" aria-hidden="true"></i> Horarios:</strong>
       <ul>
-        ${data.schedule.map(s => `<li>• ${s}</li>`).join('')}
+        ${schedulePreview.map(s => `<li>• ${s}</li>`).join('')}
       </ul>
     </div>
   ` : '';
 
-  const includesHtml = data.includes ? `
+  const includesHtml = includePreview.length ? `
     <div class="flyer-includes-box">
-      <strong><i class="fa-solid fa-circle-check"></i> Incluye:</strong>
+      <strong><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Incluye:</strong>
       <ul class="flyer-includes-list">
-        ${data.includes.map(inc => `<li><i class="fa-solid fa-check"></i> ${inc}</li>`).join('')}
+        ${includePreview.map(inc => `<li><i class="fa-solid fa-check" aria-hidden="true"></i> ${inc}</li>`).join('')}
       </ul>
     </div>
+  ` : '';
+
+  const hasMoreDetails = scheduleRest.length > 0 || includeRest.length > 0 || Boolean(data.note);
+  const moreDetailsHtml = hasMoreDetails ? `
+    <details class="flyer-more-details">
+      <summary class="flyer-more-summary">
+        <span class="more-label-closed">Ver más beneficios y horarios</span>
+        <span class="more-label-open">Ver menos</span>
+        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+      </summary>
+      <div class="flyer-more-content">
+        ${scheduleRest.length ? `
+          <div class="flyer-schedule-box flyer-extra-box">
+            <strong><i class="fa-regular fa-calendar" aria-hidden="true"></i> Más horarios y sede:</strong>
+            <ul>
+              ${scheduleRest.map(s => `<li>• ${s}</li>`).join('')}
+            </ul>
+          </div>
+        ` : ''}
+        ${includeRest.length ? `
+          <div class="flyer-includes-box flyer-extra-box">
+            <strong><i class="fa-solid fa-plus-circle" aria-hidden="true"></i> Más beneficios incluidos:</strong>
+            <ul class="flyer-includes-list">
+              ${includeRest.map(inc => `<li><i class="fa-solid fa-check" aria-hidden="true"></i> ${inc}</li>`).join('')}
+            </ul>
+          </div>
+        ` : ''}
+        ${data.note ? `<p class="flyer-subtitle flyer-extra-note">${data.note}</p>` : ''}
+      </div>
+    </details>
   ` : '';
 
   return `
@@ -330,15 +368,15 @@ function renderPromoFlyer(data) {
           ${priceOptionsHtml}
         </div>
 
+        <button class="flyer-cta-bar flyer-cta-inline" data-reserve-flyer="${data.id}">
+          <span class="flyer-cta-text"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> ${data.ctaText}</span>
+          <span class="flyer-cta-sub">${data.ctaSubtext} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+        </button>
+
         ${scheduleHtml}
         ${includesHtml}
-        ${data.note ? `<p class="flyer-subtitle">${data.note}</p>` : ''}
+        ${moreDetailsHtml}
       </div>
-
-      <button class="flyer-cta-bar" data-reserve-flyer="${data.id}">
-        <span class="flyer-cta-text"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> ${data.ctaText}</span>
-        <span class="flyer-cta-sub">${data.ctaSubtext} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-      </button>
     </div>
   `;
 }
