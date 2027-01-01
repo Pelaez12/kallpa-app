@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /callback
+Disallow: /callback.html
 Disallow: /docs/
 Disallow: /scripts/
 Disallow: /tests/

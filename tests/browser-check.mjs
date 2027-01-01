@@ -585,8 +585,24 @@ for (const chk of bannerChecks) {
   assert.match(info.badge, chk.badge, `Date ${chk.fecha} badge mismatch: ${info.badge}`);
 }
 
-// 12. Service Worker dynamic kallpa-v10+ cache, offline reload, screenshots & installability
+// 12. Service Worker dynamic kallpa-v10+ cache, TikTok lite facade, offline reload, screenshots & installability
 await page.setViewportSize({ width: 390, height: 844 });
+await page.goto(`${BASE_URL}/`);
+await page.waitForSelector('#tiktok-reels-grid .tiktok-lite-trigger');
+assert.equal(await page.locator('#tiktok-reels-grid iframe').count(), 0, 'TikTok iframes must NOT load upfront before click');
+assert.equal(await page.locator('#tiktok-reels-grid .tiktok-lite-trigger').count(), 3, 'Expected 3 click-to-play TikTok cover cards');
+const tiktokCoversOk = await page.evaluate(async () => {
+  const imgs = [...document.querySelectorAll('#tiktok-reels-grid .tiktok-lite-cover')];
+  for (const img of imgs) {
+    img.loading = 'eager';
+    if (!img.complete) {
+      await new Promise((res, rej) => { img.addEventListener('load', res, { once: true }); img.addEventListener('error', rej, { once: true }); });
+    }
+  }
+  return imgs.every(img => img.naturalWidth > 0);
+});
+assert.equal(tiktokCoversOk, true, 'All 3 TikTok WebP cover images must load cleanly');
+
 await page.goto(`${BASE_URL}/#muay-thai`);
 await page.evaluate(async () => { await navigator.serviceWorker.ready; await document.fonts.ready; });
 await page.waitForFunction(() => !!navigator.serviceWorker.controller);

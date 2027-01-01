@@ -1238,7 +1238,10 @@ function initPeruvianSeasonalBanner() {
       btnEl.setAttribute('aria-label', s.ariaLabel);
     }
     if (badgeEl) {
-      badgeEl.innerHTML = `<i class="fa-solid fa-calendar-days" aria-hidden="true"></i> ${s.badge}`;
+      const icon = document.createElement('i');
+      icon.className = 'fa-solid fa-calendar-days';
+      icon.setAttribute('aria-hidden', 'true');
+      badgeEl.replaceChildren(icon, document.createTextNode(` ${s.badge}`));
     }
     if (noteEl) {
       noteEl.textContent = noteText;
@@ -1485,6 +1488,23 @@ function initPeruvianSeasonalBanner() {
       activeGroup = chip.getAttribute('data-filter-group') || 'all';
       filterChips.forEach(c => c.classList.toggle('active', c === chip));
       applyProgramFilters();
+    });
+  });
+
+  // Lightweight click-to-play TikTok facade (loads third-party player only on user click)
+  document.querySelectorAll('.tiktok-lite-trigger[data-tiktok-id]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const videoId = (btn.getAttribute('data-tiktok-id') || '').trim();
+      if (!/^\d{15,25}$/.test(videoId)) return;
+      const iframe = document.createElement('iframe');
+      iframe.width = '325';
+      iframe.height = '578';
+      iframe.src = `https://www.tiktok.com/player/v1/${videoId}?embed_from=webapp_share&music_info=1&description=1&autoplay=1&muted=0`;
+      iframe.style.border = '0';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share';
+      iframe.allowFullscreen = true;
+      iframe.title = btn.getAttribute('data-tiktok-title') || 'Video de TikTok Kallpa Triatlón';
+      btn.replaceWith(iframe);
     });
   });
 })();

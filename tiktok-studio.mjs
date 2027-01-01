@@ -195,6 +195,10 @@ export function createTikTokStudioHandler({ env = process.env, dataDir, fetchImp
       if (request.method === 'POST' && url.pathname === '/api/tiktok/auth-url') {
         const now = Date.now();
         for (const [key, exp] of pendingStates) if (exp < now) pendingStates.delete(key);
+        if (pendingStates.size >= 500) {
+          const oldestKey = pendingStates.keys().next().value;
+          if (oldestKey) pendingStates.delete(oldestKey);
+        }
         const state = randomBytes(16).toString('hex');
         pendingStates.set(state, now + 10 * 60_000);
         const params = new URLSearchParams({
@@ -330,8 +334,13 @@ export function createTikTokStudioHandler({ env = process.env, dataDir, fetchImp
         const initRes = await tiktokJson(initPath, { method: 'POST', body: initPayload });
         const uploadUrl = initRes.data?.upload_url;
         const publishId = initRes.data?.publish_id;
-        if (!uploadUrl || !publishId) {
-          sendJson(response, 502, { error: 'TikTok no devolvió upload_url o publish_id.' });
+        let validUploadUrl = false;
+        try {
+          const parsedUpload = new URL(String(uploadUrl || ''));
+          validUploadUrl = parsedUpload.protocol === 'https:' && !parsedUpload.username && !parsedUpload.password;
+        } catch { validUploadUrl = false; }
+        if (!validUploadUrl || !publishId) {
+          sendJson(response, 502, { error: 'TikTok no devolvió upload_url seguro o publish_id.' });
           return true;
         }
         const putRes = await fetchImpl(uploadUrl, {

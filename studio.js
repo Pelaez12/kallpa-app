@@ -43,6 +43,16 @@
     el.textContent = text;
   }
 
+  function safeHttpsUrl(value) {
+    if (typeof value !== 'string') return '';
+    try {
+      const parsed = new URL(value);
+      return parsed.protocol === 'https:' ? parsed.href : '';
+    } catch {
+      return '';
+    }
+  }
+
   async function apiFetch(route, options = {}) {
     const headers = new Headers(options.headers || {});
     if (currentSession?.access_token) {
@@ -101,7 +111,7 @@
       card.className = 'studio-video-card';
       const img = document.createElement('img');
       img.className = 'studio-video-thumb';
-      img.src = v.cover_image_url || 'assets/icons/fortaleza-social-studio-1024.png';
+      img.src = safeHttpsUrl(v.cover_image_url) || 'assets/icons/fortaleza-social-studio-1024.png';
       img.alt = v.title || 'Video TikTok';
       const body = document.createElement('div');
       body.className = 'studio-video-body';
@@ -112,11 +122,12 @@
       stats.className = 'studio-video-stats';
       stats.textContent = `👁 ${v.view_count ?? 0} · ❤ ${v.like_count ?? 0} · 💬 ${v.comment_count ?? 0} · ↗ ${v.share_count ?? 0}`;
       body.append(title, stats);
-      if (v.share_url) {
+      const safeShareUrl = safeHttpsUrl(v.share_url);
+      if (safeShareUrl) {
         const a = document.createElement('a');
-        a.href = v.share_url;
+        a.href = safeShareUrl;
         a.target = '_blank';
-        a.rel = 'noopener';
+        a.rel = 'noopener noreferrer';
         a.className = 'plan-btn';
         a.style.marginTop = 'auto';
         a.textContent = 'Ver en TikTok';
@@ -205,7 +216,8 @@
       uploadSection.hidden = false;
       document.getElementById('tt-name').textContent = conn.profile?.display_name || 'Cuenta TikTok';
       document.getElementById('tt-meta').textContent = `open_id: ${conn.profile?.open_id || '—'} · Permisos: ${conn.scope || '—'}`;
-      if (conn.profile?.avatar_url) document.getElementById('tt-avatar').src = conn.profile.avatar_url;
+      const safeAvatar = safeHttpsUrl(conn.profile?.avatar_url);
+      if (safeAvatar) document.getElementById('tt-avatar').src = safeAvatar;
 
       const data = await apiFetch('/videos');
       renderAudit(data.audit);

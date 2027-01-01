@@ -77,17 +77,21 @@ export function createKallpaServer({ env = process.env, sendNotification = webpu
     response.setHeader('X-Content-Type-Options', 'nosniff');
     response.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     response.setHeader('X-Frame-Options', 'DENY');
+    response.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    response.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
     const json = (status, data) => {
       response.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
       response.end(JSON.stringify(data));
     };
     try {
-      const url = new URL(request.url, origin);
+      const rawReqUrl = String(request.url || '/');
+      const safeReqUrl = rawReqUrl.startsWith('//') ? `/${rawReqUrl.replace(/^\/+/, '')}` : rawReqUrl;
+      const url = new URL(safeReqUrl, origin);
       if (await handleTikTokRoute(request, response, url)) return;
       if (url.pathname.startsWith('/api/')) {
         const minute = Math.floor(Date.now() / 60000);
         for (const [key, value] of rates) if (value.minute !== minute) rates.delete(key);
-        const ip = request.socket.remoteAddress;
+        const ip = request.socket.remoteAddress || 'unknown';
         const rate = rates.get(ip) || { minute, count: 0 };
         rate.count++;
         rates.set(ip, rate);
