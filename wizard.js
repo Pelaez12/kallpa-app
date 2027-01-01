@@ -94,6 +94,7 @@
     veranoNinos: {
       name: 'Natación de Verano — Niñas y niños',
       type: 'swim',
+      autoSelectSlotDays: true,
       defaultPrice: 'Desde S/ 270',
       defaultSku: 'KALLPA-NAT-NINO-8M',
       slots: [
@@ -104,6 +105,7 @@
     veranoAdultos: {
       name: 'Natación de Verano — Adultos',
       type: 'swim',
+      autoSelectSlotDays: true,
       defaultPrice: 'Desde S/ 270',
       defaultSku: 'KALLPA-NAT-ADUL-8M',
       slots: [
@@ -119,10 +121,31 @@
       cyclesCount: 3,
       defaultPrice: 'S/ 750 / S/ 870',
       defaultSku: 'KALLPA-NAT-INT-3M1',
+      planOptions: [
+        {
+          id: 'int-opt1',
+          badge: 'Opción 1',
+          label: 'Opción 1 — Paquete 3 meses (8 Natación + 10 CrossFit/mes)',
+          shortTitle: 'Opción 1 · Paquete 3 meses',
+          details: '8 Clases de Natación x Mes • 10 Entrenamientos Funcional CrossFit • Flexibilidad total de horarios',
+          priceText: 'S/ 750',
+          priceNum: 750,
+          sku: 'KALLPA-NAT-INT-3M1',
+        },
+        {
+          id: 'int-opt2',
+          badge: 'Más Popular',
+          label: 'Opción 2 Más Popular — Paquete 3 meses (12 Natación + 15 CrossFit/mes)',
+          shortTitle: 'Opción 2 · Más Popular (3 meses)',
+          details: '12 Clases de Natación x Mes • 15 Entrenamientos Funcional CrossFit • Flexibilidad total de horarios',
+          priceText: 'S/ 870',
+          priceNum: 870,
+          sku: 'KALLPA-NAT-INT-3M2',
+        },
+      ],
       slots: [
-        { id: 'int-lmv', label: 'Natación Lun–Vie · 9:00 p. m. a 10:00 p. m.', note: 'Gimnasio Búnker OX: 6:00–9:00 a. m. y 6:00–9:00 p. m.', days: [1, 2, 3, 4, 5] },
-        { id: 'int-sab', label: 'Natación Sábados · 1:00 p. m. a 2:00 p. m.', note: 'Gimnasio Búnker OX: 6:00–9:00 a. m. y 6:00–9:00 p. m.', days: [6] },
-        { id: 'int-dom', label: 'Natación Domingos · 9:00 a. m.', note: 'Gimnasio Búnker OX: 6:00–9:00 a. m. y 6:00–9:00 p. m.', days: [0] },
+        { id: 'int-flex', label: 'Flexibilidad total · Lunes a Sábado (arma tus días)', note: 'Natación L–V 9:00 p. m. / Sáb 1:00 p. m. • Gimnasio Búnker OX: 6–9 a. m. y 6–9 p. m.', days: [1, 2, 3, 4, 5, 6] },
+        { id: 'int-dom', label: 'Incluir Domingos · 9:00 a. m. (Lunes a Domingo)', note: 'Natación L–V 9:00 p. m., Sáb 1:00 p. m. y Dom 9:00 a. m. • Gimnasio L–S', days: [0, 1, 2, 3, 4, 5, 6] },
       ],
     },
     bunkerOx2027: {
@@ -334,6 +357,7 @@
     priceNum: 0,
     sku: '',
     isFreeTrial: false,
+    selectedPlanOptionId: '',
     selectedCycleId: MANUAL_CYCLES[0].id,
     selectedSlotId: '',
     selectedDates: [],
@@ -379,6 +403,24 @@
 
   function getSelectedSlot(cfg) {
     return cfg.slots.find(s => s.id === state.selectedSlotId) || cfg.slots[0];
+  }
+
+  function applyAutoSelectForCurrentSlot() {
+    const cfg = getConfig();
+    if (state.isFreeTrial || !cfg.autoSelectSlotDays) return;
+    const slot = getSelectedSlot(cfg);
+    state.selectedDates = buildUpcomingDays(slot.days, false)
+      .filter(d => !d.holidayName)
+      .map(d => d.key);
+  }
+
+  function applyPlanOption(opt) {
+    if (!opt) return;
+    state.selectedPlanOptionId = opt.id;
+    state.planLabel = opt.label;
+    state.priceText = opt.priceText;
+    state.priceNum = opt.priceNum;
+    state.sku = opt.sku;
   }
 
   function copyText(text, btn) {
@@ -541,11 +583,36 @@
       const allSelected = selectableDays.length > 0 && selectableDays.every(d => state.selectedDates.includes(d.key));
       const availableCycles = getAvailableCycles(cfg);
       const activeCycle = getSelectedCycle();
+      const hasPlanOptions = Array.isArray(cfg.planOptions) && cfg.planOptions.length > 0;
+      const stepOffset = hasPlanOptions ? 1 : 0;
       body = `
-        ${cfg.cashOnly ? `<div class="${cls('noticeBox')}"><strong>Pago al contado:</strong> La promoción Natación Integral (3 meses) requiere pago al contado. Puedes elegir tus días en <strong>Enero, Febrero y Marzo</strong>.</div>` : ''}
+        ${cfg.cashOnly ? `<div class="${cls('noticeBox')}"><strong>Pago al contado:</strong> La promoción Natación Integral (3 meses) requiere pago al contado. Elige tu paquete (S/ 750 o S/ 870) y arma libremente tus días de lunes a sábado en <strong>Enero, Febrero y Marzo</strong>.</div>` : ''}
+        ${hasPlanOptions ? `
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <strong style="font-size:0.94rem;">1. Elige tu opción de paquete (3 meses):</strong>
+            <div class="${cls('cycleRow')}">
+              ${cfg.planOptions.map(opt => {
+                const active = opt.id === state.selectedPlanOptionId;
+                return `
+                  <button type="button" class="${cls('slotCard', active ? 'slotCardSelected' : 'slotCardIdle')}" data-wiz-plan-opt="${opt.id}" aria-pressed="${active ? 'true' : 'false'}">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">
+                      <span style="font-size:0.72rem;font-weight:900;text-transform:uppercase;color:${opt.badge === 'Más Popular' ? '#ffc700' : '#00d2ff'};">${escapeHtml(opt.badge)}</span>
+                      <span style="font-size:0.72rem;font-weight:900;padding:3px 9px;border-radius:999px;${active ? 'background:#00f0ff;color:#04121d;box-shadow:0 0 10px rgba(0,240,255,0.55);' : 'background:rgba(255,255,255,0.08);color:#9fb0c7;'}">${active ? '✓ SELECCIONADO' : 'Elegir'}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;">
+                      <strong style="font-size:0.94rem;">${escapeHtml(opt.shortTitle)}</strong>
+                      <span style="font-size:1.15rem;font-weight:900;color:#ffc700;white-space:nowrap;">${escapeHtml(opt.priceText)}</span>
+                    </div>
+                    <span style="font-size:0.76rem;color:#cbd5e1;line-height:1.35;">${escapeHtml(opt.details)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
         ${!state.isFreeTrial ? `
           <div style="display:flex;flex-direction:column;gap:8px;">
-            <strong style="font-size:0.94rem;">1. Elige tu ciclo mensual <span style="color:#9fb0c7;font-weight:500;">(empieza el día 7 y termina a fin de mes)</span>:</strong>
+            <strong style="font-size:0.94rem;">${1 + stepOffset}. Elige tu ciclo mensual <span style="color:#9fb0c7;font-weight:500;">(empieza el día 7 y termina a fin de mes)</span>:</strong>
             <div class="${cls('cycleRow')}">
               ${availableCycles.map(c => {
                 const active = c.id === activeCycle.id;
@@ -562,7 +629,7 @@
           </div>
         ` : ''}
         <div style="display:flex;flex-direction:column;gap:8px;">
-          <strong style="font-size:0.94rem;">${state.isFreeTrial ? '1' : '2'}. Toca tu turno preferido:</strong>
+          <strong style="font-size:0.94rem;">${state.isFreeTrial ? '1' : String(2 + stepOffset)}. Toca tu turno preferido${cfg.autoSelectSlotDays ? ' <span style="color:#a5f3fc;font-weight:500;">(marca automáticamente tus días)</span>' : ''}:</strong>
           ${cfg.slots.map(s => {
             const isSelected = s.id === slot.id;
             return `
@@ -577,7 +644,7 @@
         </div>
         <div id="wiz-calendar-section" style="display:flex;flex-direction:column;gap:10px;">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-            <strong style="font-size:0.94rem;">${state.isFreeTrial ? '2' : '3'}. Marca ${state.isFreeTrial ? 'el día de tu clase gratis' : 'los días que asistirás'} <span style="color:#fde047;font-weight:700;">(obligatorio)</span>:</strong>
+            <strong style="font-size:0.94rem;">${state.isFreeTrial ? '2' : String(3 + stepOffset)}. ${cfg.autoSelectSlotDays ? 'Días marcados según tu turno' : `Marca ${state.isFreeTrial ? 'el día de tu clase gratis' : 'los días que asistirás'}`} <span style="color:#fde047;font-weight:700;">(obligatorio)</span>:</strong>
             ${!state.isFreeTrial ? `
               <button type="button" class="${cls('copyBtn')}" data-wiz-action="${allSelected ? 'clear-days' : 'select-all-days'}" style="min-height:38px;padding:6px 12px;font-size:0.8rem;">
                 ${allSelected ? 'Quitar selección' : '✓ Seleccionar todo el ciclo'}
@@ -765,12 +832,22 @@
       btn.addEventListener('click', () => copyText(btn.dataset.wizCopy, btn));
     });
 
+    dialog.querySelectorAll('[data-wiz-plan-opt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cfg = getConfig();
+        const opt = cfg.planOptions?.find(o => o.id === btn.dataset.wizPlanOpt);
+        applyPlanOption(opt);
+        render();
+      });
+    });
+
     dialog.querySelectorAll('[data-wiz-cycle]').forEach(btn => {
       btn.addEventListener('click', () => {
         const cfg = getConfig();
         state.selectedCycleId = btn.dataset.wizCycle;
-        // Preserve already-marked dates across Enero/Febrero/Marzo in 3-month plans
-        if (cfg.cyclesCount !== 3) {
+        if (cfg.autoSelectSlotDays) {
+          applyAutoSelectForCurrentSlot();
+        } else if (cfg.cyclesCount !== 3) {
           state.selectedDates = [];
         }
         state.step1Error = '';
@@ -780,8 +857,12 @@
 
     dialog.querySelectorAll('[data-wiz-slot]').forEach(btn => {
       btn.addEventListener('click', () => {
+        const cfg = getConfig();
         state.selectedSlotId = btn.dataset.wizSlot;
         state.selectedDates = [];
+        if (cfg.autoSelectSlotDays) {
+          applyAutoSelectForCurrentSlot();
+        }
         state.step1Error = '';
         render();
       });
@@ -827,6 +908,7 @@
         if (act === 'start-wizard') {
           state.isFreeTrial = false;
           state.step = 1;
+          applyAutoSelectForCurrentSlot();
           render();
         } else if (act === 'start-trial') {
           state.isFreeTrial = true;
@@ -916,9 +998,17 @@
     state.priceNum = Number(opts.priceNum) || 0;
     state.sku = opts.sku || cfg.defaultSku;
     state.isFreeTrial = Boolean(opts.isFreeTrial);
+    state.selectedPlanOptionId = '';
+    if (Array.isArray(cfg.planOptions) && cfg.planOptions.length) {
+      const matched = cfg.planOptions.find(o => o.sku === state.sku || o.priceNum === state.priceNum) || cfg.planOptions[0];
+      applyPlanOption(matched);
+    }
     state.selectedCycleId = MANUAL_CYCLES[0].id;
     state.selectedSlotId = cfg.slots[0].id;
     state.selectedDates = [];
+    if (state.step === 1) {
+      applyAutoSelectForCurrentSlot();
+    }
     state.step1Error = '';
     state.locationNear = null;
 
