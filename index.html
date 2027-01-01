@@ -254,54 +254,140 @@
   <!-- App Wrapper -->
   <div class="app-viewport">
     
-    <!-- Top Header & Brand -->
+    <!-- Top Header & Quick-Shortcut Menu Bar (SmartFit-Inspired Editorial Navbar) -->
     <header class="app-header">
       <div class="header-content">
-        <div class="brand-container">
+        <a href="#contenido" class="brand-container" style="text-decoration:none;">
           <div class="brand-logo-wrapper">
-            <img src="assets/logo.webp" alt="Kallpa Logo Circular" class="brand-logo" width="54" height="54" decoding="async">
+            <img src="assets/logo.webp" alt="Kallpa Logo Circular" class="brand-logo" width="50" height="50" decoding="async">
           </div>
           <div class="brand-text">
-            <h1 class="brand-title">KALLPA <span class="brand-accent">& BÚNKER CROSS</span></h1>
-            <p class="brand-subtitle"><i class="fa-solid fa-location-dot"></i> Av. Talara 450 • Col. Teresa González, Jesús María</p>
+            <h1 class="brand-title">KALLPA <span class="brand-accent">&amp; BÚNKER OX</span></h1>
+            <p class="brand-subtitle"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Av. Talara 450 • Col. Fanning, Jesús María</p>
           </div>
-        </div>
-        
-        <!-- Header Actions: Contacts & Social Media (Instagram & TikTok) -->
+        </a>
+
+        <!-- Desktop Quick-Shortcut Navigation Bar -->
+        <nav class="top-shortcut-nav" aria-label="Atajos rápidos del sitio">
+          <a href="#verano-2026" class="top-shortcut-link highlight" data-shortcut-tab="verano-2026">Verano 2026</a>
+          <a href="#programas" class="top-shortcut-link">Programas</a>
+          <a href="#instalaciones-galeria" class="top-shortcut-link" data-shortcut-tab="verano-2026">Instalaciones</a>
+          <a href="#tiktok-reels-section" class="top-shortcut-link">Videos TikTok</a>
+          <a href="#ubicacion-mapa" class="top-shortcut-link">Ubicación</a>
+          <a href="#preguntas-frecuentes" class="top-shortcut-link">Preguntas Frecuentes</a>
+          <a href="#redes-sociales" class="top-shortcut-link">Redes Sociales</a>
+          <a href="/terminos-y-condiciones" class="top-shortcut-link">Normativa</a>
+        </nav>
+
+        <!-- Header Right Actions: Primary WhatsApp, Social Icons & Hamburger Drawer Button -->
         <div class="header-actions">
           <div class="header-contacts">
-            <button class="contact-pill-btn" onclick="openWhatsApp('955882306')"><i class="fa-brands fa-whatsapp"></i> 955 882 306</button>
-            <button class="contact-pill-btn" onclick="openWhatsApp('992272521')"><i class="fa-brands fa-whatsapp"></i> 992 272 521</button>
-            <button class="contact-pill-btn chatbot" onclick="openWhatsApp('902937359')"><i class="fa-solid fa-robot"></i> Chatbot 24/7: 902 937 359</button>
+            <button type="button" class="contact-pill-btn primary-wa-pill" onclick="openWhatsApp('955882306')">
+              <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> <span>955 882 306</span>
+            </button>
+            <button type="button" class="contact-pill-btn chatbot hide-mobile-pill" onclick="openWhatsApp('902937359')" title="Chatbot 24/7">
+              <i class="fa-solid fa-robot" aria-hidden="true"></i> <span>Chatbot 24/7</span>
+            </button>
           </div>
 
           <div class="header-socials">
-            <a href="https://www.instagram.com/kallpa_triatlon?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener" class="social-pill-btn instagram" title="Síguenos en Instagram">
-              <i class="fa-brands fa-instagram"></i> Instagram
+            <a href="https://www.instagram.com/kallpa_triatlon?utm_source=ig_web_button_share_sheet&amp;igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener" class="social-pill-btn instagram" aria-label="Instagram Kallpa" title="Síguenos en Instagram">
+              <i class="fa-brands fa-instagram" aria-hidden="true"></i> <span class="hide-compact">Instagram</span>
             </a>
-            <a href="https://www.tiktok.com/@kallpa.triatlon.clases?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener" class="social-pill-btn tiktok" title="Síguenos en TikTok">
-              <i class="fa-brands fa-tiktok"></i> TikTok
+            <a href="https://www.tiktok.com/@kallpa.triatlon.clases?is_from_webapp=1&amp;sender_device=pc" target="_blank" rel="noopener" class="social-pill-btn tiktok" aria-label="TikTok Kallpa" title="Síguenos en TikTok">
+              <i class="fa-brands fa-tiktok" aria-hidden="true"></i> <span class="hide-compact">TikTok</span>
             </a>
+          </div>
+
+          <button type="button" id="open-shortcuts-btn" class="hamburger-menu-btn" aria-expanded="false" aria-controls="shortcuts-drawer" aria-label="Abrir menú de atajos rápidos">
+            <i class="fa-solid fa-bars" aria-hidden="true"></i> <span>Menú</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SmartFit-style Breadcrumb & Quick-Shortcut Pill Strip (great on both PC and Mobile) -->
+      <div class="subheader-shortcut-bar">
+        <div class="subheader-inner">
+          <span class="breadcrumb-trail"><i class="fa-solid fa-house" aria-hidden="true"></i> Inicio <i class="fa-solid fa-chevron-right" aria-hidden="true"></i> <strong>Jesús María</strong></span>
+          <div class="quick-pills-scroll" role="navigation" aria-label="Accesos directos rápidos">
+            <a href="#verano-2026" class="quick-jump-pill gold" data-shortcut-tab="verano-2026"><i class="fa-solid fa-sun" aria-hidden="true"></i> Promos Verano</a>
+            <a href="#programas" class="quick-jump-pill"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Programas</a>
+            <a href="#preguntas-frecuentes" class="quick-jump-pill"><i class="fa-regular fa-circle-question" aria-hidden="true"></i> Preguntas Frecuentes</a>
+            <a href="#ubicacion-mapa" class="quick-jump-pill"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Sedes y Mapa</a>
+            <a href="#redes-sociales" class="quick-jump-pill"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Redes Sociales</a>
+            <a href="/terminos-y-condiciones" class="quick-jump-pill"><i class="fa-solid fa-file-shield" aria-hidden="true"></i> Términos / Normativa</a>
           </div>
         </div>
       </div>
     </header>
 
+    <!-- Slide-over Quick-Shortcuts Menu Drawer -->
+    <div id="shortcuts-drawer-backdrop" class="shortcuts-drawer-backdrop" hidden>
+      <aside id="shortcuts-drawer" class="shortcuts-drawer" aria-label="Menú de atajos rápidos">
+        <div class="shortcuts-drawer-head">
+          <div>
+            <strong>Menú y Atajos Rápidos</strong>
+            <span>Kallpa Triatlón &amp; Gimnasio Búnker OX</span>
+          </div>
+          <button type="button" id="close-shortcuts-btn" class="shortcuts-close-btn" aria-label="Cerrar menú">&times;</button>
+        </div>
+
+        <div class="shortcuts-drawer-group">
+          <span class="shortcuts-group-title">Ir rápidamente a</span>
+          <a href="#verano-2026" class="drawer-shortcut-item highlight" data-shortcut-tab="verano-2026" data-close-drawer><i class="fa-solid fa-sun" aria-hidden="true"></i> Promocionales de Verano 2026</a>
+          <a href="#programas" class="drawer-shortcut-item" data-close-drawer><i class="fa-solid fa-dumbbell" aria-hidden="true"></i> Todos los Programas y Tarifas</a>
+          <a href="#instalaciones-galeria" class="drawer-shortcut-item" data-shortcut-tab="verano-2026" data-close-drawer><i class="fa-solid fa-camera" aria-hidden="true"></i> Fotos de Instalaciones y Piscina</a>
+          <a href="#tiktok-reels-section" class="drawer-shortcut-item" data-close-drawer><i class="fa-brands fa-tiktok" aria-hidden="true"></i> Videos de Clases en TikTok</a>
+          <a href="#ubicacion-mapa" class="drawer-shortcut-item" data-close-drawer><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Ubicación y Google Maps</a>
+          <a href="#preguntas-frecuentes" class="drawer-shortcut-item" data-close-drawer><i class="fa-solid fa-circle-question" aria-hidden="true"></i> Preguntas Frecuentes (FAQ)</a>
+          <a href="/terminos-y-condiciones" class="drawer-shortcut-item"><i class="fa-solid fa-file-shield" aria-hidden="true"></i> Términos y Condiciones (Normativa)</a>
+        </div>
+
+        <div class="shortcuts-drawer-group">
+          <span class="shortcuts-group-title">Redes Sociales y Aliados</span>
+          <a href="https://www.instagram.com/kallpa_triatlon?utm_source=ig_web_button_share_sheet&amp;igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener" class="drawer-shortcut-item"><i class="fa-brands fa-instagram" aria-hidden="true"></i> Instagram Oficial (@kallpa_triatlon)</a>
+          <a href="https://www.tiktok.com/@kallpa.triatlon.clases?is_from_webapp=1&amp;sender_device=pc" target="_blank" rel="noopener" class="drawer-shortcut-item"><i class="fa-brands fa-tiktok" aria-hidden="true"></i> TikTok Oficial (@kallpa.triatlon.clases)</a>
+          <a href="https://www.monkeyfitpass.com/centros/kallpagym" target="_blank" rel="noopener noreferrer" class="drawer-shortcut-item"><i class="fa-solid fa-ticket" aria-hidden="true"></i> Kallpa Gym en MonkeyFit Pass</a>
+        </div>
+
+        <div class="shortcuts-drawer-group">
+          <span class="shortcuts-group-title">Atención Directa WhatsApp</span>
+          <button type="button" class="drawer-wa-btn" onclick="openWhatsApp('955882306')"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Matrículas y Vacantes: 955 882 306</button>
+          <button type="button" class="drawer-wa-btn secondary" onclick="openWhatsApp('992272521')"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Asesor 2: 992 272 521</button>
+          <button type="button" class="drawer-wa-btn chatbot" onclick="openWhatsApp('902937359')"><i class="fa-solid fa-robot" aria-hidden="true"></i> Chatbot Automático 24/7: 902 937 359</button>
+        </div>
+      </aside>
+    </div>
+
     <p id="offline-status" class="connection-status" role="status" hidden>Estás sin conexión. Mostramos la última información guardada; confirma precios y vacantes al volver a conectarte.</p>
     <!-- Main Container -->
     <main class="main-container" id="contenido">
 
-      <!-- SmartFit-Inspired Wide Promotional Banner (Nano Banana) -->
+      <!-- SmartFit-Inspired Panoramic Ribbon Promotional Banner (Nano Banana) -->
       <section class="smart-banner-section" aria-label="Banner promocional Verano 2026">
         <button type="button" id="hero-summer-banner-btn" class="smart-banner-link" aria-label="Ir a Promocionales de Verano 2026">
-          <img src="assets/banner_verano_2026.webp" alt="Promociones de Verano 2026 Kallpa y Búnker OX: Natación 2 meses desde S/ 500 y Búnker OX 1 mes S/ 140" class="smart-banner-img" width="1280" height="413" fetchpriority="high" decoding="async">
+          <img src="assets/banner_verano_2026.webp" alt="Promociones de Verano 2026 Kallpa y Búnker OX: Natación 2 meses desde S/ 500 y Búnker OX 1 mes S/ 140" class="smart-banner-img" width="1344" height="356" fetchpriority="high" decoding="async">
         </button>
       </section>
       
-      <!-- Section Title & Instructions -->
+      <!-- SmartFit-Inspired Hero Headline & Quick Filter Bar -->
       <div class="hero-section">
-        <h2 class="hero-headline">Encuentra tu programa de entrenamiento</h2>
-        <p class="hero-subtext">Compara precios y horarios reales en Jesús María. Elige tu plan y consulta las vacantes por WhatsApp.</p>
+        <h2 class="hero-headline">Entonces, ¿qué quieres entrenar hoy?</h2>
+        <p class="hero-subtext">Compara precios y horarios reales en Jesús María (ciclos desde el día 7 de cada mes). Arma tu horario en segundos.</p>
+
+        <div class="smart-filter-bar" role="search" aria-label="Filtrar programas rápidamente">
+          <div class="smart-search-box">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input type="search" id="program-quick-search" class="smart-search-input" placeholder="Busca tu disciplina: natación niños, adultos, gimnasio, CrossFit, 1 a 1..." aria-label="Buscar programa de entrenamiento">
+          </div>
+          <div class="smart-filter-chips" aria-label="Filtros por categoría">
+            <button type="button" class="smart-filter-chip active" data-filter-group="all"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Todos</button>
+            <button type="button" class="smart-filter-chip" data-filter-group="verano">Verano 2026</button>
+            <button type="button" class="smart-filter-chip" data-filter-group="natacion">Natación</button>
+            <button type="button" class="smart-filter-chip" data-filter-group="gimnasio">Gimnasio Búnker</button>
+            <button type="button" class="smart-filter-chip" data-filter-group="especial">Juveniles / Triatlón / Muay Thai</button>
+          </div>
+        </div>
       </div>
 
       <!-- Navigation Pill Menu (Menú de Botones / Ventanas) -->
@@ -397,7 +483,7 @@
 
               <div class="flyers-responsive-grid summer-flyers-grid" id="mount-verano-2026-grid"></div>
 
-              <section class="real-gallery-section" aria-labelledby="real-gallery-title">
+              <section id="instalaciones-galeria" class="real-gallery-section" aria-labelledby="real-gallery-title">
                 <div class="real-gallery-head">
                   <h4 id="real-gallery-title"><i class="fa-solid fa-camera" aria-hidden="true"></i> Nuestras Instalaciones y Clases Reales</h4>
                   <p>Piscina temperada y sede Gimnasio &amp; Natación Búnker OX en Jesús María.</p>
@@ -881,7 +967,7 @@
       </section>
 
       <!-- Ubicación Real Google Maps -->
-      <section class="location-map-section" aria-labelledby="map-section-title">
+      <section id="ubicacion-mapa" class="location-map-section" aria-labelledby="map-section-title">
         <div class="location-map-header">
           <div>
             <span class="tag-glow green"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> UBICACIÓN OFICIAL</span>
@@ -1012,24 +1098,58 @@
           </a>
         </nav>
 
-        <div class="seo-faq-block">
-          <h3><i class="fa-solid fa-circle-question" aria-hidden="true"></i> Preguntas Frecuentes</h3>
-          <details class="seo-faq-item">
-            <summary>¿Dónde se realizan las clases de natación y el gimnasio en Jesús María?</summary>
-            <p>Las clases de natación se dictan en la piscina temperada del Colegio Teresa González de Fanning (Jesús María) y el gimnasio, funcional, GymBox y atletas juveniles en Búnker Cross, Av. Talara 450, Jesús María, Lima.</p>
+        <div id="preguntas-frecuentes" class="seo-faq-block">
+          <h3><i class="fa-solid fa-circle-question" aria-hidden="true"></i> Preguntas Frecuentes (FAQ)</h3>
+          <details class="seo-faq-item" open>
+            <summary>¿Qué día empiezan los ciclos mensuales y atienden en feriados?</summary>
+            <p>Todos los ciclos mensuales inician el <strong>día 7 de cada mes</strong> y culminan a fin de mes. Los <strong>días feriados no abrimos</strong> (tanto piscina como gimnasio permanecen cerrados).</p>
           </details>
           <details class="seo-faq-item">
-            <summary>¿Cuáles son los precios de Muay Thai para mujeres?</summary>
-            <p>8 clases a S/ 200, 12 clases a S/ 290 y 18 clases a S/ 360. Sede: Av. Talara 450, Jesús María. Horario: próximamente (aplica reserva por WhatsApp).</p>
+            <summary>¿Dónde se realizan las matrículas, las clases de natación y el gimnasio?</summary>
+            <p>Las matrículas presenciales y los entrenamientos de Gimnasio Búnker OX, Funcional, GymBox y Atletas Juveniles se realizan en <strong>Av. Talara 450, Jesús María</strong>. La sede de la <strong>piscina temperada</strong> está en el <strong>Colegio Teresa González de Fanning, Jesús María</strong>.</p>
           </details>
           <details class="seo-faq-item">
-            <summary>¿Cuánto cuestan las clases de natación en piscina temperada en Jesús María?</summary>
-            <p>Grupales: S/ 270 (8 clases) o S/ 330 (12 clases). Personalizadas 1 a 1: S/ 70 (1 hora) o S/ 240 (paquete x4). Promoción Natación Integral 3 meses con gimnasio funcional desde S/ 750.</p>
+            <summary>¿Cómo reservo mi horario o una Clase Gratis de prueba?</summary>
+            <p>Haz clic en cualquier programa con horario para abrir el asistente <strong>Arma tu horario</strong>: eliges tu turno y días en el calendario, confirmas la ubicación en Google Maps y envías tu baucher por WhatsApp al <strong>955 882 306</strong>. En Gimnasio Búnker OX y Atletas Juveniles también puedes elegir <strong>Reservar mi Clase Gratis</strong>.</p>
           </details>
           <details class="seo-faq-item">
-            <summary>¿Qué planes ofrece el Gimnasio Búnker Cross en Av. Talara 450?</summary>
-            <p>Gimnasio Libre OpenBox desde S/ 70/mes, Funcional desde S/ 160/mes (20 días de congelamiento y 2 sesiones de piscina al mes), GymBox personalizado con Coach desde S/ 200 (8 sesiones) y Atletas Juveniles desde S/ 150.</p>
+            <summary>¿Cuáles son las cuentas oficiales de pago (Yape, Plin y BBVA)?</summary>
+            <p><strong>Yape o Plin:</strong> <strong>955 882 306</strong> a nombre de <strong>Luis Peláez</strong>.<br><strong>BBVA:</strong> Cuenta <strong>001101660200735874</strong> • CCI <strong>01116600020073587466</strong>. También aceptamos Visa y Mastercard en sede (Nota: la promoción combinada Natación Integral 3 meses es únicamente al contado).</p>
           </details>
+          <details class="seo-faq-item">
+            <summary>¿Cuánto cuestan las clases de natación y qué pasa si deseo clases adicionales?</summary>
+            <p>Paquetes grupales mensuales: <strong>4 clases S/ 160</strong>, <strong>8 clases S/ 270</strong> y <strong>12 clases S/ 330</strong> (promos verano x 2 meses: S/ 500 y S/ 600; Natación Integral 3 meses con gimnasio: S/ 750 y S/ 870). Cada paquete bloquea automáticamente tus clases contratadas; si habilitas <strong>¿Deseas clases adicionales?</strong>, cada clase extra cuesta <strong>S/ 45</strong> (exclusiva para ese mes y no recuperable).</p>
+          </details>
+          <details class="seo-faq-item">
+            <summary>¿Dónde puedo revisar los Términos y Condiciones (Normativa de Matrícula)?</summary>
+            <p>Puedes leer los 8 puntos oficiales de nuestra normativa (puntualidad, gorra y lentes obligatorios, política de recuperaciones con descanso médico y reserva de cupo) en <a href="/terminos-y-condiciones" style="color:#00d2ff;font-weight:700;">/terminos-y-condiciones</a>.</p>
+          </details>
+        </div>
+
+        <!-- Redes Sociales y Canales Oficiales -->
+        <div id="redes-sociales" class="social-hub-strip" aria-labelledby="social-hub-title">
+          <div class="social-hub-copy">
+            <h3 id="social-hub-title"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Síguenos en Redes Sociales y Canales Oficiales</h3>
+            <p>Mira videos diarios de nuestras clases reales, promociones vigentes y comunícate directo con nosotros.</p>
+          </div>
+          <div class="social-hub-cards">
+            <a href="https://www.instagram.com/kallpa_triatlon?utm_source=ig_web_button_share_sheet&amp;igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener" class="social-hub-card ig">
+              <i class="fa-brands fa-instagram" aria-hidden="true"></i>
+              <div><strong>Instagram</strong><span>@kallpa_triatlon</span></div>
+            </a>
+            <a href="https://www.tiktok.com/@kallpa.triatlon.clases?is_from_webapp=1&amp;sender_device=pc" target="_blank" rel="noopener" class="social-hub-card tt">
+              <i class="fa-brands fa-tiktok" aria-hidden="true"></i>
+              <div><strong>TikTok</strong><span>@kallpa.triatlon.clases</span></div>
+            </a>
+            <a href="https://www.monkeyfitpass.com/centros/kallpagym" target="_blank" rel="noopener noreferrer" class="social-hub-card mf">
+              <i class="fa-solid fa-ticket" aria-hidden="true"></i>
+              <div><strong>MonkeyFit Pass</strong><span>Kallpa Gym Aliado</span></div>
+            </a>
+            <button type="button" class="social-hub-card wa" onclick="openWhatsApp('955882306')">
+              <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+              <div><strong>WhatsApp Oficial</strong><span>955 882 306</span></div>
+            </button>
+          </div>
         </div>
       </section>
 
@@ -1052,8 +1172,9 @@
     <!-- Footer -->
     <footer class="app-footer">
       <div class="footer-socials">
-        <a href="https://www.instagram.com/kallpa_triatlon?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener" class="footer-social-link"><i class="fa-brands fa-instagram"></i> Instagram</a>
-        <a href="https://www.tiktok.com/@kallpa.triatlon.clases?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener" class="footer-social-link"><i class="fa-brands fa-tiktok"></i> TikTok</a>
+        <a href="https://www.instagram.com/kallpa_triatlon?utm_source=ig_web_button_share_sheet&amp;igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener" class="footer-social-link"><i class="fa-brands fa-instagram"></i> Instagram</a>
+        <a href="https://www.tiktok.com/@kallpa.triatlon.clases?is_from_webapp=1&amp;sender_device=pc" target="_blank" rel="noopener" class="footer-social-link"><i class="fa-brands fa-tiktok"></i> TikTok</a>
+        <a href="/terminos-y-condiciones" class="footer-social-link"><i class="fa-solid fa-file-shield" aria-hidden="true"></i> Términos y Condiciones</a>
         <a href="/sitemap" class="footer-social-link"><i class="fa-solid fa-sitemap" aria-hidden="true"></i> Mapa del Sitio</a>
       </div>
       <p>© 2026 Kallpa & Búnker Cross. Natación, gimnasio y Muay Thai.</p>

@@ -9,6 +9,7 @@ export const publicFiles = [
   'google782eddfc18437c54.html',
   'tiktokdZPUdlFGAofI5jnjU5Wmd1gob24Gq0CM.txt',
   'terminos.html',
+  'terminos-y-condiciones.html',
   'privacidad.html',
   'callback.html',
   'studio.html',

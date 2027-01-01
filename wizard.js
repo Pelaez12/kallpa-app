@@ -127,8 +127,8 @@
       defaultPrice: 'Desde S/ 270',
       defaultSku: 'KALLPA-NAT-NINO-8M',
       slots: [
-        { id: 'ninos-lmv', label: 'Lun, mié y vie · 1:00 p. m.', note: 'Paquete 12 clases al mes (S/ 330/mes o S/ 600 x 2 meses)', days: [1, 3, 5], monthlyLimit: 12 },
-        { id: 'ninos-mj', label: 'Mar y jue · 1:00 p. m.', note: 'Paquete 8 clases al mes (S/ 270/mes o S/ 500 x 2 meses)', days: [2, 4], monthlyLimit: 8 },
+        { id: 'ninos-lmv', label: 'Lun, mié y vie · 1:00 p. m.', note: 'Paquete 12 clases al mes (S/ 330/mes o S/ 600 x 2 meses)', days: [1, 3, 5], monthlyLimit: 12, defaultMonthlyPrice: 330 },
+        { id: 'ninos-mj', label: 'Mar y jue · 1:00 p. m.', note: 'Paquete 8 clases al mes (S/ 270/mes o S/ 500 x 2 meses)', days: [2, 4], monthlyLimit: 8, defaultMonthlyPrice: 270 },
       ],
     },
     veranoAdultos: {
@@ -139,9 +139,9 @@
       defaultPrice: 'Desde S/ 270',
       defaultSku: 'KALLPA-NAT-ADUL-8M',
       slots: [
-        { id: 'adul-lmv', label: 'Lun, mié y vie · 9:00 p. m.', note: 'Paquete 12 clases al mes (S/ 330/mes o S/ 600 x 2 meses)', days: [1, 3, 5], monthlyLimit: 12 },
-        { id: 'adul-mj', label: 'Mar y jue · 9:00 p. m.', note: 'Paquete 8 clases al mes (S/ 270/mes o S/ 500 x 2 meses)', days: [2, 4], monthlyLimit: 8 },
-        { id: 'adul-sd', label: 'Sáb · 1:00 p. m. / Dom · 9:00 a. m.', note: 'Paquete 8 clases al mes (S/ 270/mes o S/ 500 x 2 meses)', days: [0, 6], monthlyLimit: 8 },
+        { id: 'adul-lmv', label: 'Lun, mié y vie · 9:00 p. m.', note: 'Paquete 12 clases al mes (S/ 330/mes o S/ 600 x 2 meses)', days: [1, 3, 5], monthlyLimit: 12, defaultMonthlyPrice: 330 },
+        { id: 'adul-mj', label: 'Mar y jue · 9:00 p. m.', note: 'Paquete 8 clases al mes (S/ 270/mes o S/ 500 x 2 meses)', days: [2, 4], monthlyLimit: 8, defaultMonthlyPrice: 270 },
+        { id: 'adul-sd', label: 'Sáb · 1:00 p. m. / Dom · 9:00 a. m.', note: 'Paquete 8 clases al mes (S/ 270/mes o S/ 500 x 2 meses)', days: [0, 6], monthlyLimit: 8, defaultMonthlyPrice: 270 },
       ],
     },
     natacionIntegral: {
@@ -231,6 +231,30 @@
       type: 'swim',
       defaultPrice: 'S/ 70 / S/ 240',
       defaultSku: 'KALLPA-NAT-PERS-1H',
+      planOptions: [
+        {
+          id: 'np-1c',
+          badge: '1 Clase (1 hora)',
+          label: 'Natación Personalizada 1 a 1 — 1 Clase',
+          shortTitle: '1 Clase Individual',
+          details: '1 clase contratada • Profesor dedicado 1 a 1',
+          priceText: 'S/ 70',
+          priceNum: 70,
+          monthlyLimit: 1,
+          sku: 'KALLPA-NAT-PERS-1H',
+        },
+        {
+          id: 'np-4c',
+          badge: 'Paquete x4 clases',
+          label: 'Natación Personalizada 1 a 1 — Paquete 4 Clases',
+          shortTitle: 'Paquete 4 Clases',
+          details: '4 clases contratadas en el mes • Profesor dedicado 1 a 1',
+          priceText: 'S/ 240',
+          priceNum: 240,
+          monthlyLimit: 4,
+          sku: 'KALLPA-NAT-PERS-4C',
+        },
+      ],
       slots: [
         { id: 'np-sab', label: 'Sábados · 2:00 p. m.', note: '1 hora S/ 70 · Pack x4 S/ 240', days: [6] },
         { id: 'np-dom', label: 'Domingos · 9:00 a. m.', note: '1 hora S/ 70 · Pack x4 S/ 240', days: [0] },
@@ -309,10 +333,34 @@
       type: 'swim',
       defaultPrice: 'S/ 330 / S/ 890',
       defaultSku: 'KALLPA-TRI-1M',
+      planOptions: [
+        {
+          id: 'tri-1m',
+          badge: 'Plan 1 Mes',
+          label: 'Club de Triatlón — Mensual (12 clases/mes)',
+          shortTitle: 'Mensual · 12 Clases',
+          details: '12 sesiones contratadas en el mes • Natación, Acuatlón y Fondos',
+          priceText: 'S/ 330',
+          priceNum: 330,
+          monthlyLimit: 12,
+          sku: 'KALLPA-TRI-1M',
+        },
+        {
+          id: 'tri-3m',
+          badge: 'Plan 3 Meses',
+          label: 'Club de Triatlón — Trimestral (12 clases/mes)',
+          shortTitle: '3 Meses · 12 Clases/mes',
+          details: '12 sesiones contratadas por mes • Ahorro trimestral',
+          priceText: 'S/ 890',
+          priceNum: 890,
+          monthlyLimit: 12,
+          sku: 'KALLPA-TRI-3M',
+        },
+      ],
       slots: [
-        { id: 'tri-lv', label: 'Natación Lun–Vie · 9:00 p. m. a 10:00 p. m.', note: 'Mismo horario que Natación • Feriados cerrado', days: [1, 2, 3, 4, 5] },
-        { id: 'tri-sab', label: 'Sábados (Acuatlón) · 1:00 p. m. a 2:00 p. m.', note: 'Mismo horario que Natación • Feriados cerrado', days: [6] },
-        { id: 'tri-dom', label: 'Domingos (Fondos Ciclismo/Running) · 9:00 a. m.', note: 'Mismo horario que Natación • Feriados cerrado', days: [0] },
+        { id: 'tri-lv', label: 'Natación Lun–Vie · 9:00 p. m. a 10:00 p. m.', note: 'Mismo horario que Natación • Feriados cerrado', days: [1, 2, 3, 4, 5], monthlyLimit: 12 },
+        { id: 'tri-sab', label: 'Sábados (Acuatlón) · 1:00 p. m. a 2:00 p. m.', note: 'Mismo horario que Natación • Feriados cerrado', days: [6], monthlyLimit: 4 },
+        { id: 'tri-dom', label: 'Domingos (Fondos Ciclismo/Running) · 9:00 a. m.', note: 'Mismo horario que Natación • Feriados cerrado', days: [0], monthlyLimit: 4 },
       ],
     },
     bunkerPaddleSurf: {
@@ -461,8 +509,11 @@
     selectedCycleId: '',
     selectedSlotId: '',
     selectedDates: [],
-    pendingExtraDay: null,
+    allowExtraClasses: false,
+    showExtraNotice: false,
+    acceptedTerms: false,
     step1Error: '',
+    step3Error: '',
     locationNear: null,
     fullName: '',
     age: '',
@@ -617,27 +668,30 @@
   }
 
   function isTwoMonthSummerPromo() {
-    return /2\s*meses/i.test(state.planLabel || '') && (state.priceNum === 500 || state.priceNum === 600);
+    return /2\s*meses/i.test(state.planLabel || '') && (state.basePriceNum === 500 || state.basePriceNum === 600 || state.priceNum === 500 || state.priceNum === 600);
+  }
+
+  function getEffectiveBasePrice(cfg = getConfig()) {
+    if (state.basePriceNum > 0) return state.basePriceNum;
+    const slot = getSelectedSlot(cfg);
+    if (slot?.defaultMonthlyPrice) return slot.defaultMonthlyPrice;
+    return 0;
   }
 
   function getDynamicPriceInfo() {
     const cfg = getConfig();
     if (state.isFreeTrial) return null;
     const extraInfo = getExtraClassesBreakdown(cfg);
+    const effBase = getEffectiveBasePrice(cfg);
 
-    // Fixed base package with monthly quota (e.g. Natación Integral S/750 / S/870, 2-month promo S/500 / S/600, or monthly 4/8/12 package)
-    if (extraInfo.limit && state.basePriceNum > 0) {
-      // If user picked fewer classes than a 4-class package on single-month group swim, compute n x 45 custom pack
-      if (cfg.id !== 'natacionIntegral' && cfg.cyclesCount !== 3 && !isTwoMonthSummerPromo() && state.selectedDates.length > 0 && state.selectedDates.length < extraInfo.limit && cfg.dynamicSwimPricing) {
-        return calculateSwimGroupPrice(state.selectedDates.length);
-      }
-      const total = state.basePriceNum + extraInfo.extraCost;
+    if (extraInfo.limit && effBase > 0) {
+      const total = effBase + extraInfo.extraCost;
       const extraDesc = extraInfo.totalExtras > 0
         ? ` + ${extraInfo.totalExtras} ${extraInfo.totalExtras === 1 ? 'clase adicional' : 'clases adicionales'} (S/ ${extraInfo.extraCost} · S/ 45 c/u, exclusiva del mes y no recuperable)`
         : '';
       return {
         total,
-        detail: `Paquete base (${extraInfo.limit} clases/mes: S/ ${state.basePriceNum})${extraDesc}`,
+        detail: `Paquete contratado (${extraInfo.limit} ${extraInfo.limit === 1 ? 'clase' : 'clases'}/mes: S/ ${effBase})${extraDesc}`,
         tip: '',
         extraInfo,
       };
@@ -650,9 +704,10 @@
   function syncDynamicPriceState() {
     const dyn = getDynamicPriceInfo();
     if (!dyn) {
-      if (state.basePriceNum > 0) {
-        state.priceNum = state.basePriceNum;
-        state.priceText = state.basePriceText || `S/ ${state.basePriceNum}`;
+      const effBase = getEffectiveBasePrice();
+      if (effBase > 0) {
+        state.priceNum = effBase;
+        state.priceText = state.basePriceText || `S/ ${effBase}`;
       }
       return;
     }
@@ -669,8 +724,8 @@
     state.basePriceNum = opt.priceNum;
     state.basePriceText = opt.priceText;
     state.sku = opt.sku;
-    state.pendingExtraDay = null;
-    if (opt.monthlyLimit) {
+    state.showExtraNotice = false;
+    if (opt.monthlyLimit && !state.allowExtraClasses) {
       trimDatesToMonthlyLimit(opt.monthlyLimit);
     }
   }
@@ -737,6 +792,7 @@
       isSwimProgram(cfg)
         ? `• Sede piscina: Colegio Teresa González de Fanning (Matrículas en Av. Talara 450, Jesús María)`
         : `• Sede: Av. Talara 450, Jesús María`,
+      `• Normativa: Acepté los Términos y Condiciones (/terminos-y-condiciones)`,
       ``,
       `Adjunto mi baucher de abono (Yape/Plin 955 882 306 Luis Peláez o BBVA).`,
     ].filter(Boolean);
@@ -855,17 +911,22 @@
         <div class="${cls('calendarGrid')}">
           ${dayList.map(d => {
             const selected = state.selectedDates.includes(d.key);
-            const disabled = !!d.holidayName;
-            const chipVariant = disabled
+            const isHoliday = !!d.holidayName;
+            const monthPrefix = d.key.slice(0, 7);
+            const countInMonth = state.selectedDates.filter(k => k.startsWith(monthPrefix)).length;
+            const lockedByQuota = !selected && !isHoliday && !state.isFreeTrial && Boolean(monthlyLimit) && !state.allowExtraClasses && countInMonth >= monthlyLimit;
+            const disabled = isHoliday || lockedByQuota;
+            const chipVariant = isHoliday
               ? 'dayChipHoliday'
-              : (selected ? 'dayChipSelected' : (d.isCycleStart ? 'dayChipStart' : 'dayChipIdle'));
+              : (selected ? 'dayChipSelected' : (lockedByQuota ? 'dayChipIdle' : (d.isCycleStart ? 'dayChipStart' : 'dayChipIdle')));
             return `
               <button type="button" class="${cls('dayChip', chipVariant)}"
-                data-wiz-day="${d.key}" aria-pressed="${selected ? 'true' : 'false'}" ${disabled ? 'disabled title="Feriado — Cerrado"' : ''}>
+                style="${lockedByQuota ? 'opacity:0.42;cursor:not-allowed;' : ''}"
+                data-wiz-day="${d.key}" aria-pressed="${selected ? 'true' : 'false'}" ${disabled ? `disabled title="${isHoliday ? 'Feriado — Cerrado' : 'Cupo completo del paquete contratado'}"` : ''}>
                 <span style="font-size:0.74rem;opacity:0.9;">${d.dayName}</span>
                 <span style="font-size:1.12rem;font-weight:900;line-height:1.1;">${d.dayNum} ${d.monthName}</span>
-                <span style="font-size:0.62rem;font-weight:900;letter-spacing:0.03em;margin-top:2px;${selected ? 'color:#00f0ff;' : (d.isCycleStart ? 'color:#fde047;' : 'color:#94a3b8;')}">${
-                  d.holidayName ? 'FERIADO' : (selected ? '✓ SELECCIONADO' : (d.isCycleStart ? 'INICIO DÍA 7' : 'Tocar'))
+                <span style="font-size:0.62rem;font-weight:900;letter-spacing:0.03em;margin-top:2px;${selected ? 'color:#00f0ff;' : (d.isCycleStart && !lockedByQuota ? 'color:#fde047;' : 'color:#94a3b8;')}">${
+                  isHoliday ? 'FERIADO' : (selected ? '✓ SELECCIONADO' : (lockedByQuota ? 'Cupo lleno' : (d.isCycleStart ? 'INICIO DÍA 7' : 'Tocar')))
                 }</span>
               </button>
             `;
@@ -876,7 +937,7 @@
         ${cfg.cashOnly ? `<div class="${cls('noticeBox')}"><strong>Pago al contado:</strong> La promoción Natación Integral agrupa <strong>3 meses (${escapeHtml(groupedMonthsTitle)})</strong>. ${escapeHtml(getTodayBannerText())}.</div>` : ''}
         ${hasPlanOptions ? `
           <div style="display:flex;flex-direction:column;gap:8px;">
-            <strong style="font-size:0.94rem;">1. Elige tu opción de paquete (3 meses):</strong>
+            <strong style="font-size:0.94rem;">1. Elige tu opción de paquete${isGrouped3m ? ' (3 meses)' : ''}:</strong>
             <div class="${cls('cycleRow')}">
               ${cfg.planOptions.map(opt => {
                 const active = opt.id === state.selectedPlanOptionId;
@@ -951,26 +1012,44 @@
               </div>
             ` : ''}
           </div>
-          ${state.pendingExtraDay ? `
-            <div id="wiz-extra-confirm" class="${cls('noticeBox')}" role="alertdialog" aria-live="assertive" style="border-width:2px;border-color:#ffc700;background:rgba(255,199,0,0.16);display:flex;flex-direction:column;gap:10px;box-shadow:0 0 22px rgba(255,199,0,0.28);">
-              <strong style="font-size:0.96rem;color:#fde047;">Atención — Ciclo ${escapeHtml(state.pendingExtraDay.monthLabel)} (Paquete de ${state.pendingExtraDay.limit} clases mensuales)</strong>
-              <p style="margin:0;color:#ffffff;font-size:0.88rem;line-height:1.45;">
-                En este <strong>Ciclo ${escapeHtml(state.pendingExtraDay.monthLabel)}</strong>, ¿estás seguro de registrar <strong>${state.pendingExtraDay.newTotal} clases</strong> (<strong>${state.pendingExtraDay.limit} + ${state.pendingExtraDay.extraCount} ${state.pendingExtraDay.extraCount === 1 ? 'clase adicional' : 'clases adicionales'}</strong>)?
-              </p>
-              <p style="margin:0;color:#fef08a;font-size:0.82rem;line-height:1.4;">
-                • Cada clase adicional es <strong>exclusiva para ese mes (${escapeHtml(state.pendingExtraDay.monthLabel)}) y NO se podrá recuperar</strong>.<br>
-                • Costo por clase adicional: <strong>S/ 45</strong> (+S/ 45 a tu cuenta).
-              </p>
-              <div style="display:flex;flex-wrap:wrap;gap:10px;">
-                <button type="button" class="${cls('primaryBtn')}" data-wiz-action="confirm-extra-yes" style="min-height:44px;padding:10px 16px;font-size:0.86rem;">
-                  Sí, registrar ${state.pendingExtraDay.limit} + ${state.pendingExtraDay.extraCount} (+S/ 45)
-                </button>
-                <button type="button" class="${cls('secondaryBtn')}" data-wiz-action="confirm-extra-no" style="min-height:44px;padding:10px 16px;font-size:0.86rem;border-color:#fde047;color:#fde047;">
-                  No, mantener solo mis ${state.pendingExtraDay.limit} clases
+          ${isSwimProgram(cfg) && monthlyLimit && !state.isFreeTrial ? (
+            state.allowExtraClasses ? `
+              <div id="wiz-extra-active" class="${cls('noticeBox')}" style="border-width:2px;border-color:#00f0ff;background:rgba(0,240,255,0.12);color:#e0f2fe;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+                <div style="display:flex;flex-direction:column;gap:2px;">
+                  <strong style="color:#00f0ff;">✓ Clases adicionales habilitadas (+S/ 45 por clase adicional)</strong>
+                  <span style="font-size:0.78rem;color:#cbd5e1;">Puedes marcar días por encima de tus ${monthlyLimit} ${monthlyLimit === 1 ? 'clase contratada' : 'clases contratadas'}/mes. Cada clase adicional cuesta <strong>S/ 45</strong>, es exclusiva de ese mes y <strong>no es recuperable</strong>.</span>
+                </div>
+                <button type="button" class="${cls('secondaryBtn')}" data-wiz-action="disable-extra-classes" style="min-height:38px;padding:6px 12px;font-size:0.78rem;border-color:#fde047;color:#fde047;">
+                  Desactivar adicionales (dejar solo ${monthlyLimit}/mes)
                 </button>
               </div>
-            </div>
-          ` : ''}
+            ` : (state.showExtraNotice ? `
+              <div id="wiz-extra-notice" class="${cls('noticeBox')}" role="alertdialog" aria-live="assertive" style="border-width:2px;border-color:#ffc700;background:rgba(255,199,0,0.15);display:flex;flex-direction:column;gap:10px;box-shadow:0 0 20px rgba(255,199,0,0.25);">
+                <strong style="font-size:0.95rem;color:#fde047;">Notificación: Clases Adicionales (+S/ 45 c/u)</strong>
+                <p style="margin:0;color:#ffffff;font-size:0.85rem;line-height:1.45;">
+                  Tu paquete contratado permite marcar hasta <strong>${monthlyLimit} ${monthlyLimit === 1 ? 'clase' : 'clases'} por mes</strong>. Si habilitas clases adicionales:
+                </p>
+                <p style="margin:0;color:#fef08a;font-size:0.81rem;line-height:1.4;">
+                  • Se cobrará <strong>S/ 45 por cada clase adicional</strong> que agregues sobre tu paquete.<br>
+                  • Cada clase adicional es <strong>exclusiva para ese ciclo mensual y NO se podrá recuperar</strong>.
+                </p>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                  <button type="button" class="${cls('primaryBtn')}" data-wiz-action="enable-extra-classes" style="min-height:42px;padding:8px 14px;font-size:0.84rem;">
+                    ✓ Entendido, habilitar clases adicionales (+S/ 45 c/u)
+                  </button>
+                  <button type="button" class="${cls('secondaryBtn')}" data-wiz-action="cancel-extra-notice" style="min-height:42px;padding:8px 14px;font-size:0.84rem;">
+                    No, mantener solo mi paquete (${monthlyLimit}/mes)
+                  </button>
+                </div>
+              </div>
+            ` : `
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="button" id="wiz-toggle-extra-btn" class="${cls('copyBtn')}" data-wiz-action="open-extra-notice" style="min-height:40px;padding:8px 14px;font-size:0.82rem;border-color:#ffc700;color:#fde047;background:rgba(255,199,0,0.10);">
+                  + ¿Deseas clases adicionales? (+S/ 45 c/u)
+                </button>
+              </div>
+            `)
+          ) : ''}
           <div style="font-size:0.82rem;color:#a5f3fc;font-weight:700;padding:8px 12px;border-radius:10px;background:rgba(0,240,255,0.08);border:1px solid rgba(0,240,255,0.28);">
             ${!state.isFreeTrial ? `${isGrouped3m && state.selectedCycleId === 'all' ? `Paquete 3 meses (${escapeHtml(groupedMonthsTitle)})` : `${escapeHtml(activeCycle.label)} (${escapeHtml(activeCycle.sublabel)})`} · ` : ''}Turno: ${escapeHtml(slot.label)} · <strong>${state.selectedDates.length ? `${state.selectedDates.length} ${state.selectedDates.length === 1 ? 'día marcado' : 'días marcados'}${monthlyLimit && !isGrouped3m ? ` (paquete: ${monthlyLimit}/mes)` : ''}` : 'Aún no marcas ningún día'}</strong>
           </div>
@@ -1131,6 +1210,32 @@
               </li>
             </ol>
           </div>
+
+          <div id="wiz-terms-box" class="${cls('infoBox')}" style="display:flex;flex-direction:column;gap:10px;border-width:2px;border-color:${state.acceptedTerms ? '#00f0ff' : 'rgba(255,255,255,0.22)'};background:${state.acceptedTerms ? 'rgba(0,240,255,0.10)' : 'rgba(14,20,32,0.85)'};">
+            <label for="wiz-accept-terms" style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:0.88rem;font-weight:800;color:#ffffff;line-height:1.4;">
+              <input type="checkbox" id="wiz-accept-terms" ${state.acceptedTerms ? 'checked' : ''} style="width:22px;height:22px;margin-top:2px;accent-color:#00f0ff;flex-shrink:0;cursor:pointer;">
+              <span>Acepto nuestros <strong>Términos y Condiciones (Normativa de Matrícula)</strong> <span style="color:#fde047;">(obligatorio)</span> ${state.acceptedTerms ? '<span style="color:#00f0ff;">· ✓ ACEPTADO</span>' : ''}</span>
+            </label>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding-left:32px;font-size:0.8rem;">
+              <a href="/terminos-y-condiciones" target="_blank" rel="noopener noreferrer" style="color:#00f0ff;font-weight:800;text-decoration:underline;">
+                Abrir Términos y Condiciones en /terminos-y-condiciones ↗
+              </a>
+            </div>
+            <details style="padding-left:32px;font-size:0.79rem;color:#cbd5e1;">
+              <summary style="cursor:pointer;font-weight:700;color:#fde047;">Leer los 8 puntos de la Normativa aquí mismo</summary>
+              <ol style="margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;line-height:1.45;">
+                <li>Una vez generada la matrícula no hay devolución de dinero.</li>
+                <li>Es responsabilidad del alumno asistir, cuidar su salud e implementos personales.</li>
+                <li>Previa presentación de descanso médico se brindará como máximo 3 clases de recuperación. Para Damas en periodo menstrual UN día.</li>
+                <li>Las clases son para ser tomadas dentro del mes o acuerdos previamente tomados.</li>
+                <li>El uso de Lentes y Gorra de natación es obligatorio.</li>
+                <li>Es prioritaria la puntualidad.</li>
+                <li>Solo brindaremos recuperación si se cuenta con aforo, de lo contrario no sería posible.</li>
+                <li>Tener presente que con sus abonos se reserva su cupo, y se cancela de manera anticipada el alquiler de piscina y se proyecta el pago de Instructores.</li>
+              </ol>
+            </details>
+            ${state.step3Error ? `<div id="wiz-step3-error" class="${cls('errorBox')}" role="alert">${escapeHtml(state.step3Error)}</div>` : ''}
+          </div>
         `}
 
         <div class="${cls('footerRow')}">
@@ -1159,6 +1264,13 @@
   function bindEvents(dialog) {
     dialog.querySelector('[data-wiz-close]')?.addEventListener('click', closeWizard);
 
+    dialog.querySelector('#wiz-accept-terms')?.addEventListener('change', e => {
+      syncInputs();
+      state.acceptedTerms = Boolean(e.target.checked);
+      if (state.acceptedTerms) state.step3Error = '';
+      render();
+    });
+
     dialog.querySelectorAll('[data-wiz-copy]').forEach(btn => {
       btn.addEventListener('click', () => copyText(btn.dataset.wizCopy, btn));
     });
@@ -1176,7 +1288,7 @@
       btn.addEventListener('click', () => {
         const cfg = getConfig();
         state.selectedCycleId = btn.dataset.wizCycle;
-        state.pendingExtraDay = null;
+        state.showExtraNotice = false;
         if (cfg.autoSelectSlotDays) {
           applyAutoSelectForCurrentSlot();
         } else if (cfg.cyclesCount !== 3) {
@@ -1191,8 +1303,18 @@
       btn.addEventListener('click', () => {
         const cfg = getConfig();
         state.selectedSlotId = btn.dataset.wizSlot;
+        const slot = getSelectedSlot(cfg);
+        if (!Array.isArray(cfg.planOptions) && slot?.defaultMonthlyPrice) {
+          if (isTwoMonthSummerPromo()) {
+            state.basePriceNum = slot.monthlyLimit === 12 ? 600 : 500;
+            state.basePriceText = `S/ ${state.basePriceNum}`;
+          } else {
+            state.basePriceNum = slot.defaultMonthlyPrice;
+            state.basePriceText = `S/ ${slot.defaultMonthlyPrice}`;
+          }
+        }
         state.selectedDates = [];
-        state.pendingExtraDay = null;
+        state.showExtraNotice = false;
         if (cfg.autoSelectSlotDays) {
           applyAutoSelectForCurrentSlot();
         }
@@ -1208,35 +1330,20 @@
         state.step1Error = '';
         if (state.isFreeTrial) {
           state.selectedDates = [key];
-          state.pendingExtraDay = null;
         } else {
           const idx = state.selectedDates.indexOf(key);
           if (idx >= 0) {
             state.selectedDates.splice(idx, 1);
-            state.pendingExtraDay = null;
           } else {
             const cfg = getConfig();
             const limit = getMonthlyClassLimit(cfg);
             const monthPrefix = key.slice(0, 7);
             const countInMonth = state.selectedDates.filter(k => k.startsWith(monthPrefix)).length;
-            if (limit && countInMonth >= limit) {
-              const [, mStr] = key.split('-');
-              const mIdx = Number(mStr) - 1;
-              state.pendingExtraDay = {
-                key,
-                monthPrefix,
-                monthLabel: MONTH_LABELS[mIdx] || monthPrefix,
-                limit,
-                newTotal: countInMonth + 1,
-                extraCount: countInMonth + 1 - limit,
-              };
-              render();
-              document.getElementById('wiz-extra-confirm')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            if (limit && !state.allowExtraClasses && countInMonth >= limit) {
               return;
             }
             const maxDays = cfg.cyclesCount === 3 ? 93 : 31;
             if (state.selectedDates.length < maxDays) state.selectedDates.push(key);
-            state.pendingExtraDay = null;
           }
         }
         render();
@@ -1274,27 +1381,28 @@
           render();
         } else if (act === 'direct-wa') {
           sendToWhatsApp(true);
-        } else if (act === 'confirm-extra-yes') {
-          if (state.pendingExtraDay && !state.selectedDates.includes(state.pendingExtraDay.key)) {
-            state.selectedDates.push(state.pendingExtraDay.key);
-          }
-          state.pendingExtraDay = null;
-          state.step1Error = '';
+        } else if (act === 'open-extra-notice') {
+          state.showExtraNotice = true;
           render();
-        } else if (act === 'confirm-extra-no') {
-          if (state.pendingExtraDay) {
-            const { monthPrefix, limit } = state.pendingExtraDay;
-            const inMonth = state.selectedDates.filter(k => k.startsWith(monthPrefix)).sort().slice(0, limit);
-            const others = state.selectedDates.filter(k => !k.startsWith(monthPrefix));
-            state.selectedDates = [...others, ...inMonth];
-          }
-          state.pendingExtraDay = null;
+          document.getElementById('wiz-extra-notice')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else if (act === 'cancel-extra-notice') {
+          state.showExtraNotice = false;
+          render();
+        } else if (act === 'enable-extra-classes') {
+          state.allowExtraClasses = true;
+          state.showExtraNotice = false;
+          render();
+        } else if (act === 'disable-extra-classes') {
+          state.allowExtraClasses = false;
+          state.showExtraNotice = false;
+          const limit = getMonthlyClassLimit();
+          if (limit) trimDatesToMonthlyLimit(limit);
           render();
         } else if (act === 'select-package-days' || act === 'select-all-days') {
           const cfg = getConfig();
           const slot = getSelectedSlot(cfg);
           const limit = getMonthlyClassLimit(cfg);
-          state.pendingExtraDay = null;
+          state.showExtraNotice = false;
           if (cfg.cyclesCount === 3 && state.selectedCycleId === 'all') {
             const picked = getAvailableCycles(cfg).flatMap(c => {
               const keys = buildDaysForCycle(c, slot.days).filter(d => !d.holidayName).map(d => d.key);
@@ -1319,7 +1427,7 @@
           render();
         } else if (act === 'clear-days') {
           const cfg = getConfig();
-          state.pendingExtraDay = null;
+          state.showExtraNotice = false;
           if (cfg.cyclesCount === 3 && state.selectedCycleId !== 'all') {
             const c = getSelectedCycle();
             const prefix = `${c.year}-${String(c.monthIndex + 1).padStart(2, '0')}-`;
@@ -1329,12 +1437,12 @@
           }
           render();
         } else if (act === 'back-choice') {
-          state.pendingExtraDay = null;
+          state.showExtraNotice = false;
           state.step1Error = '';
           state.step = 'choice';
           render();
         } else if (act === 'go-step2') {
-          state.pendingExtraDay = null;
+          state.showExtraNotice = false;
           if (!state.selectedDates.length) {
             state.step1Error = state.isFreeTrial
               ? 'Por favor, marca el día de tu clase gratis en el calendario para continuar.'
@@ -1369,6 +1477,13 @@
           state.step = 2;
           render();
         } else if (act === 'submit-wa') {
+          if (!state.isFreeTrial && !state.acceptedTerms) {
+            state.step3Error = 'Debes aceptar nuestros Términos y Condiciones (Normativa) marcando la casilla para continuar con el pago.';
+            render();
+            document.getElementById('wiz-terms-box')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            return;
+          }
+          state.step3Error = '';
           sendToWhatsApp(false);
         }
       });
@@ -1392,7 +1507,10 @@
     state.sku = opts.sku || cfg.defaultSku;
     state.isFreeTrial = Boolean(opts.isFreeTrial);
     state.selectedPlanOptionId = '';
-    state.pendingExtraDay = null;
+    state.allowExtraClasses = false;
+    state.showExtraNotice = false;
+    state.acceptedTerms = false;
+    state.step3Error = '';
     if (Array.isArray(cfg.planOptions) && cfg.planOptions.length) {
       const matched = cfg.planOptions.find(o => o.sku === state.sku || o.priceNum === state.priceNum) || cfg.planOptions[1] || cfg.planOptions[0];
       const defaultOpt = cfg.type === 'integral'

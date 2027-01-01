@@ -915,6 +915,13 @@ function closeLightbox() {
   lightboxOpener?.focus();
 }
 document.addEventListener('keydown', event => {
+  const drawerBackdrop = document.getElementById('shortcuts-drawer-backdrop');
+  if (drawerBackdrop && !drawerBackdrop.hidden && event.key === 'Escape') {
+    drawerBackdrop.hidden = true;
+    document.getElementById('open-shortcuts-btn')?.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+    return;
+  }
   if (!document.getElementById('lightbox-modal').classList.contains('active')) return;
   if (event.key === 'Escape') closeLightbox();
   if (event.key === 'Tab') {
@@ -922,3 +929,92 @@ document.addEventListener('keydown', event => {
     document.querySelector('.lightbox-close').focus();
   }
 });
+
+// Quick-Shortcut Menu Drawer, Top Navbar Shortcuts & SmartFit-style Program Filter
+(() => {
+  const openBtn = document.getElementById('open-shortcuts-btn');
+  const closeBtn = document.getElementById('close-shortcuts-btn');
+  const backdrop = document.getElementById('shortcuts-drawer-backdrop');
+
+  function closeDrawer() {
+    if (!backdrop) return;
+    backdrop.hidden = true;
+    openBtn?.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+
+  openBtn?.addEventListener('click', () => {
+    if (!backdrop) return;
+    const opening = backdrop.hidden;
+    backdrop.hidden = !opening;
+    openBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+    document.body.style.overflow = opening ? 'hidden' : '';
+    if (opening) closeBtn?.focus();
+  });
+
+  closeBtn?.addEventListener('click', closeDrawer);
+  backdrop?.addEventListener('click', e => {
+    if (e.target === backdrop) closeDrawer();
+  });
+
+  document.querySelectorAll('[data-close-drawer]').forEach(el => {
+    el.addEventListener('click', () => closeDrawer());
+  });
+
+  document.querySelectorAll('[data-shortcut-tab]').forEach(link => {
+    link.addEventListener('click', () => {
+      const tabKey = link.getAttribute('data-shortcut-tab');
+      const tabBtn = document.querySelector(`.nav-btn[data-tab="${tabKey}"]`);
+      tabBtn?.click();
+    });
+  });
+
+  const TAB_GROUPS = {
+    'verano-2026': 'verano',
+    natacion: 'natacion',
+    kallpa: 'natacion',
+    'natacion-pers': 'natacion',
+    bunker: 'gimnasio',
+    'gimnasio-pers': 'gimnasio',
+    'paddle-openbox': 'gimnasio',
+    'atletas-juveniles': 'especial',
+    triatlon: 'especial',
+    'muay-thai': 'especial',
+    promociones: 'verano',
+    contacto: 'especial',
+  };
+
+  const searchInput = document.getElementById('program-quick-search');
+  const filterChips = document.querySelectorAll('[data-filter-group]');
+  let activeGroup = 'all';
+
+  function applyProgramFilters() {
+    const q = (searchInput?.value || '').trim().toLowerCase();
+    const tabs = document.querySelectorAll('#programas .nav-btn');
+    let firstVisible = null;
+    tabs.forEach(btn => {
+      const key = btn.getAttribute('data-tab') || '';
+      const text = (btn.textContent || '').toLowerCase();
+      const groupOk = activeGroup === 'all' || TAB_GROUPS[key] === activeGroup || (activeGroup === 'verano' && key === 'verano-2026');
+      const queryOk = !q || text.includes(q) || key.includes(q);
+      const show = groupOk && queryOk;
+      btn.style.display = show ? '' : 'none';
+      if (show && !firstVisible) firstVisible = btn;
+    });
+    if (firstVisible && (q || activeGroup !== 'all') && firstVisible.getAttribute('aria-selected') !== 'true') {
+      const currentActive = document.querySelector('#programas .nav-btn.active');
+      if (!currentActive || currentActive.style.display === 'none') {
+        firstVisible.click();
+      }
+    }
+  }
+
+  searchInput?.addEventListener('input', applyProgramFilters);
+  filterChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      activeGroup = chip.getAttribute('data-filter-group') || 'all';
+      filterChips.forEach(c => c.classList.toggle('active', c === chip));
+      applyProgramFilters();
+    });
+  });
+})();
