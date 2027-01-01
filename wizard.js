@@ -3,6 +3,32 @@
  * Styled exclusively with Meta StyleX atomic classes (stylex-generated.css / stylex-classes.js).
  */
 (() => {
+  /**
+   * CICLOS MENSUALES (actualización manual):
+   * Cada ciclo inicia el día 7 del mes y termina el último día de ese mismo mes.
+   * Diciembre es un ciclo aparte y no se mezcla con Enero ni Febrero.
+   */
+  const MANUAL_CYCLES = [
+    {
+      id: 'enero',
+      label: 'Ciclo Enero',
+      sublabel: 'Del 7 al 31 de enero',
+      year: 2027,
+      monthIndex: 0, // Enero (0-indexed)
+      startDay: 7,
+      endDay: 31,
+    },
+    {
+      id: 'febrero',
+      label: 'Ciclo Febrero',
+      sublabel: 'Del 7 al 28 de febrero',
+      year: 2027,
+      monthIndex: 1, // Febrero (0-indexed)
+      startDay: 7,
+      endDay: 28,
+    },
+  ];
+
   const PERU_HOLIDAYS = new Map([
     ['2026-01-01', 'Año Nuevo'],
     ['2026-04-02', 'Jueves Santo'],
@@ -214,25 +240,61 @@
     return `${y}-${m}-${day}`;
   }
 
-  function buildUpcomingDays(allowedWeekdays, count = 16) {
+  function getSelectedCycle() {
+    return MANUAL_CYCLES.find(c => c.id === state.selectedCycleId) || MANUAL_CYCLES[0];
+  }
+
+  function buildUpcomingDays(allowedWeekdays, isFreeTrial = false) {
     const out = [];
-    const base = new Date();
-    base.setHours(12, 0, 0, 0);
-    for (let i = 0; i < count; i++) {
-      const d = new Date(base);
-      d.setDate(base.getDate() + i);
-      const dow = d.getDay();
-      if (allowedWeekdays && allowedWeekdays.length && !allowedWeekdays.includes(dow)) continue;
-      const key = isoDate(d);
-      const holidayName = PERU_HOLIDAYS.get(key) || null;
-      out.push({
-        key,
-        label: `${DAY_NAMES[dow]} ${d.getDate()} ${MONTH_NAMES[d.getMonth()]}`,
-        dayName: DAY_NAMES[dow],
-        dayNum: d.getDate(),
-        monthName: MONTH_NAMES[d.getMonth()],
-        holidayName,
-      });
+
+    if (isFreeTrial) {
+      const base = new Date();
+      base.setHours(12, 0, 0, 0);
+      const end = new Date(base);
+      end.setDate(base.getDate() + 30);
+      const cursor = new Date(base);
+      while (cursor <= end) {
+        const dow = cursor.getDay();
+        if (!allowedWeekdays || !allowedWeekdays.length || allowedWeekdays.includes(dow)) {
+          const key = isoDate(cursor);
+          const holidayName = PERU_HOLIDAYS.get(key) || null;
+          out.push({
+            key,
+            label: `${DAY_NAMES[dow]} ${cursor.getDate()} ${MONTH_NAMES[cursor.getMonth()]}`,
+            dayName: DAY_NAMES[dow],
+            dayNum: cursor.getDate(),
+            monthName: MONTH_NAMES[cursor.getMonth()],
+            holidayName,
+            isCycleStart: false,
+          });
+        }
+        cursor.setDate(cursor.getDate() + 1);
+      }
+      return out;
+    }
+
+    // Strict manual cycle: from startDay (7) to endDay (last day of that exact month)
+    const cycle = getSelectedCycle();
+    const start = new Date(cycle.year, cycle.monthIndex, cycle.startDay, 12);
+    const end = new Date(cycle.year, cycle.monthIndex, cycle.endDay, 12);
+    const cursor = new Date(start);
+
+    while (cursor <= end) {
+      const dow = cursor.getDay();
+      if (!allowedWeekdays || !allowedWeekdays.length || allowedWeekdays.includes(dow)) {
+        const key = isoDate(cursor);
+        const holidayName = PERU_HOLIDAYS.get(key) || null;
+        out.push({
+          key,
+          label: `${DAY_NAMES[dow]} ${cursor.getDate()} ${MONTH_NAMES[cursor.getMonth()]}`,
+          dayName: DAY_NAMES[dow],
+          dayNum: cursor.getDate(),
+          monthName: MONTH_NAMES[cursor.getMonth()],
+          holidayName,
+          isCycleStart: cursor.getDate() === cycle.startDay,
+        });
+      }
+      cursor.setDate(cursor.getDate() + 1);
     }
     return out;
   }
@@ -254,8 +316,10 @@
     priceNum: 0,
     sku: '',
     isFreeTrial: false,
+    selectedCycleId: MANUAL_CYCLES[0].id,
     selectedSlotId: '',
     selectedDates: [],
+    step1Error: '',
     locationNear: null,
     fullName: '',
     age: '',
@@ -351,6 +415,7 @@
       `• Edad: ${state.age || 'Por indicar'}`,
       isSwimProgram(cfg) ? `• Nivel de Natación: ${state.swimLevel}` : null,
       `• Horario elegido: ${slot.label}`,
+      `• Ciclo elegido: ${getSelectedCycle().label} (${getSelectedCycle().sublabel})`,
       `• Días que asistiré: ${daysText}`,
       isSwimProgram(cfg)
         ? `• Sede piscina: Colegio Teresa González de Fanning (Matrículas en Av. Talara 450, Jesús María)`
@@ -389,8 +454,8 @@
     ];
     return `<div class="${cls('stepBar')}">
       ${steps.map(s => {
-        const extra = s.n === current ? 'stepPillActive' : (s.n < current ? 'stepPillDone' : '');
-        return `<div class="${cls('stepPill', extra)}">${s.label}</div>`;
+        const variant = s.n === current ? 'stepPillActive' : (s.n < current ? 'stepPillDone' : 'stepPillIdle');
+        return `<div class="${cls('stepPill', variant)}">${s.label}</div>`;
       }).join('')}
     </div>`;
   }
@@ -440,45 +505,85 @@
         ${cashBanner}
         ${trialBanner}
         <div class="${cls('choiceGrid')}">
-          <button type="button" class="${cls('choiceCard')}" data-wiz-action="start-wizard">
+          <button type="button" class="${cls('choiceCard', 'choiceCardIdle')}" data-wiz-action="start-wizard">
             <strong style="font-size:1rem;color:#00d2ff;">Armar tu horario</strong>
             <span style="font-size:0.82rem;color:#9fb0c7;">Elige tus días en calendario, revisa la sede en Google Maps y los pasos de matrícula.</span>
           </button>
-          <button type="button" class="${cls('choiceCard')}" data-wiz-action="direct-wa">
+          <button type="button" class="${cls('choiceCard', 'choiceCardIdle')}" data-wiz-action="direct-wa">
             <strong style="font-size:1rem;color:#25d366;">Consultar directo por WhatsApp</strong>
             <span style="font-size:0.82rem;color:#9fb0c7;">Habla ahora mismo con un asesor al 955 882 306.</span>
           </button>
         </div>
       `;
     } else if (state.step === 1) {
-      const days = buildUpcomingDays(slot.days, state.isFreeTrial ? 14 : 21);
+      const days = buildUpcomingDays(slot.days, state.isFreeTrial);
+      const selectableDays = days.filter(d => !d.holidayName);
+      const allSelected = selectableDays.length > 0 && state.selectedDates.length === selectableDays.length;
+      const activeCycle = getSelectedCycle();
       body = `
         ${cfg.cashOnly ? `<div class="${cls('noticeBox')}"><strong>Pago al contado:</strong> La promoción Natación Integral requiere pago al contado. Selecciona tus días de natación.</div>` : ''}
+        ${!state.isFreeTrial ? `
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <strong style="font-size:0.94rem;">1. Elige tu ciclo mensual <span style="color:#9fb0c7;font-weight:500;">(empieza el día 7 y termina a fin de mes)</span>:</strong>
+            <div class="${cls('cycleRow')}">
+              ${MANUAL_CYCLES.map(c => {
+                const active = c.id === activeCycle.id;
+                return `
+                  <button type="button" class="${cls('cyclePill', active ? 'cyclePillSelected' : 'cyclePillIdle')}" data-wiz-cycle="${c.id}" aria-pressed="${active ? 'true' : 'false'}">
+                    <span>${escapeHtml(c.label)} ${active ? '· ✓ SELECCIONADO' : ''}</span>
+                    <span style="font-size:0.74rem;font-weight:600;color:${active ? '#a5f3fc' : '#9fb0c7'};">${escapeHtml(c.sublabel)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
         <div style="display:flex;flex-direction:column;gap:8px;">
-          <strong style="font-size:0.88rem;">1. Elige tu turno:</strong>
-          ${cfg.slots.map(s => `
-            <button type="button" class="${cls('slotCard', s.id === slot.id ? 'slotCardSelected' : '')}" data-wiz-slot="${s.id}">
-              <span style="font-weight:800;font-size:0.9rem;">${escapeHtml(s.label)}</span>
-              <span style="font-size:0.78rem;color:#9fb0c7;">${escapeHtml(s.note)}</span>
-            </button>
-          `).join('')}
+          <strong style="font-size:0.94rem;">${state.isFreeTrial ? '1' : '2'}. Toca tu turno preferido:</strong>
+          ${cfg.slots.map(s => {
+            const isSelected = s.id === slot.id;
+            return `
+            <button type="button" class="${cls('slotCard', isSelected ? 'slotCardSelected' : 'slotCardIdle')}" data-wiz-slot="${s.id}" aria-pressed="${isSelected ? 'true' : 'false'}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">
+                <span style="font-weight:800;font-size:0.94rem;">${escapeHtml(s.label)}</span>
+                <span style="font-size:0.74rem;font-weight:900;letter-spacing:0.03em;padding:4px 10px;border-radius:999px;white-space:nowrap;${isSelected ? 'background:#00f0ff;color:#04121d;box-shadow:0 0 12px rgba(0,240,255,0.6);' : 'background:rgba(255,255,255,0.08);color:#9fb0c7;'}">${isSelected ? '✓ SELECCIONADO' : 'Tocar para elegir'}</span>
+              </div>
+              <span style="font-size:0.8rem;color:#cbd5e1;">${escapeHtml(s.note)}</span>
+            </button>`;
+          }).join('')}
         </div>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <strong style="font-size:0.88rem;">2. Selecciona ${state.isFreeTrial ? 'el día de tu clase gratis' : 'los días que asistirás'} <span style="color:#9fb0c7;font-weight:500;">(feriados cerrado)</span>:</strong>
+        <div id="wiz-calendar-section" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+            <strong style="font-size:0.94rem;">${state.isFreeTrial ? '2' : '3'}. Marca ${state.isFreeTrial ? 'el día de tu clase gratis' : 'los días que asistirás'} <span style="color:#fde047;font-weight:700;">(obligatorio)</span>:</strong>
+            ${!state.isFreeTrial ? `
+              <button type="button" class="${cls('copyBtn')}" data-wiz-action="${allSelected ? 'clear-days' : 'select-all-days'}" style="min-height:38px;padding:6px 12px;font-size:0.8rem;">
+                ${allSelected ? 'Quitar selección' : '✓ Seleccionar todo el ciclo'}
+              </button>
+            ` : ''}
+          </div>
+          <div style="font-size:0.82rem;color:#a5f3fc;font-weight:700;padding:8px 12px;border-radius:10px;background:rgba(0,240,255,0.08);border:1px solid rgba(0,240,255,0.28);">
+            ${!state.isFreeTrial ? `${escapeHtml(activeCycle.label)} (${escapeHtml(activeCycle.sublabel)}) · ` : ''}Turno: ${escapeHtml(slot.label)} · <strong>${state.selectedDates.length ? `${state.selectedDates.length} ${state.selectedDates.length === 1 ? 'día marcado' : 'días marcados'}` : 'Aún no marcas ningún día'}</strong>
+          </div>
           <div class="${cls('calendarGrid')}">
             ${days.map(d => {
               const selected = state.selectedDates.includes(d.key);
               const disabled = !!d.holidayName;
+              const chipVariant = disabled
+                ? 'dayChipHoliday'
+                : (selected ? 'dayChipSelected' : (d.isCycleStart ? 'dayChipStart' : 'dayChipIdle'));
               return `
-                <button type="button" class="${cls('dayChip', selected ? 'dayChipSelected' : '', disabled ? 'dayChipHoliday' : '')}"
-                  data-wiz-day="${d.key}" ${disabled ? 'disabled title="Feriado — Cerrado"' : ''}>
-                  <span>${d.dayName}</span>
-                  <span style="font-size:1rem;">${d.dayNum}</span>
-                  <span style="font-size:0.68rem;opacity:0.85;">${d.holidayName ? 'FERIADO' : d.monthName}</span>
+                <button type="button" class="${cls('dayChip', chipVariant)}"
+                  data-wiz-day="${d.key}" aria-pressed="${selected ? 'true' : 'false'}" ${disabled ? 'disabled title="Feriado — Cerrado"' : ''}>
+                  <span style="font-size:0.74rem;opacity:0.9;">${d.dayName}</span>
+                  <span style="font-size:1.12rem;font-weight:900;line-height:1.1;">${d.dayNum} ${d.monthName}</span>
+                  <span style="font-size:0.62rem;font-weight:900;letter-spacing:0.03em;margin-top:2px;${selected ? 'color:#00f0ff;' : (d.isCycleStart ? 'color:#fde047;' : 'color:#94a3b8;')}">${
+                    d.holidayName ? 'FERIADO' : (selected ? '✓ SELECCIONADO' : (d.isCycleStart ? 'INICIO DÍA 7' : 'Tocar'))
+                  }</span>
                 </button>
               `;
             }).join('')}
           </div>
+          ${state.step1Error ? `<div id="wiz-step1-error" class="${cls('errorBox')}" role="alert">${escapeHtml(state.step1Error)}</div>` : ''}
         </div>
         <button type="button" class="${cls('linkBtn')}" data-wiz-action="open-personalized">
           ¿Aún no te decides por estos horarios? Ver horarios personalizados 1:1 con profesor
@@ -526,7 +631,7 @@
         </div>
         <div style="display:flex;flex-direction:column;gap:10px;">
           ${opts.map(o => `
-            <button type="button" class="${cls('choiceCard')}" data-wiz-pers="${o.id}">
+            <button type="button" class="${cls('choiceCard', 'choiceCardIdle')}" data-wiz-pers="${o.id}">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                 <strong style="font-size:0.92rem;">${escapeHtml(o.label)}</strong>
                 <span style="color:#ffc700;font-weight:900;font-size:1.05rem;white-space:nowrap;">${escapeHtml(o.price)}</span>
@@ -555,6 +660,7 @@
           <strong>Resumen de tu pre-reserva:</strong>
           <span>• <strong>Plan / Costo:</strong> ${escapeHtml(state.planLabel || cfg.name)} — <strong style="color:#ffc700;">${escapeHtml(state.priceText || cfg.defaultPrice)}</strong>${cfg.cashOnly ? ' (AL CONTADO)' : ''}</span>
           <span>• <strong>Horario:</strong> ${escapeHtml(slot.label)}</span>
+          ${!state.isFreeTrial ? `<span>• <strong>Ciclo:</strong> ${escapeHtml(getSelectedCycle().label)} (${escapeHtml(getSelectedCycle().sublabel)})</span>` : ''}
           <span>• <strong>Días seleccionados:</strong> ${escapeHtml(daysSummary)}</span>
         </div>
 
@@ -636,10 +742,20 @@
       btn.addEventListener('click', () => copyText(btn.dataset.wizCopy, btn));
     });
 
+    dialog.querySelectorAll('[data-wiz-cycle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.selectedCycleId = btn.dataset.wizCycle;
+        state.selectedDates = [];
+        state.step1Error = '';
+        render();
+      });
+    });
+
     dialog.querySelectorAll('[data-wiz-slot]').forEach(btn => {
       btn.addEventListener('click', () => {
         state.selectedSlotId = btn.dataset.wizSlot;
         state.selectedDates = [];
+        state.step1Error = '';
         render();
       });
     });
@@ -648,12 +764,13 @@
       btn.addEventListener('click', () => {
         if (btn.disabled) return;
         const key = btn.dataset.wizDay;
+        state.step1Error = '';
         if (state.isFreeTrial) {
           state.selectedDates = [key];
         } else {
           const idx = state.selectedDates.indexOf(key);
           if (idx >= 0) state.selectedDates.splice(idx, 1);
-          else if (state.selectedDates.length < 5) state.selectedDates.push(key);
+          else if (state.selectedDates.length < 31) state.selectedDates.push(key);
         }
         render();
       });
@@ -689,10 +806,31 @@
           render();
         } else if (act === 'direct-wa') {
           sendToWhatsApp(true);
+        } else if (act === 'select-all-days') {
+          const cfg = getConfig();
+          const slot = getSelectedSlot(cfg);
+          state.selectedDates = buildUpcomingDays(slot.days, false)
+            .filter(d => !d.holidayName)
+            .map(d => d.key);
+          state.step1Error = '';
+          render();
+        } else if (act === 'clear-days') {
+          state.selectedDates = [];
+          render();
         } else if (act === 'back-choice') {
+          state.step1Error = '';
           state.step = 'choice';
           render();
         } else if (act === 'go-step2') {
+          if (!state.selectedDates.length) {
+            state.step1Error = state.isFreeTrial
+              ? 'Por favor, marca el día de tu clase gratis en el calendario para continuar.'
+              : 'Por favor, marca al menos 1 día en el calendario (o toca "Seleccionar todo el ciclo") para continuar.';
+            render();
+            document.getElementById('wiz-calendar-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            return;
+          }
+          state.step1Error = '';
           state.step = 2;
           render();
         } else if (act === 'back-step1') {
@@ -738,11 +876,13 @@
     state.priceNum = Number(opts.priceNum) || 0;
     state.sku = opts.sku || cfg.defaultSku;
     state.isFreeTrial = Boolean(opts.isFreeTrial);
+    state.selectedCycleId = MANUAL_CYCLES[0].id;
     state.selectedSlotId = cfg.slots[0].id;
     state.selectedDates = [];
+    state.step1Error = '';
     state.locationNear = null;
 
-    backdrop.className = cls('backdrop');
+    backdrop.className = cls('backdrop', 'backdropVisible');
     backdrop.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
     render();

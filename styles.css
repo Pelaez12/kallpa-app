@@ -67,10 +67,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* App Viewport Container */
+/* App Viewport Container — full widescreen on PC, crisp didactic layout on mobile */
 .app-viewport {
   width: 100%;
-  max-width: 1080px;
+  max-width: 1680px;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -2163,7 +2163,8 @@ p { text-wrap: pretty; }
    MODERN SMARTFIT-INSPIRED UPGRADE (BANNER, VERANO 2026 CTA, GALLERY, MAP)
    ========================================================================== */
 .app-viewport {
-  max-width: 1160px;
+  max-width: none;
+  width: 100%;
 }
 
 .smart-banner-section {
@@ -3028,12 +3029,50 @@ p { text-wrap: pretty; }
 }
 
 @media (min-width: 900px) {
+  .app-header {
+    padding: 14px 32px;
+  }
+
+  .main-container {
+    padding: 22px 32px 28px;
+    gap: 24px;
+  }
+
+  .install-banner {
+    left: auto;
+    right: 24px;
+    transform: none;
+    max-width: 360px;
+    bottom: 86px;
+  }
+
   .sticky-wa-bar {
-    max-width: 1080px;
-    left: 50%;
-    transform: translateX(-50%);
-    border-left: 1px solid rgba(37, 211, 102, 0.3);
-    border-right: 1px solid rgba(37, 211, 102, 0.3);
-    border-radius: 14px 14px 0 0;
+    max-width: 100%;
+    left: 0;
+    right: 0;
+    transform: none;
+    padding: 12px 48px;
+    border-left: none;
+    border-right: none;
+    border-radius: 0;
+  }
+}
+
+@media (min-width: 1280px) {
+  .app-header {
+    padding: 16px 48px;
+  }
+
+  .main-container {
+    padding: 26px 48px 32px;
+    gap: 28px;
+  }
+
+  .nav-menu.grid-menu-6 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .smart-banner-img {
+    max-height: 380px;
   }
 }

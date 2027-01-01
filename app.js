@@ -25,8 +25,8 @@ const PROMO_FLYERS_DATA = {
       'Mar y jue · 1:00 p. m. (8 clases al mes)',
       'Sede: Piscina Temperada Col. Teresa González de Fanning, Jesús María'
     ],
-    ctaText: 'Haz clic aquí para consultar esta promoción',
-    ctaSubtext: 'Abrir WhatsApp • Natación Verano Niños'
+    ctaText: 'Armar mi horario / Pre-reserva',
+    ctaSubtext: 'Elige tus días del mes o consulta • Natación Verano Niños'
   },
   veranoAdultos: {
     id: 'veranoAdultos',
@@ -49,8 +49,8 @@ const PROMO_FLYERS_DATA = {
       'Sáb · 1:00 p. m. / Dom · 9:00 a. m.',
       'Sede: Piscina Temperada Col. Teresa González de Fanning, Jesús María'
     ],
-    ctaText: 'Haz clic aquí para consultar esta promoción',
-    ctaSubtext: 'Abrir WhatsApp • Natación Verano Adultos'
+    ctaText: 'Armar mi horario / Pre-reserva',
+    ctaSubtext: 'Elige tus días del mes o consulta • Natación Verano Adultos'
   },
   bunkerOx2027: {
     id: 'bunkerOx2027',
@@ -99,9 +99,10 @@ const PROMO_FLYERS_DATA = {
       'Horario: Próximamente (por confirmar)',
       'Sede: Av. Talara 450, Jesús María'
     ],
-    note: 'Aplica reserva por WhatsApp o asistente. Te confirmaremos fecha y horario de inicio.',
-    ctaText: 'Reservar cupo (Próximamente)',
-    ctaSubtext: 'Av. Talara 450 • Muay Thai para mujeres'
+    note: 'Aplica reserva directa por WhatsApp. Te confirmaremos fecha y horario de inicio.',
+    directWhatsApp: true,
+    ctaText: 'Reservar cupo por WhatsApp (Próximamente)',
+    ctaSubtext: 'Av. Talara 450 • Horario por confirmar'
   },
   bunkerNatacion: {
     id: 'bunkerNatacion',
@@ -120,8 +121,8 @@ const PROMO_FLYERS_DATA = {
       'Sábados: 2:00 pm',
       'Domingos: 9:00 am'
     ],
-    ctaText: 'Haz clic aquí para consultar por WhatsApp',
-    ctaSubtext: 'Abrir WhatsApp • Natación Personalizada'
+    ctaText: 'Armar mi horario / Pre-reserva',
+    ctaSubtext: 'Elige tu turno 1 a 1 o consulta • Natación Personalizada'
   },
   bunkerGymBox: {
     id: 'bunkerGymBox',
@@ -140,8 +141,8 @@ const PROMO_FLYERS_DATA = {
       'Lunes a Viernes: 9:00 am – 4:00 pm',
       'Sábados: 8:00 am, 9:00 am u 11:00 am'
     ],
-    ctaText: 'Haz clic aquí para consultar por WhatsApp',
-    ctaSubtext: 'Abrir WhatsApp • GymBox Personalizado'
+    ctaText: 'Armar mi horario o Clase Gratis',
+    ctaSubtext: 'Elige tu turno o consulta • GymBox Personalizado'
   },
   bunkerPaddleSurf: {
     id: 'bunkerPaddleSurf',
@@ -165,8 +166,9 @@ const PROMO_FLYERS_DATA = {
     schedule: [
       'Salidas y horarios: Siempre por coordinación con el instructor'
     ],
-    ctaText: 'Haz clic aquí para coordinar por WhatsApp',
-    ctaSubtext: 'Abrir WhatsApp • Paddle Surf'
+    directWhatsApp: true,
+    ctaText: 'Coordinar salida directo por WhatsApp',
+    ctaSubtext: 'Siempre por coordinación • Paddle Surf'
   },
   bunkerOpenBox: {
     id: 'bunkerOpenBox',
@@ -184,8 +186,8 @@ const PROMO_FLYERS_DATA = {
     schedule: [
       'Lunes a Viernes: 9:00 am – 4:00 pm'
     ],
-    ctaText: 'Haz clic aquí para consultar por WhatsApp',
-    ctaSubtext: 'Abrir WhatsApp • Gimnasio Libre OpenBox'
+    ctaText: 'Armar mi horario o Clase Gratis',
+    ctaSubtext: 'Elige tus días del mes • Gimnasio Libre OpenBox'
   },
   bunkerAtletas: {
     id: 'bunkerAtletas',
@@ -213,8 +215,8 @@ const PROMO_FLYERS_DATA = {
       'Strength & Technique',
       'Metcon (W.O.D)'
     ],
-    ctaText: 'Consultar vacantes y horarios por WhatsApp',
-    ctaSubtext: 'Respuesta directa • 955 882 306'
+    ctaText: 'Armar mi horario o Clase Gratis',
+    ctaSubtext: 'Elige turno y días del mes • Atletas Juveniles'
   },
   kallpaNatacion: {
     id: 'kallpaNatacion',
@@ -233,8 +235,8 @@ const PROMO_FLYERS_DATA = {
       'Sábados: 2:00 pm',
       'Domingos: 9:00 am'
     ],
-    ctaText: 'Haz clic aquí para consultar por WhatsApp',
-    ctaSubtext: 'Abrir WhatsApp • Kallpa Natación'
+    ctaText: 'Armar mi horario / Pre-reserva',
+    ctaSubtext: 'Elige tus días del mes • Kallpa Natación'
   },
   triatlon: {
     id: 'triatlon',
@@ -263,8 +265,8 @@ const PROMO_FLYERS_DATA = {
       '3 días de entrenamiento grupal',
       'Acceso a GymBox BÚNKER'
     ],
-    ctaText: 'Haz clic aquí para consultar por WhatsApp',
-    ctaSubtext: 'Abrir WhatsApp • Club de Triatlón'
+    ctaText: 'Armar mi horario / Pre-reserva',
+    ctaSubtext: 'Elige tus días del mes • Club de Triatlón'
   }
 };
 
@@ -443,12 +445,12 @@ document.addEventListener('DOMContentLoaded', () => {
       'atletas-juveniles': 'bunkerAtletas',
       triatlon: 'triatlon',
       'paddle-openbox': 'bunkerOpenBox',
-      'muay-thai': 'muayThai',
     };
     const state = stateFor(activeTab);
-    if (typeof window.openKallpaWizard === 'function') {
+    const mapped = tabProgramMap[activeTab];
+    if (mapped && typeof window.openKallpaWizard === 'function') {
       window.openKallpaWizard({
-        programId: tabProgramMap[activeTab] || 'veranoNinos',
+        programId: mapped,
         planLabel: state?.plan || '',
         priceText: state?.price ? `S/ ${state.price}` : '',
         priceNum: state?.price || 0,
@@ -584,6 +586,25 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('click', event => {
     const card = event.target.closest('.option-card');
     if (card) choosePlan(card);
+
+    const staticWiz = event.target.closest('[data-open-wizard]');
+    if (staticWiz && typeof window.openKallpaWizard === 'function') {
+      const panel = staticWiz.closest('.tab-panel');
+      const selected = panel?.querySelector('.option-card.selected');
+      const state = stateFor(activeTab);
+      const plan = selected?.dataset.plan || state.plan || staticWiz.dataset.defaultPlan || '';
+      const sku = selected?.dataset.sku || state.sku || fallbackSkuForTab(activeTab);
+      const price = Number(selected?.dataset.price) || state.price || fallbackPriceForSku(sku);
+      window.openKallpaWizard({
+        programId: staticWiz.dataset.openWizard,
+        planLabel: plan,
+        priceText: price ? `S/ ${price}` : '',
+        priceNum: price,
+        sku,
+      });
+      return;
+    }
+
     const cta = event.target.closest('[data-reserve-flyer]');
     if (!cta) return;
     const flyer = cta.closest('[data-flyer]');
@@ -605,7 +626,7 @@ document.addEventListener('DOMContentLoaded', () => {
       state.message = makeMessage(plan);
       updateMessage();
     }
-    if (typeof window.openKallpaWizard === 'function') {
+    if (!data.directWhatsApp && typeof window.openKallpaWizard === 'function') {
       window.openKallpaWizard({
         programId: cta.dataset.reserveFlyer,
         planLabel: state.plan,
