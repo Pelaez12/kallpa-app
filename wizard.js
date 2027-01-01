@@ -127,8 +127,8 @@
       defaultPrice: 'Desde S/ 270',
       defaultSku: 'KALLPA-NAT-NINO-8M',
       slots: [
-        { id: 'ninos-lmv', label: 'Lun, mié y vie · 1:00 p. m.', note: '12 clases al mes (S/ 330/mes o S/ 600 x 2 meses)', days: [1, 3, 5] },
-        { id: 'ninos-mj', label: 'Mar y jue · 1:00 p. m.', note: '8 clases al mes (S/ 270/mes o S/ 500 x 2 meses)', days: [2, 4] },
+        { id: 'ninos-lmv', label: 'Lun, mié y vie · 1:00 p. m.', note: 'Paquete 12 clases al mes (S/ 330/mes o S/ 600 x 2 meses)', days: [1, 3, 5], monthlyLimit: 12 },
+        { id: 'ninos-mj', label: 'Mar y jue · 1:00 p. m.', note: 'Paquete 8 clases al mes (S/ 270/mes o S/ 500 x 2 meses)', days: [2, 4], monthlyLimit: 8 },
       ],
     },
     veranoAdultos: {
@@ -139,9 +139,9 @@
       defaultPrice: 'Desde S/ 270',
       defaultSku: 'KALLPA-NAT-ADUL-8M',
       slots: [
-        { id: 'adul-lmv', label: 'Lun, mié y vie · 9:00 p. m.', note: '12 clases al mes (S/ 330/mes o S/ 600 x 2 meses)', days: [1, 3, 5] },
-        { id: 'adul-mj', label: 'Mar y jue · 9:00 p. m.', note: '8 clases al mes (S/ 270/mes o S/ 500 x 2 meses)', days: [2, 4] },
-        { id: 'adul-sd', label: 'Sáb · 1:00 p. m. / Dom · 9:00 a. m.', note: '8 clases al mes (S/ 270/mes o S/ 500 x 2 meses)', days: [0, 6] },
+        { id: 'adul-lmv', label: 'Lun, mié y vie · 9:00 p. m.', note: 'Paquete 12 clases al mes (S/ 330/mes o S/ 600 x 2 meses)', days: [1, 3, 5], monthlyLimit: 12 },
+        { id: 'adul-mj', label: 'Mar y jue · 9:00 p. m.', note: 'Paquete 8 clases al mes (S/ 270/mes o S/ 500 x 2 meses)', days: [2, 4], monthlyLimit: 8 },
+        { id: 'adul-sd', label: 'Sáb · 1:00 p. m. / Dom · 9:00 a. m.', note: 'Paquete 8 clases al mes (S/ 270/mes o S/ 500 x 2 meses)', days: [0, 6], monthlyLimit: 8 },
       ],
     },
     natacionIntegral: {
@@ -154,22 +154,24 @@
       planOptions: [
         {
           id: 'int-opt1',
-          badge: 'Opción 1',
-          label: 'Opción 1 — Paquete 3 meses (8 Natación + 10 CrossFit/mes)',
-          shortTitle: 'Opción 1 · Paquete 3 meses',
+          badge: 'Opción 1 · 8 clases/mes',
+          label: 'Opción 1 — Paquete 3 meses (8 Clases de Natación/mes + 10 CrossFit)',
+          shortTitle: 'Opción 1 · 8 Clases x Mes',
           details: '8 Clases de Natación x Mes • 10 Entrenamientos Funcional CrossFit • Flexibilidad total de horarios',
           priceText: 'S/ 750',
           priceNum: 750,
+          monthlyLimit: 8,
           sku: 'KALLPA-NAT-INT-3M1',
         },
         {
           id: 'int-opt2',
-          badge: 'Más Popular',
-          label: 'Opción 2 Más Popular — Paquete 3 meses (12 Natación + 15 CrossFit/mes)',
-          shortTitle: 'Opción 2 · Más Popular (3 meses)',
+          badge: 'Más Popular · 12 clases/mes',
+          label: 'Opción 2 Más Popular — Paquete 3 meses (12 Clases de Natación/mes + 15 CrossFit)',
+          shortTitle: 'Opción 2 · 12 Clases x Mes',
           details: '12 Clases de Natación x Mes • 15 Entrenamientos Funcional CrossFit • Flexibilidad total de horarios',
           priceText: 'S/ 870',
           priceNum: 870,
+          monthlyLimit: 12,
           sku: 'KALLPA-NAT-INT-3M2',
         },
       ],
@@ -240,6 +242,41 @@
       dynamicSwimPricing: true,
       defaultPrice: 'Desde S/ 160',
       defaultSku: 'KALLPA-NAT-ADUL-8M',
+      planOptions: [
+        {
+          id: 'kn-4c',
+          badge: 'Paquete 4 clases',
+          label: 'Paquete Mensual — 4 Clases de Natación',
+          shortTitle: '4 Clases x Mes',
+          details: '1 vez por semana • Cada clase adicional en el mes: S/ 45 (no recuperable)',
+          priceText: 'S/ 160',
+          priceNum: 160,
+          monthlyLimit: 4,
+          sku: 'KALLPA-NAT-ADUL-4M',
+        },
+        {
+          id: 'kn-8c',
+          badge: 'Paquete 8 clases',
+          label: 'Paquete Mensual — 8 Clases de Natación',
+          shortTitle: '8 Clases x Mes',
+          details: '2 veces por semana • Cada clase adicional en el mes: S/ 45 (no recuperable)',
+          priceText: 'S/ 270',
+          priceNum: 270,
+          monthlyLimit: 8,
+          sku: 'KALLPA-NAT-ADUL-8M',
+        },
+        {
+          id: 'kn-12c',
+          badge: 'Más Popular · 12 clases',
+          label: 'Paquete Mensual — 12 Clases de Natación',
+          shortTitle: '12 Clases x Mes',
+          details: '3 veces por semana • Cada clase adicional en el mes: S/ 45 (no recuperable)',
+          priceText: 'S/ 330',
+          priceNum: 330,
+          monthlyLimit: 12,
+          sku: 'KALLPA-NAT-ADUL-12M',
+        },
+      ],
       slots: [
         { id: 'kn-lv', label: 'Lunes a viernes · 9:00 p. m. a 10:00 p. m.', note: 'Piscina temperada Col. Fanning', days: [1, 2, 3, 4, 5] },
         { id: 'kn-sab', label: 'Sábados · 1:00 p. m. a 2:00 p. m.', note: 'Piscina temperada Col. Fanning', days: [6] },
@@ -416,12 +453,15 @@
     planLabel: '',
     priceText: '',
     priceNum: 0,
+    basePriceNum: 0,
+    basePriceText: '',
     sku: '',
     isFreeTrial: false,
     selectedPlanOptionId: '',
     selectedCycleId: '',
     selectedSlotId: '',
     selectedDates: [],
+    pendingExtraDay: null,
     step1Error: '',
     locationNear: null,
     fullName: '',
@@ -466,13 +506,59 @@
     return cfg.slots.find(s => s.id === state.selectedSlotId) || cfg.slots[0];
   }
 
+  function getMonthlyClassLimit(cfg = getConfig()) {
+    if (state.isFreeTrial) return 1;
+    if (Array.isArray(cfg.planOptions) && cfg.planOptions.length) {
+      const opt = cfg.planOptions.find(o => o.id === state.selectedPlanOptionId) || cfg.planOptions[0];
+      if (opt?.monthlyLimit) return opt.monthlyLimit;
+    }
+    const slot = getSelectedSlot(cfg);
+    if (slot?.monthlyLimit) return slot.monthlyLimit;
+    return null;
+  }
+
+  function trimDatesToMonthlyLimit(limit) {
+    if (!limit) return;
+    const byMonth = new Map();
+    const kept = [];
+    for (const k of [...state.selectedDates].sort()) {
+      const prefix = k.slice(0, 7);
+      const count = byMonth.get(prefix) || 0;
+      if (count < limit) {
+        kept.push(k);
+        byMonth.set(prefix, count + 1);
+      }
+    }
+    state.selectedDates = kept;
+  }
+
+  function getExtraClassesBreakdown(cfg = getConfig()) {
+    const limit = getMonthlyClassLimit(cfg);
+    if (!limit || state.isFreeTrial) return { limit: null, totalExtras: 0, extraCost: 0, perMonth: [] };
+    const cycles = getAvailableCycles(cfg);
+    const perMonth = [];
+    let totalExtras = 0;
+    for (const c of cycles) {
+      const prefix = `${c.year}-${String(c.monthIndex + 1).padStart(2, '0')}-`;
+      const count = state.selectedDates.filter(k => k.startsWith(prefix)).length;
+      const extras = Math.max(0, count - limit);
+      if (extras > 0) {
+        totalExtras += extras;
+        perMonth.push({ monthLabel: c.monthLabel, count, limit, extras, cost: extras * 45 });
+      }
+    }
+    return { limit, totalExtras, extraCost: totalExtras * 45, perMonth };
+  }
+
   function applyAutoSelectForCurrentSlot() {
     const cfg = getConfig();
     if (state.isFreeTrial || !cfg.autoSelectSlotDays) return;
     const slot = getSelectedSlot(cfg);
-    state.selectedDates = buildUpcomingDays(slot.days, false)
+    const limit = getMonthlyClassLimit(cfg);
+    const validKeys = buildUpcomingDays(slot.days, false)
       .filter(d => !d.holidayName)
       .map(d => d.key);
+    state.selectedDates = limit ? validKeys.slice(0, limit) : validKeys;
   }
 
   /**
@@ -536,13 +622,40 @@
 
   function getDynamicPriceInfo() {
     const cfg = getConfig();
-    if (state.isFreeTrial || !cfg.dynamicSwimPricing || isTwoMonthSummerPromo()) return null;
+    if (state.isFreeTrial) return null;
+    const extraInfo = getExtraClassesBreakdown(cfg);
+
+    // Fixed base package with monthly quota (e.g. Natación Integral S/750 / S/870, 2-month promo S/500 / S/600, or monthly 4/8/12 package)
+    if (extraInfo.limit && state.basePriceNum > 0) {
+      // If user picked fewer classes than a 4-class package on single-month group swim, compute n x 45 custom pack
+      if (cfg.id !== 'natacionIntegral' && cfg.cyclesCount !== 3 && !isTwoMonthSummerPromo() && state.selectedDates.length > 0 && state.selectedDates.length < extraInfo.limit && cfg.dynamicSwimPricing) {
+        return calculateSwimGroupPrice(state.selectedDates.length);
+      }
+      const total = state.basePriceNum + extraInfo.extraCost;
+      const extraDesc = extraInfo.totalExtras > 0
+        ? ` + ${extraInfo.totalExtras} ${extraInfo.totalExtras === 1 ? 'clase adicional' : 'clases adicionales'} (S/ ${extraInfo.extraCost} · S/ 45 c/u, exclusiva del mes y no recuperable)`
+        : '';
+      return {
+        total,
+        detail: `Paquete base (${extraInfo.limit} clases/mes: S/ ${state.basePriceNum})${extraDesc}`,
+        tip: '',
+        extraInfo,
+      };
+    }
+
+    if (!cfg.dynamicSwimPricing || isTwoMonthSummerPromo()) return null;
     return calculateSwimGroupPrice(state.selectedDates.length);
   }
 
   function syncDynamicPriceState() {
     const dyn = getDynamicPriceInfo();
-    if (!dyn) return;
+    if (!dyn) {
+      if (state.basePriceNum > 0) {
+        state.priceNum = state.basePriceNum;
+        state.priceText = state.basePriceText || `S/ ${state.basePriceNum}`;
+      }
+      return;
+    }
     state.priceNum = dyn.total;
     state.priceText = `S/ ${dyn.total}`;
   }
@@ -553,7 +666,13 @@
     state.planLabel = opt.label;
     state.priceText = opt.priceText;
     state.priceNum = opt.priceNum;
+    state.basePriceNum = opt.priceNum;
+    state.basePriceText = opt.priceText;
     state.sku = opt.sku;
+    state.pendingExtraDay = null;
+    if (opt.monthlyLimit) {
+      trimDatesToMonthlyLimit(opt.monthlyLimit);
+    }
   }
 
   function copyText(text, btn) {
@@ -599,11 +718,15 @@
         ? `Paquete agrupado 3 meses: ${groupedLabel} (inicio día 7 de cada mes)`
         : `${getSelectedCycle().label} (${getSelectedCycle().sublabel})`;
     const dyn = getDynamicPriceInfo();
+    const extraInfo = getExtraClassesBreakdown(cfg);
     const effectivePriceText = dyn ? `S/ ${dyn.total}` : (state.priceText || cfg.defaultPrice);
     const lines = [
       `Hola 👋 Envío mi pre-reserva y baucher de abono:`,
       `• Programa: ${cfg.name}`,
-      `• Plan / Costo: ${state.planLabel || effectivePriceText} (${effectivePriceText})${dyn ? ` — ${dyn.detail}` : ''}`,
+      `• Plan / Costo total: ${state.planLabel || effectivePriceText} (${effectivePriceText})${dyn ? ` — ${dyn.detail}` : ''}`,
+      extraInfo.totalExtras > 0
+        ? `• Clases adicionales aceptadas: +${extraInfo.totalExtras} (${extraInfo.perMonth.map(m => `${m.monthLabel}: ${m.limit} + ${m.extras}`).join(', ')}) a S/ 45 c/u (exclusivas de ese mes, no recuperables)`
+        : null,
       cfg.cashOnly ? `• Modalidad de pago: AL CONTADO (Promoción Natación Integral)` : null,
       `• Nombres completos: ${state.fullName || 'Por indicar'}`,
       `• Edad: ${state.age || 'Por indicar'}`,
@@ -721,6 +844,13 @@
       const groupedMonthsTitle = availableCycles.map(c => c.monthLabel).join(' + ');
       const hasPlanOptions = Array.isArray(cfg.planOptions) && cfg.planOptions.length > 0;
       const stepOffset = hasPlanOptions ? 1 : 0;
+      const monthlyLimit = getMonthlyClassLimit(cfg);
+      const hasAnySelected = state.selectedDates.length > 0;
+      const quickSelectLabel = monthlyLimit
+        ? (isGrouped3m && state.selectedCycleId === 'all'
+          ? `✓ Marcar mis ${monthlyLimit} clases por mes`
+          : `✓ Marcar mis ${monthlyLimit} clases del mes`)
+        : '✓ Seleccionar todo el ciclo';
       const renderDayChips = (dayList) => `
         <div class="${cls('calendarGrid')}">
           ${dayList.map(d => {
@@ -807,25 +937,58 @@
         </div>
         <div id="wiz-calendar-section" style="display:flex;flex-direction:column;gap:10px;">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-            <strong style="font-size:0.94rem;">${state.isFreeTrial ? '2' : String(3 + stepOffset)}. ${cfg.autoSelectSlotDays ? 'Días marcados según tu turno' : `Marca ${state.isFreeTrial ? 'el día de tu clase gratis' : 'los días que asistirás'}`} <span style="color:#fde047;font-weight:700;">(obligatorio)</span>:</strong>
+            <strong style="font-size:0.94rem;">${state.isFreeTrial ? '2' : String(3 + stepOffset)}. ${cfg.autoSelectSlotDays ? 'Días marcados según tu turno' : `Marca ${state.isFreeTrial ? 'el día de tu clase gratis' : 'los días que asistirás'}`} <span style="color:#fde047;font-weight:700;">(${monthlyLimit && !state.isFreeTrial ? `paquete: ${monthlyLimit} clases/mes · ` : ''}obligatorio)</span>:</strong>
             ${!state.isFreeTrial ? `
-              <button type="button" class="${cls('copyBtn')}" data-wiz-action="${allSelected ? 'clear-days' : 'select-all-days'}" style="min-height:38px;padding:6px 12px;font-size:0.8rem;">
-                ${allSelected ? 'Quitar selección' : '✓ Seleccionar todo el ciclo'}
-              </button>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="${cls('copyBtn')}" data-wiz-action="select-package-days" style="min-height:38px;padding:6px 12px;font-size:0.8rem;">
+                  ${escapeHtml(quickSelectLabel)}
+                </button>
+                ${hasAnySelected ? `
+                  <button type="button" class="${cls('copyBtn')}" data-wiz-action="clear-days" style="min-height:38px;padding:6px 12px;font-size:0.8rem;border-color:rgba(255,255,255,0.25);color:#cbd5e1;background:rgba(255,255,255,0.06);">
+                    Quitar selección
+                  </button>
+                ` : ''}
+              </div>
             ` : ''}
           </div>
+          ${state.pendingExtraDay ? `
+            <div id="wiz-extra-confirm" class="${cls('noticeBox')}" role="alertdialog" aria-live="assertive" style="border-width:2px;border-color:#ffc700;background:rgba(255,199,0,0.16);display:flex;flex-direction:column;gap:10px;box-shadow:0 0 22px rgba(255,199,0,0.28);">
+              <strong style="font-size:0.96rem;color:#fde047;">Atención — Ciclo ${escapeHtml(state.pendingExtraDay.monthLabel)} (Paquete de ${state.pendingExtraDay.limit} clases mensuales)</strong>
+              <p style="margin:0;color:#ffffff;font-size:0.88rem;line-height:1.45;">
+                En este <strong>Ciclo ${escapeHtml(state.pendingExtraDay.monthLabel)}</strong>, ¿estás seguro de registrar <strong>${state.pendingExtraDay.newTotal} clases</strong> (<strong>${state.pendingExtraDay.limit} + ${state.pendingExtraDay.extraCount} ${state.pendingExtraDay.extraCount === 1 ? 'clase adicional' : 'clases adicionales'}</strong>)?
+              </p>
+              <p style="margin:0;color:#fef08a;font-size:0.82rem;line-height:1.4;">
+                • Cada clase adicional es <strong>exclusiva para ese mes (${escapeHtml(state.pendingExtraDay.monthLabel)}) y NO se podrá recuperar</strong>.<br>
+                • Costo por clase adicional: <strong>S/ 45</strong> (+S/ 45 a tu cuenta).
+              </p>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                <button type="button" class="${cls('primaryBtn')}" data-wiz-action="confirm-extra-yes" style="min-height:44px;padding:10px 16px;font-size:0.86rem;">
+                  Sí, registrar ${state.pendingExtraDay.limit} + ${state.pendingExtraDay.extraCount} (+S/ 45)
+                </button>
+                <button type="button" class="${cls('secondaryBtn')}" data-wiz-action="confirm-extra-no" style="min-height:44px;padding:10px 16px;font-size:0.86rem;border-color:#fde047;color:#fde047;">
+                  No, mantener solo mis ${state.pendingExtraDay.limit} clases
+                </button>
+              </div>
+            </div>
+          ` : ''}
           <div style="font-size:0.82rem;color:#a5f3fc;font-weight:700;padding:8px 12px;border-radius:10px;background:rgba(0,240,255,0.08);border:1px solid rgba(0,240,255,0.28);">
-            ${!state.isFreeTrial ? `${isGrouped3m && state.selectedCycleId === 'all' ? `Paquete 3 meses (${escapeHtml(groupedMonthsTitle)})` : `${escapeHtml(activeCycle.label)} (${escapeHtml(activeCycle.sublabel)})`} · ` : ''}Turno: ${escapeHtml(slot.label)} · <strong>${state.selectedDates.length ? `${state.selectedDates.length} ${state.selectedDates.length === 1 ? 'día marcado' : 'días marcados'}` : 'Aún no marcas ningún día'}</strong>
+            ${!state.isFreeTrial ? `${isGrouped3m && state.selectedCycleId === 'all' ? `Paquete 3 meses (${escapeHtml(groupedMonthsTitle)})` : `${escapeHtml(activeCycle.label)} (${escapeHtml(activeCycle.sublabel)})`} · ` : ''}Turno: ${escapeHtml(slot.label)} · <strong>${state.selectedDates.length ? `${state.selectedDates.length} ${state.selectedDates.length === 1 ? 'día marcado' : 'días marcados'}${monthlyLimit && !isGrouped3m ? ` (paquete: ${monthlyLimit}/mes)` : ''}` : 'Aún no marcas ningún día'}</strong>
           </div>
           ${isGrouped3m && state.selectedCycleId === 'all' ? availableCycles.map(c => {
             const monthDays = buildDaysForCycle(c, slot.days);
             const prefix = `${c.year}-${String(c.monthIndex + 1).padStart(2, '0')}-`;
             const countInMonth = state.selectedDates.filter(k => k.startsWith(prefix)).length;
+            const extrasInMonth = monthlyLimit ? Math.max(0, countInMonth - monthlyLimit) : 0;
+            const quotaLabel = monthlyLimit
+              ? (extrasInMonth > 0
+                ? `${monthlyLimit} + ${extrasInMonth} adic. (${countInMonth} clases · +S/ ${extrasInMonth * 45})`
+                : `${countInMonth} / ${monthlyLimit} clases del paquete`)
+              : `${countInMonth} d.`;
             return `
               <div style="display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.09);">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                   <strong style="font-size:0.86rem;color:#f8fafc;">${escapeHtml(c.label)} · <span style="color:#00f0ff;">${escapeHtml(c.statusLabel)}</span></strong>
-                  <span style="font-size:0.74rem;color:#cbd5e1;">${escapeHtml(c.sublabel)} · <strong>${countInMonth} d.</strong></span>
+                  <span style="font-size:0.76rem;color:${extrasInMonth > 0 ? '#fde047' : '#cbd5e1'};"><strong>${escapeHtml(quotaLabel)}</strong></span>
                 </div>
                 ${renderDayChips(monthDays)}
               </div>
@@ -1013,6 +1176,7 @@
       btn.addEventListener('click', () => {
         const cfg = getConfig();
         state.selectedCycleId = btn.dataset.wizCycle;
+        state.pendingExtraDay = null;
         if (cfg.autoSelectSlotDays) {
           applyAutoSelectForCurrentSlot();
         } else if (cfg.cyclesCount !== 3) {
@@ -1028,6 +1192,7 @@
         const cfg = getConfig();
         state.selectedSlotId = btn.dataset.wizSlot;
         state.selectedDates = [];
+        state.pendingExtraDay = null;
         if (cfg.autoSelectSlotDays) {
           applyAutoSelectForCurrentSlot();
         }
@@ -1043,11 +1208,36 @@
         state.step1Error = '';
         if (state.isFreeTrial) {
           state.selectedDates = [key];
+          state.pendingExtraDay = null;
         } else {
           const idx = state.selectedDates.indexOf(key);
-          const maxDays = getConfig().cyclesCount === 3 ? 93 : 31;
-          if (idx >= 0) state.selectedDates.splice(idx, 1);
-          else if (state.selectedDates.length < maxDays) state.selectedDates.push(key);
+          if (idx >= 0) {
+            state.selectedDates.splice(idx, 1);
+            state.pendingExtraDay = null;
+          } else {
+            const cfg = getConfig();
+            const limit = getMonthlyClassLimit(cfg);
+            const monthPrefix = key.slice(0, 7);
+            const countInMonth = state.selectedDates.filter(k => k.startsWith(monthPrefix)).length;
+            if (limit && countInMonth >= limit) {
+              const [, mStr] = key.split('-');
+              const mIdx = Number(mStr) - 1;
+              state.pendingExtraDay = {
+                key,
+                monthPrefix,
+                monthLabel: MONTH_LABELS[mIdx] || monthPrefix,
+                limit,
+                newTotal: countInMonth + 1,
+                extraCount: countInMonth + 1 - limit,
+              };
+              render();
+              document.getElementById('wiz-extra-confirm')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              return;
+            }
+            const maxDays = cfg.cyclesCount === 3 ? 93 : 31;
+            if (state.selectedDates.length < maxDays) state.selectedDates.push(key);
+            state.pendingExtraDay = null;
+          }
         }
         render();
       });
@@ -1084,21 +1274,52 @@
           render();
         } else if (act === 'direct-wa') {
           sendToWhatsApp(true);
-        } else if (act === 'select-all-days') {
+        } else if (act === 'confirm-extra-yes') {
+          if (state.pendingExtraDay && !state.selectedDates.includes(state.pendingExtraDay.key)) {
+            state.selectedDates.push(state.pendingExtraDay.key);
+          }
+          state.pendingExtraDay = null;
+          state.step1Error = '';
+          render();
+        } else if (act === 'confirm-extra-no') {
+          if (state.pendingExtraDay) {
+            const { monthPrefix, limit } = state.pendingExtraDay;
+            const inMonth = state.selectedDates.filter(k => k.startsWith(monthPrefix)).sort().slice(0, limit);
+            const others = state.selectedDates.filter(k => !k.startsWith(monthPrefix));
+            state.selectedDates = [...others, ...inMonth];
+          }
+          state.pendingExtraDay = null;
+          render();
+        } else if (act === 'select-package-days' || act === 'select-all-days') {
           const cfg = getConfig();
           const slot = getSelectedSlot(cfg);
-          const cycleKeys = buildUpcomingDays(slot.days, false)
-            .filter(d => !d.holidayName)
-            .map(d => d.key);
-          if (cfg.cyclesCount === 3) {
-            state.selectedDates = Array.from(new Set([...state.selectedDates, ...cycleKeys]));
+          const limit = getMonthlyClassLimit(cfg);
+          state.pendingExtraDay = null;
+          if (cfg.cyclesCount === 3 && state.selectedCycleId === 'all') {
+            const picked = getAvailableCycles(cfg).flatMap(c => {
+              const keys = buildDaysForCycle(c, slot.days).filter(d => !d.holidayName).map(d => d.key);
+              return limit ? keys.slice(0, limit) : keys;
+            });
+            state.selectedDates = picked;
           } else {
-            state.selectedDates = cycleKeys;
+            const cycleKeys = buildUpcomingDays(slot.days, false)
+              .filter(d => !d.holidayName)
+              .map(d => d.key);
+            const capped = limit ? cycleKeys.slice(0, limit) : cycleKeys;
+            if (cfg.cyclesCount === 3) {
+              const c = getSelectedCycle();
+              const prefix = `${c.year}-${String(c.monthIndex + 1).padStart(2, '0')}-`;
+              const others = state.selectedDates.filter(k => !k.startsWith(prefix));
+              state.selectedDates = [...others, ...capped];
+            } else {
+              state.selectedDates = capped;
+            }
           }
           state.step1Error = '';
           render();
         } else if (act === 'clear-days') {
           const cfg = getConfig();
+          state.pendingExtraDay = null;
           if (cfg.cyclesCount === 3 && state.selectedCycleId !== 'all') {
             const c = getSelectedCycle();
             const prefix = `${c.year}-${String(c.monthIndex + 1).padStart(2, '0')}-`;
@@ -1108,10 +1329,12 @@
           }
           render();
         } else if (act === 'back-choice') {
+          state.pendingExtraDay = null;
           state.step1Error = '';
           state.step = 'choice';
           render();
         } else if (act === 'go-step2') {
+          state.pendingExtraDay = null;
           if (!state.selectedDates.length) {
             state.step1Error = state.isFreeTrial
               ? 'Por favor, marca el día de tu clase gratis en el calendario para continuar.'
@@ -1164,12 +1387,18 @@
     state.planLabel = opts.planLabel || cfg.name;
     state.priceText = opts.priceText || cfg.defaultPrice;
     state.priceNum = Number(opts.priceNum) || 0;
+    state.basePriceNum = state.priceNum;
+    state.basePriceText = state.priceText;
     state.sku = opts.sku || cfg.defaultSku;
     state.isFreeTrial = Boolean(opts.isFreeTrial);
     state.selectedPlanOptionId = '';
+    state.pendingExtraDay = null;
     if (Array.isArray(cfg.planOptions) && cfg.planOptions.length) {
-      const matched = cfg.planOptions.find(o => o.sku === state.sku || o.priceNum === state.priceNum) || cfg.planOptions[0];
-      applyPlanOption(matched);
+      const matched = cfg.planOptions.find(o => o.sku === state.sku || o.priceNum === state.priceNum) || cfg.planOptions[1] || cfg.planOptions[0];
+      const defaultOpt = cfg.type === 'integral'
+        ? (cfg.planOptions.find(o => o.sku === state.sku || o.priceNum === state.priceNum) || cfg.planOptions[0])
+        : matched;
+      applyPlanOption(defaultOpt);
     }
     const availableCycles = getAvailableCycles(cfg);
     state.selectedCycleId = cfg.cyclesCount === 3 ? 'all' : availableCycles[0].id;
