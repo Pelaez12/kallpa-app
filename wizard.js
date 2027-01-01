@@ -27,6 +27,16 @@
       startDay: 7,
       endDay: 28,
     },
+    {
+      id: 'marzo',
+      label: 'Ciclo Marzo',
+      sublabel: 'Del 7 al 31 de marzo',
+      year: 2027,
+      monthIndex: 2, // Marzo (0-indexed)
+      startDay: 7,
+      endDay: 31,
+      threeMonthOnly: true,
+    },
   ];
 
   const PERU_HOLIDAYS = new Map([
@@ -106,6 +116,7 @@
       name: 'Natación Integral (Natación + Gimnasio — 3 Meses)',
       type: 'integral',
       cashOnly: true,
+      cyclesCount: 3,
       defaultPrice: 'S/ 750 / S/ 870',
       defaultSku: 'KALLPA-NAT-INT-3M1',
       slots: [
@@ -240,8 +251,15 @@
     return `${y}-${m}-${day}`;
   }
 
+  function getAvailableCycles(cfg = getConfig()) {
+    return cfg?.cyclesCount === 3
+      ? MANUAL_CYCLES
+      : MANUAL_CYCLES.filter(c => !c.threeMonthOnly);
+  }
+
   function getSelectedCycle() {
-    return MANUAL_CYCLES.find(c => c.id === state.selectedCycleId) || MANUAL_CYCLES[0];
+    const list = getAvailableCycles();
+    return list.find(c => c.id === state.selectedCycleId) || list[0];
   }
 
   function buildUpcomingDays(allowedWeekdays, isFreeTrial = false) {
@@ -406,24 +424,26 @@
       ].join('\n');
     }
 
-    const lines = [
-      `Hola 👋 Envío mi pre-reserva y baucher de abono:`,
-      `• Programa: ${cfg.name}`,
-      `• Plan / Costo: ${state.planLabel || state.priceText} (${state.priceText || cfg.defaultPrice})`,
-      cfg.cashOnly ? `• Modalidad de pago: AL CONTADO (Promoción Natación Integral)` : null,
-      `• Nombres completos: ${state.fullName || 'Por indicar'}`,
-      `• Edad: ${state.age || 'Por indicar'}`,
-      isSwimProgram(cfg) ? `• Nivel de Natación: ${state.swimLevel}` : null,
-      `• Horario elegido: ${slot.label}`,
-      `• Ciclo elegido: ${getSelectedCycle().label} (${getSelectedCycle().sublabel})`,
-      `• Días que asistiré: ${daysText}`,
-      isSwimProgram(cfg)
-        ? `• Sede piscina: Colegio Teresa González de Fanning (Matrículas en Av. Talara 450, Jesús María)`
-        : `• Sede: Av. Talara 450, Jesús María`,
-      ``,
-      `Adjunto mi baucher de abono (Yape/Plin 955 882 306 Luis Peláez o BBVA).`,
-    ].filter(Boolean);
-    return lines.join('\n');
+      const cycleSummary = cfg.cyclesCount === 3
+        ? 'Plan 3 meses: Enero, Febrero y Marzo (inicio día 7 de cada mes)'
+        : `${getSelectedCycle().label} (${getSelectedCycle().sublabel})`;
+      return [
+        `Hola 👋 Envío mi pre-reserva y baucher de abono:`,
+        `• Programa: ${cfg.name}`,
+        `• Plan / Costo: ${state.planLabel || state.priceText} (${state.priceText || cfg.defaultPrice})`,
+        cfg.cashOnly ? `• Modalidad de pago: AL CONTADO (Promoción Natación Integral)` : null,
+        `• Nombres completos: ${state.fullName || 'Por indicar'}`,
+        `• Edad: ${state.age || 'Por indicar'}`,
+        isSwimProgram(cfg) ? `• Nivel de Natación: ${state.swimLevel}` : null,
+        `• Horario elegido: ${slot.label}`,
+        `• Ciclo elegido: ${cycleSummary}`,
+        `• Días que asistiré: ${daysText}`,
+        isSwimProgram(cfg)
+          ? `• Sede piscina: Colegio Teresa González de Fanning (Matrículas en Av. Talara 450, Jesús María)`
+          : `• Sede: Av. Talara 450, Jesús María`,
+        ``,
+        `Adjunto mi baucher de abono (Yape/Plin 955 882 306 Luis Peláez o BBVA).`,
+      ].filter(Boolean).join('\n');
   }
 
   function sendToWhatsApp(direct = false) {
@@ -518,20 +538,23 @@
     } else if (state.step === 1) {
       const days = buildUpcomingDays(slot.days, state.isFreeTrial);
       const selectableDays = days.filter(d => !d.holidayName);
-      const allSelected = selectableDays.length > 0 && state.selectedDates.length === selectableDays.length;
+      const allSelected = selectableDays.length > 0 && selectableDays.every(d => state.selectedDates.includes(d.key));
+      const availableCycles = getAvailableCycles(cfg);
       const activeCycle = getSelectedCycle();
       body = `
-        ${cfg.cashOnly ? `<div class="${cls('noticeBox')}"><strong>Pago al contado:</strong> La promoción Natación Integral requiere pago al contado. Selecciona tus días de natación.</div>` : ''}
+        ${cfg.cashOnly ? `<div class="${cls('noticeBox')}"><strong>Pago al contado:</strong> La promoción Natación Integral (3 meses) requiere pago al contado. Puedes elegir tus días en <strong>Enero, Febrero y Marzo</strong>.</div>` : ''}
         ${!state.isFreeTrial ? `
           <div style="display:flex;flex-direction:column;gap:8px;">
             <strong style="font-size:0.94rem;">1. Elige tu ciclo mensual <span style="color:#9fb0c7;font-weight:500;">(empieza el día 7 y termina a fin de mes)</span>:</strong>
             <div class="${cls('cycleRow')}">
-              ${MANUAL_CYCLES.map(c => {
+              ${availableCycles.map(c => {
                 const active = c.id === activeCycle.id;
+                const monthPrefix = `${c.year}-${String(c.monthIndex + 1).padStart(2, '0')}-`;
+                const countInCycle = state.selectedDates.filter(k => k.startsWith(monthPrefix)).length;
                 return `
                   <button type="button" class="${cls('cyclePill', active ? 'cyclePillSelected' : 'cyclePillIdle')}" data-wiz-cycle="${c.id}" aria-pressed="${active ? 'true' : 'false'}">
                     <span>${escapeHtml(c.label)} ${active ? '· ✓ SELECCIONADO' : ''}</span>
-                    <span style="font-size:0.74rem;font-weight:600;color:${active ? '#a5f3fc' : '#9fb0c7'};">${escapeHtml(c.sublabel)}</span>
+                    <span style="font-size:0.74rem;font-weight:600;color:${active ? '#a5f3fc' : '#9fb0c7'};">${escapeHtml(c.sublabel)}${countInCycle ? ` · ${countInCycle} d.` : ''}</span>
                   </button>
                 `;
               }).join('')}
@@ -660,7 +683,7 @@
           <strong>Resumen de tu pre-reserva:</strong>
           <span>• <strong>Plan / Costo:</strong> ${escapeHtml(state.planLabel || cfg.name)} — <strong style="color:#ffc700;">${escapeHtml(state.priceText || cfg.defaultPrice)}</strong>${cfg.cashOnly ? ' (AL CONTADO)' : ''}</span>
           <span>• <strong>Horario:</strong> ${escapeHtml(slot.label)}</span>
-          ${!state.isFreeTrial ? `<span>• <strong>Ciclo:</strong> ${escapeHtml(getSelectedCycle().label)} (${escapeHtml(getSelectedCycle().sublabel)})</span>` : ''}
+          ${!state.isFreeTrial ? `<span>• <strong>Ciclo:</strong> ${cfg.cyclesCount === 3 ? 'Plan 3 meses: Enero, Febrero y Marzo (inicio día 7)' : `${escapeHtml(getSelectedCycle().label)} (${escapeHtml(getSelectedCycle().sublabel)})`}</span>` : ''}
           <span>• <strong>Días seleccionados:</strong> ${escapeHtml(daysSummary)}</span>
         </div>
 
@@ -744,8 +767,12 @@
 
     dialog.querySelectorAll('[data-wiz-cycle]').forEach(btn => {
       btn.addEventListener('click', () => {
+        const cfg = getConfig();
         state.selectedCycleId = btn.dataset.wizCycle;
-        state.selectedDates = [];
+        // Preserve already-marked dates across Enero/Febrero/Marzo in 3-month plans
+        if (cfg.cyclesCount !== 3) {
+          state.selectedDates = [];
+        }
         state.step1Error = '';
         render();
       });
@@ -769,8 +796,9 @@
           state.selectedDates = [key];
         } else {
           const idx = state.selectedDates.indexOf(key);
+          const maxDays = getConfig().cyclesCount === 3 ? 93 : 31;
           if (idx >= 0) state.selectedDates.splice(idx, 1);
-          else if (state.selectedDates.length < 31) state.selectedDates.push(key);
+          else if (state.selectedDates.length < maxDays) state.selectedDates.push(key);
         }
         render();
       });
@@ -809,13 +837,25 @@
         } else if (act === 'select-all-days') {
           const cfg = getConfig();
           const slot = getSelectedSlot(cfg);
-          state.selectedDates = buildUpcomingDays(slot.days, false)
+          const cycleKeys = buildUpcomingDays(slot.days, false)
             .filter(d => !d.holidayName)
             .map(d => d.key);
+          if (cfg.cyclesCount === 3) {
+            state.selectedDates = Array.from(new Set([...state.selectedDates, ...cycleKeys]));
+          } else {
+            state.selectedDates = cycleKeys;
+          }
           state.step1Error = '';
           render();
         } else if (act === 'clear-days') {
-          state.selectedDates = [];
+          const cfg = getConfig();
+          if (cfg.cyclesCount === 3) {
+            const c = getSelectedCycle();
+            const prefix = `${c.year}-${String(c.monthIndex + 1).padStart(2, '0')}-`;
+            state.selectedDates = state.selectedDates.filter(k => !k.startsWith(prefix));
+          } else {
+            state.selectedDates = [];
+          }
           render();
         } else if (act === 'back-choice') {
           state.step1Error = '';
