@@ -3,41 +3,69 @@
  * Styled exclusively with Meta StyleX atomic classes (stylex-generated.css / stylex-classes.js).
  */
 (() => {
+  const MONTH_FULL_NAMES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre'];
+  const MONTH_LABELS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
   /**
-   * CICLOS MENSUALES (actualización manual):
-   * Cada ciclo inicia el día 7 del mes y termina el último día de ese mismo mes.
-   * Diciembre es un ciclo aparte y no se mezcla con Enero ni Febrero.
+   * CICLOS MENSUALES AUTOMÁTICOS (con opción de sobreescritura manual):
+   * - Detecta automáticamente en qué mes y día estamos hoy.
+   * - Cada ciclo inicia el día 7 del mes y termina el último día de ese mes.
+   * - Si faltan menos de 7 días para terminar el mes actual (ej. fin de diciembre),
+   *   el primer ciclo disponible pasa automáticamente al siguiente mes (Enero),
+   *   agrupando Enero + Febrero + Marzo para paquetes de 3 meses.
+   * - Para forzar ciclos manualmente, reemplaza `null` por un arreglo de objetos.
    */
-  const MANUAL_CYCLES = [
-    {
-      id: 'enero',
-      label: 'Ciclo Enero',
-      sublabel: 'Del 7 al 31 de enero',
-      year: 2027,
-      monthIndex: 0, // Enero (0-indexed)
-      startDay: 7,
-      endDay: 31,
-    },
-    {
-      id: 'febrero',
-      label: 'Ciclo Febrero',
-      sublabel: 'Del 7 al 28 de febrero',
-      year: 2027,
-      monthIndex: 1, // Febrero (0-indexed)
-      startDay: 7,
-      endDay: 28,
-    },
-    {
-      id: 'marzo',
-      label: 'Ciclo Marzo',
-      sublabel: 'Del 7 al 31 de marzo',
-      year: 2027,
-      monthIndex: 2, // Marzo (0-indexed)
-      startDay: 7,
-      endDay: 31,
-      threeMonthOnly: true,
-    },
-  ];
+  const MANUAL_CYCLES_OVERRIDE = null;
+
+  function buildDynamicCycles(count = 2, refDate = new Date()) {
+    if (Array.isArray(MANUAL_CYCLES_OVERRIDE) && MANUAL_CYCLES_OVERRIDE.length) {
+      return MANUAL_CYCLES_OVERRIDE.slice(0, count);
+    }
+    const now = new Date(refDate);
+    now.setHours(12, 0, 0, 0);
+    const curYear = now.getFullYear();
+    const curMonth = now.getMonth();
+    const curDay = now.getDate();
+    const daysInCurMonth = new Date(curYear, curMonth + 1, 0).getDate();
+    const daysLeftInCurMonth = daysInCurMonth - curDay;
+
+    // If fewer than 7 days remain in the current month (e.g., Dec 25–31),
+    // start from the 1st cycle of next month (never mixing old cycle days).
+    const firstMonthOffset = daysLeftInCurMonth < 7 ? 1 : 0;
+    const out = [];
+
+    for (let i = 0; i < count; i++) {
+      const target = new Date(curYear, curMonth + firstMonthOffset + i, 1, 12);
+      const y = target.getFullYear();
+      const m = target.getMonth();
+      const endDay = new Date(y, m + 1, 0).getDate();
+      const isCurrentMonth = y === curYear && m === curMonth;
+      const inProgress = isCurrentMonth && curDay >= 7;
+      const effectiveStartDay = inProgress ? curDay : 7;
+      const id = `${y}-${String(m + 1).padStart(2, '0')}`;
+      out.push({
+        id,
+        label: `Ciclo ${MONTH_LABELS[m]}`,
+        monthLabel: MONTH_LABELS[m],
+        sublabel: `Del 7 al ${endDay} de ${MONTH_FULL_NAMES[m]}`,
+        statusLabel: inProgress
+          ? `En curso · inició 7 ${MONTH_NAMES[m].toLowerCase()}`
+          : `Inicia el 7 de ${MONTH_FULL_NAMES[m]}`,
+        inProgress,
+        year: y,
+        monthIndex: m,
+        startDay: 7,
+        effectiveStartDay,
+        endDay,
+      });
+    }
+    return out;
+  }
+
+  function getTodayBannerText(refDate = new Date()) {
+    const d = new Date(refDate);
+    return `Hoy: ${d.getDate()} de ${MONTH_FULL_NAMES[d.getMonth()]} de ${d.getFullYear()}`;
+  }
 
   const PERU_HOLIDAYS = new Map([
     ['2026-01-01', 'Año Nuevo'],
@@ -278,9 +306,8 @@
   }
 
   function getAvailableCycles(cfg = getConfig()) {
-    return cfg?.cyclesCount === 3
-      ? MANUAL_CYCLES
-      : MANUAL_CYCLES.filter(c => !c.threeMonthOnly);
+    const count = cfg?.cyclesCount === 3 ? 3 : 2;
+    return buildDynamicCycles(count);
   }
 
   function getSelectedCycle() {
@@ -288,10 +315,35 @@
     return list.find(c => c.id === state.selectedCycleId) || list[0];
   }
 
-  function buildUpcomingDays(allowedWeekdays, isFreeTrial = false) {
+  function buildDaysForCycle(cycle, allowedWeekdays) {
     const out = [];
+    const start = new Date(cycle.year, cycle.monthIndex, cycle.effectiveStartDay || cycle.startDay, 12);
+    const end = new Date(cycle.year, cycle.monthIndex, cycle.endDay, 12);
+    const cursor = new Date(start);
 
+    while (cursor <= end) {
+      const dow = cursor.getDay();
+      if (!allowedWeekdays || !allowedWeekdays.length || allowedWeekdays.includes(dow)) {
+        const key = isoDate(cursor);
+        const holidayName = PERU_HOLIDAYS.get(key) || null;
+        out.push({
+          key,
+          label: `${DAY_NAMES[dow]} ${cursor.getDate()} ${MONTH_NAMES[cursor.getMonth()]}`,
+          dayName: DAY_NAMES[dow],
+          dayNum: cursor.getDate(),
+          monthName: MONTH_NAMES[cursor.getMonth()],
+          holidayName,
+          isCycleStart: cursor.getDate() === cycle.startDay,
+        });
+      }
+      cursor.setDate(cursor.getDate() + 1);
+    }
+    return out;
+  }
+
+  function buildUpcomingDays(allowedWeekdays, isFreeTrial = false) {
     if (isFreeTrial) {
+      const out = [];
       const base = new Date();
       base.setHours(12, 0, 0, 0);
       const end = new Date(base);
@@ -317,30 +369,36 @@
       return out;
     }
 
-    // Strict manual cycle: from startDay (7) to endDay (last day of that exact month)
-    const cycle = getSelectedCycle();
-    const start = new Date(cycle.year, cycle.monthIndex, cycle.startDay, 12);
-    const end = new Date(cycle.year, cycle.monthIndex, cycle.endDay, 12);
-    const cursor = new Date(start);
-
-    while (cursor <= end) {
-      const dow = cursor.getDay();
-      if (!allowedWeekdays || !allowedWeekdays.length || allowedWeekdays.includes(dow)) {
-        const key = isoDate(cursor);
-        const holidayName = PERU_HOLIDAYS.get(key) || null;
-        out.push({
-          key,
-          label: `${DAY_NAMES[dow]} ${cursor.getDate()} ${MONTH_NAMES[cursor.getMonth()]}`,
-          dayName: DAY_NAMES[dow],
-          dayNum: cursor.getDate(),
-          monthName: MONTH_NAMES[cursor.getMonth()],
-          holidayName,
-          isCycleStart: cursor.getDate() === cycle.startDay,
-        });
-      }
-      cursor.setDate(cursor.getDate() + 1);
+    const cfg = getConfig();
+    if (cfg.cyclesCount === 3 && state.selectedCycleId === 'all') {
+      return getAvailableCycles(cfg).flatMap(c => buildDaysForCycle(c, allowedWeekdays));
     }
-    return out;
+    return buildDaysForCycle(getSelectedCycle(), allowedWeekdays);
+  }
+
+  function formatGroupedSelectedDates(cfg = getConfig()) {
+    if (!state.selectedDates.length) return 'Por coordinar';
+    const sorted = [...state.selectedDates].sort();
+    if (cfg.cyclesCount === 3) {
+      const cycles = getAvailableCycles(cfg);
+      const parts = cycles.map(c => {
+        const prefix = `${c.year}-${String(c.monthIndex + 1).padStart(2, '0')}-`;
+        const inMonth = sorted.filter(k => k.startsWith(prefix));
+        if (!inMonth.length) return null;
+        const labels = inMonth.map(k => {
+          const [y, m, d] = k.split('-').map(Number);
+          const dt = new Date(y, m - 1, d, 12);
+          return `${DAY_NAMES[dt.getDay()]} ${d}/${String(m).padStart(2, '0')}`;
+        }).join(', ');
+        return `${c.monthLabel} (${inMonth.length}): ${labels}`;
+      }).filter(Boolean);
+      if (parts.length) return parts.join(' | ');
+    }
+    return sorted.map(k => {
+      const [y, m, d] = k.split('-').map(Number);
+      const dt = new Date(y, m - 1, d, 12);
+      return `${DAY_NAMES[dt.getDay()]} ${d}/${String(m).padStart(2, '0')}`;
+    }).join(', ');
   }
 
   function escapeHtml(str) {
@@ -361,7 +419,7 @@
     sku: '',
     isFreeTrial: false,
     selectedPlanOptionId: '',
-    selectedCycleId: MANUAL_CYCLES[0].id,
+    selectedCycleId: '',
     selectedSlotId: '',
     selectedDates: [],
     step1Error: '',
@@ -522,13 +580,7 @@
   function buildWhatsAppMessage() {
     const cfg = getConfig();
     const slot = getSelectedSlot(cfg);
-    const daysText = state.selectedDates.length
-      ? state.selectedDates.map(k => {
-        const [y, m, d] = k.split('-').map(Number);
-        const dt = new Date(y, m - 1, d, 12);
-        return `${DAY_NAMES[dt.getDay()]} ${d}/${String(m).padStart(2, '0')}`;
-      }).join(', ')
-      : 'Por coordinar';
+    const daysText = formatGroupedSelectedDates(cfg);
 
     if (state.isFreeTrial) {
       return [
@@ -541,8 +593,10 @@
       ].join('\n');
     }
 
+      const cyclesList = getAvailableCycles(cfg);
+      const groupedLabel = cyclesList.map(c => c.monthLabel).join(' + ');
       const cycleSummary = cfg.cyclesCount === 3
-        ? 'Plan 3 meses: Enero, Febrero y Marzo (inicio día 7 de cada mes)'
+        ? `Paquete agrupado 3 meses: ${groupedLabel} (inicio día 7 de cada mes)`
         : `${getSelectedCycle().label} (${getSelectedCycle().sublabel})`;
     const dyn = getDynamicPriceInfo();
     const effectivePriceText = dyn ? `S/ ${dyn.total}` : (state.priceText || cfg.defaultPrice);
@@ -663,10 +717,33 @@
       const allSelected = selectableDays.length > 0 && selectableDays.every(d => state.selectedDates.includes(d.key));
       const availableCycles = getAvailableCycles(cfg);
       const activeCycle = getSelectedCycle();
+      const isGrouped3m = cfg.cyclesCount === 3;
+      const groupedMonthsTitle = availableCycles.map(c => c.monthLabel).join(' + ');
       const hasPlanOptions = Array.isArray(cfg.planOptions) && cfg.planOptions.length > 0;
       const stepOffset = hasPlanOptions ? 1 : 0;
+      const renderDayChips = (dayList) => `
+        <div class="${cls('calendarGrid')}">
+          ${dayList.map(d => {
+            const selected = state.selectedDates.includes(d.key);
+            const disabled = !!d.holidayName;
+            const chipVariant = disabled
+              ? 'dayChipHoliday'
+              : (selected ? 'dayChipSelected' : (d.isCycleStart ? 'dayChipStart' : 'dayChipIdle'));
+            return `
+              <button type="button" class="${cls('dayChip', chipVariant)}"
+                data-wiz-day="${d.key}" aria-pressed="${selected ? 'true' : 'false'}" ${disabled ? 'disabled title="Feriado — Cerrado"' : ''}>
+                <span style="font-size:0.74rem;opacity:0.9;">${d.dayName}</span>
+                <span style="font-size:1.12rem;font-weight:900;line-height:1.1;">${d.dayNum} ${d.monthName}</span>
+                <span style="font-size:0.62rem;font-weight:900;letter-spacing:0.03em;margin-top:2px;${selected ? 'color:#00f0ff;' : (d.isCycleStart ? 'color:#fde047;' : 'color:#94a3b8;')}">${
+                  d.holidayName ? 'FERIADO' : (selected ? '✓ SELECCIONADO' : (d.isCycleStart ? 'INICIO DÍA 7' : 'Tocar'))
+                }</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
       body = `
-        ${cfg.cashOnly ? `<div class="${cls('noticeBox')}"><strong>Pago al contado:</strong> La promoción Natación Integral (3 meses) requiere pago al contado. Elige tu paquete (S/ 750 o S/ 870) y arma libremente tus días de lunes a sábado en <strong>Enero, Febrero y Marzo</strong>.</div>` : ''}
+        ${cfg.cashOnly ? `<div class="${cls('noticeBox')}"><strong>Pago al contado:</strong> La promoción Natación Integral agrupa <strong>3 meses (${escapeHtml(groupedMonthsTitle)})</strong>. ${escapeHtml(getTodayBannerText())}.</div>` : ''}
         ${hasPlanOptions ? `
           <div style="display:flex;flex-direction:column;gap:8px;">
             <strong style="font-size:0.94rem;">1. Elige tu opción de paquete (3 meses):</strong>
@@ -692,16 +769,22 @@
         ` : ''}
         ${!state.isFreeTrial ? `
           <div style="display:flex;flex-direction:column;gap:8px;">
-            <strong style="font-size:0.94rem;">${1 + stepOffset}. Elige tu ciclo mensual <span style="color:#9fb0c7;font-weight:500;">(empieza el día 7 y termina a fin de mes)</span>:</strong>
+            <strong style="font-size:0.94rem;">${1 + stepOffset}. ${isGrouped3m ? `Ciclos agrupados: ${escapeHtml(groupedMonthsTitle)}` : 'Elige tu ciclo mensual'} <span style="color:#9fb0c7;font-weight:500;">(${escapeHtml(getTodayBannerText())} · cada ciclo inicia el día 7)</span>:</strong>
             <div class="${cls('cycleRow')}">
+              ${isGrouped3m ? `
+                <button type="button" class="${cls('cyclePill', state.selectedCycleId === 'all' ? 'cyclePillSelected' : 'cyclePillIdle')}" data-wiz-cycle="all" aria-pressed="${state.selectedCycleId === 'all' ? 'true' : 'false'}">
+                  <span>Ver 3 meses juntos ${state.selectedCycleId === 'all' ? '· ✓' : ''}</span>
+                  <span style="font-size:0.72rem;font-weight:600;color:${state.selectedCycleId === 'all' ? '#a5f3fc' : '#9fb0c7'};">${escapeHtml(groupedMonthsTitle)}</span>
+                </button>
+              ` : ''}
               ${availableCycles.map(c => {
-                const active = c.id === activeCycle.id;
+                const active = state.selectedCycleId === c.id;
                 const monthPrefix = `${c.year}-${String(c.monthIndex + 1).padStart(2, '0')}-`;
                 const countInCycle = state.selectedDates.filter(k => k.startsWith(monthPrefix)).length;
                 return `
                   <button type="button" class="${cls('cyclePill', active ? 'cyclePillSelected' : 'cyclePillIdle')}" data-wiz-cycle="${c.id}" aria-pressed="${active ? 'true' : 'false'}">
-                    <span>${escapeHtml(c.label)} ${active ? '· ✓ SELECCIONADO' : ''}</span>
-                    <span style="font-size:0.74rem;font-weight:600;color:${active ? '#a5f3fc' : '#9fb0c7'};">${escapeHtml(c.sublabel)}${countInCycle ? ` · ${countInCycle} d.` : ''}</span>
+                    <span>${escapeHtml(c.label)} ${active ? '· ✓' : ''}</span>
+                    <span style="font-size:0.72rem;font-weight:600;color:${active ? '#a5f3fc' : '#9fb0c7'};">${escapeHtml(c.statusLabel)}${countInCycle ? ` · ${countInCycle} d.` : ''}</span>
                   </button>
                 `;
               }).join('')}
@@ -732,27 +815,22 @@
             ` : ''}
           </div>
           <div style="font-size:0.82rem;color:#a5f3fc;font-weight:700;padding:8px 12px;border-radius:10px;background:rgba(0,240,255,0.08);border:1px solid rgba(0,240,255,0.28);">
-            ${!state.isFreeTrial ? `${escapeHtml(activeCycle.label)} (${escapeHtml(activeCycle.sublabel)}) · ` : ''}Turno: ${escapeHtml(slot.label)} · <strong>${state.selectedDates.length ? `${state.selectedDates.length} ${state.selectedDates.length === 1 ? 'día marcado' : 'días marcados'}` : 'Aún no marcas ningún día'}</strong>
+            ${!state.isFreeTrial ? `${isGrouped3m && state.selectedCycleId === 'all' ? `Paquete 3 meses (${escapeHtml(groupedMonthsTitle)})` : `${escapeHtml(activeCycle.label)} (${escapeHtml(activeCycle.sublabel)})`} · ` : ''}Turno: ${escapeHtml(slot.label)} · <strong>${state.selectedDates.length ? `${state.selectedDates.length} ${state.selectedDates.length === 1 ? 'día marcado' : 'días marcados'}` : 'Aún no marcas ningún día'}</strong>
           </div>
-          <div class="${cls('calendarGrid')}">
-            ${days.map(d => {
-              const selected = state.selectedDates.includes(d.key);
-              const disabled = !!d.holidayName;
-              const chipVariant = disabled
-                ? 'dayChipHoliday'
-                : (selected ? 'dayChipSelected' : (d.isCycleStart ? 'dayChipStart' : 'dayChipIdle'));
-              return `
-                <button type="button" class="${cls('dayChip', chipVariant)}"
-                  data-wiz-day="${d.key}" aria-pressed="${selected ? 'true' : 'false'}" ${disabled ? 'disabled title="Feriado — Cerrado"' : ''}>
-                  <span style="font-size:0.74rem;opacity:0.9;">${d.dayName}</span>
-                  <span style="font-size:1.12rem;font-weight:900;line-height:1.1;">${d.dayNum} ${d.monthName}</span>
-                  <span style="font-size:0.62rem;font-weight:900;letter-spacing:0.03em;margin-top:2px;${selected ? 'color:#00f0ff;' : (d.isCycleStart ? 'color:#fde047;' : 'color:#94a3b8;')}">${
-                    d.holidayName ? 'FERIADO' : (selected ? '✓ SELECCIONADO' : (d.isCycleStart ? 'INICIO DÍA 7' : 'Tocar'))
-                  }</span>
-                </button>
-              `;
-            }).join('')}
-          </div>
+          ${isGrouped3m && state.selectedCycleId === 'all' ? availableCycles.map(c => {
+            const monthDays = buildDaysForCycle(c, slot.days);
+            const prefix = `${c.year}-${String(c.monthIndex + 1).padStart(2, '0')}-`;
+            const countInMonth = state.selectedDates.filter(k => k.startsWith(prefix)).length;
+            return `
+              <div style="display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.09);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <strong style="font-size:0.86rem;color:#f8fafc;">${escapeHtml(c.label)} · <span style="color:#00f0ff;">${escapeHtml(c.statusLabel)}</span></strong>
+                  <span style="font-size:0.74rem;color:#cbd5e1;">${escapeHtml(c.sublabel)} · <strong>${countInMonth} d.</strong></span>
+                </div>
+                ${renderDayChips(monthDays)}
+              </div>
+            `;
+          }).join('') : renderDayChips(days)}
           ${dynPrice ? `
             <div id="wiz-dynamic-price" class="${cls('infoBox')}" style="border-color:rgba(255,199,0,0.45);background:rgba(255,199,0,0.08);display:flex;flex-direction:column;gap:4px;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -831,20 +909,16 @@
       `;
     } else if (state.step === 3) {
       const swim = isSwimProgram(cfg);
-      const daysSummary = state.selectedDates.length
-        ? state.selectedDates.map(k => {
-          const [y, m, d] = k.split('-').map(Number);
-          const dt = new Date(y, m - 1, d, 12);
-          return `${DAY_NAMES[dt.getDay()]} ${d}/${String(m).padStart(2, '0')}`;
-        }).join(', ')
-        : 'Por coordinar';
+      const daysSummary = formatGroupedSelectedDates(cfg);
+      const cyclesList = getAvailableCycles(cfg);
+      const groupedLabel = cyclesList.map(c => c.monthLabel).join(' + ');
 
       body = `
         <div class="${cls('infoBox')}" style="display:flex;flex-direction:column;gap:6px;">
           <strong>Resumen de tu pre-reserva:</strong>
           <span>• <strong>Plan / Costo:</strong> ${escapeHtml(state.planLabel || cfg.name)} — <strong style="color:#ffc700;">${escapeHtml(state.priceText || cfg.defaultPrice)}</strong>${dynPrice ? ` (${escapeHtml(dynPrice.detail)})` : ''}${cfg.cashOnly ? ' (AL CONTADO)' : ''}</span>
           <span>• <strong>Horario:</strong> ${escapeHtml(slot.label)}</span>
-          ${!state.isFreeTrial ? `<span>• <strong>Ciclo:</strong> ${cfg.cyclesCount === 3 ? 'Plan 3 meses: Enero, Febrero y Marzo (inicio día 7)' : `${escapeHtml(getSelectedCycle().label)} (${escapeHtml(getSelectedCycle().sublabel)})`}</span>` : ''}
+          ${!state.isFreeTrial ? `<span>• <strong>Ciclo:</strong> ${cfg.cyclesCount === 3 ? `Paquete agrupado 3 meses: ${escapeHtml(groupedLabel)} (inicio día 7)` : `${escapeHtml(getSelectedCycle().label)} (${escapeHtml(getSelectedCycle().sublabel)})`}</span>` : ''}
           <span>• <strong>Días seleccionados:</strong> ${escapeHtml(daysSummary)}</span>
         </div>
 
@@ -1025,7 +1099,7 @@
           render();
         } else if (act === 'clear-days') {
           const cfg = getConfig();
-          if (cfg.cyclesCount === 3) {
+          if (cfg.cyclesCount === 3 && state.selectedCycleId !== 'all') {
             const c = getSelectedCycle();
             const prefix = `${c.year}-${String(c.monthIndex + 1).padStart(2, '0')}-`;
             state.selectedDates = state.selectedDates.filter(k => !k.startsWith(prefix));
@@ -1097,7 +1171,8 @@
       const matched = cfg.planOptions.find(o => o.sku === state.sku || o.priceNum === state.priceNum) || cfg.planOptions[0];
       applyPlanOption(matched);
     }
-    state.selectedCycleId = MANUAL_CYCLES[0].id;
+    const availableCycles = getAvailableCycles(cfg);
+    state.selectedCycleId = cfg.cyclesCount === 3 ? 'all' : availableCycles[0].id;
     state.selectedSlotId = cfg.slots[0].id;
     state.selectedDates = [];
     if (state.step === 1) {
