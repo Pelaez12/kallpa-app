@@ -95,6 +95,7 @@
       name: 'Natación de Verano — Niñas y niños',
       type: 'swim',
       autoSelectSlotDays: true,
+      dynamicSwimPricing: true,
       defaultPrice: 'Desde S/ 270',
       defaultSku: 'KALLPA-NAT-NINO-8M',
       slots: [
@@ -106,6 +107,7 @@
       name: 'Natación de Verano — Adultos',
       type: 'swim',
       autoSelectSlotDays: true,
+      dynamicSwimPricing: true,
       defaultPrice: 'Desde S/ 270',
       defaultSku: 'KALLPA-NAT-ADUL-8M',
       slots: [
@@ -207,7 +209,8 @@
     kallpaNatacion: {
       name: 'Clases Grupales de Natación',
       type: 'swim',
-      defaultPrice: 'Desde S/ 270',
+      dynamicSwimPricing: true,
+      defaultPrice: 'Desde S/ 160',
       defaultSku: 'KALLPA-NAT-ADUL-8M',
       slots: [
         { id: 'kn-lv', label: 'Lunes a viernes · 9:00 p. m. a 10:00 p. m.', note: 'Piscina temperada Col. Fanning', days: [1, 2, 3, 4, 5] },
@@ -414,6 +417,78 @@
       .map(d => d.key);
   }
 
+  /**
+   * Tarifario oficial de Natación Grupal por número de clases marcadas:
+   * - 1 a 3 clases: n × S/ 45 (paquete personalizado)
+   * - 4 clases: S/ 160
+   * - 5 a 7 clases: S/ 160 + (n - 4) × S/ 45 (ej. 5 -> S/ 205, 6 -> S/ 250)
+   * - 8 clases: S/ 270
+   * - 9 a 11 clases: S/ 270 + (n - 8) × S/ 45 (ej. 9 -> S/ 315)
+   * - 12 clases: S/ 330
+   * - > 12 clases: S/ 330 + (n - 12) × S/ 45
+   */
+  function calculateSwimGroupPrice(count) {
+    const n = Number(count) || 0;
+    if (n <= 0) return null;
+    if (n < 4) {
+      return {
+        total: n * 45,
+        detail: `Paquete personalizado (${n} ${n === 1 ? 'clase' : 'clases'} × S/ 45)`,
+        tip: '',
+      };
+    }
+    if (n === 4) {
+      return { total: 160, detail: 'Paquete de 4 clases (S/ 160)', tip: '' };
+    }
+    if (n < 8) {
+      const extra = n - 4;
+      const total = 160 + extra * 45;
+      return {
+        total,
+        detail: `Paquete 4 clases (S/ 160) + ${extra} ${extra === 1 ? 'clase adicional' : 'clases adicionales'} (${extra} × S/ 45)`,
+        tip: n === 7 ? 'Tip: con 1 clase más (8 clases) te sale S/ 270 y ahorras S/ 25.' : '',
+      };
+    }
+    if (n === 8) {
+      return { total: 270, detail: 'Paquete de 8 clases (S/ 270)', tip: '' };
+    }
+    if (n < 12) {
+      const extra = n - 8;
+      const total = 270 + extra * 45;
+      return {
+        total,
+        detail: `Paquete 8 clases (S/ 270) + ${extra} ${extra === 1 ? 'clase adicional' : 'clases adicionales'} (${extra} × S/ 45)`,
+        tip: n >= 10 ? 'Tip: el paquete de 12 clases cuesta S/ 330.' : '',
+      };
+    }
+    if (n === 12) {
+      return { total: 330, detail: 'Paquete de 12 clases (S/ 330)', tip: '' };
+    }
+    const extra = n - 12;
+    return {
+      total: 330 + extra * 45,
+      detail: `Paquete 12 clases (S/ 330) + ${extra} ${extra === 1 ? 'clase adicional' : 'clases adicionales'} (${extra} × S/ 45)`,
+      tip: '',
+    };
+  }
+
+  function isTwoMonthSummerPromo() {
+    return /2\s*meses/i.test(state.planLabel || '') && (state.priceNum === 500 || state.priceNum === 600);
+  }
+
+  function getDynamicPriceInfo() {
+    const cfg = getConfig();
+    if (state.isFreeTrial || !cfg.dynamicSwimPricing || isTwoMonthSummerPromo()) return null;
+    return calculateSwimGroupPrice(state.selectedDates.length);
+  }
+
+  function syncDynamicPriceState() {
+    const dyn = getDynamicPriceInfo();
+    if (!dyn) return;
+    state.priceNum = dyn.total;
+    state.priceText = `S/ ${dyn.total}`;
+  }
+
   function applyPlanOption(opt) {
     if (!opt) return;
     state.selectedPlanOptionId = opt.id;
@@ -469,23 +544,26 @@
       const cycleSummary = cfg.cyclesCount === 3
         ? 'Plan 3 meses: Enero, Febrero y Marzo (inicio día 7 de cada mes)'
         : `${getSelectedCycle().label} (${getSelectedCycle().sublabel})`;
-      return [
-        `Hola 👋 Envío mi pre-reserva y baucher de abono:`,
-        `• Programa: ${cfg.name}`,
-        `• Plan / Costo: ${state.planLabel || state.priceText} (${state.priceText || cfg.defaultPrice})`,
-        cfg.cashOnly ? `• Modalidad de pago: AL CONTADO (Promoción Natación Integral)` : null,
-        `• Nombres completos: ${state.fullName || 'Por indicar'}`,
-        `• Edad: ${state.age || 'Por indicar'}`,
-        isSwimProgram(cfg) ? `• Nivel de Natación: ${state.swimLevel}` : null,
-        `• Horario elegido: ${slot.label}`,
-        `• Ciclo elegido: ${cycleSummary}`,
-        `• Días que asistiré: ${daysText}`,
-        isSwimProgram(cfg)
-          ? `• Sede piscina: Colegio Teresa González de Fanning (Matrículas en Av. Talara 450, Jesús María)`
-          : `• Sede: Av. Talara 450, Jesús María`,
-        ``,
-        `Adjunto mi baucher de abono (Yape/Plin 955 882 306 Luis Peláez o BBVA).`,
-      ].filter(Boolean).join('\n');
+    const dyn = getDynamicPriceInfo();
+    const effectivePriceText = dyn ? `S/ ${dyn.total}` : (state.priceText || cfg.defaultPrice);
+    const lines = [
+      `Hola 👋 Envío mi pre-reserva y baucher de abono:`,
+      `• Programa: ${cfg.name}`,
+      `• Plan / Costo: ${state.planLabel || effectivePriceText} (${effectivePriceText})${dyn ? ` — ${dyn.detail}` : ''}`,
+      cfg.cashOnly ? `• Modalidad de pago: AL CONTADO (Promoción Natación Integral)` : null,
+      `• Nombres completos: ${state.fullName || 'Por indicar'}`,
+      `• Edad: ${state.age || 'Por indicar'}`,
+      isSwimProgram(cfg) ? `• Nivel de Natación: ${state.swimLevel}` : null,
+      `• Horario elegido: ${slot.label}`,
+      `• Ciclo elegido: ${cycleSummary}`,
+      `• Días que asistiré (${state.selectedDates.length}): ${daysText}`,
+      isSwimProgram(cfg)
+        ? `• Sede piscina: Colegio Teresa González de Fanning (Matrículas en Av. Talara 450, Jesús María)`
+        : `• Sede: Av. Talara 450, Jesús María`,
+      ``,
+      `Adjunto mi baucher de abono (Yape/Plin 955 882 306 Luis Peláez o BBVA).`,
+    ].filter(Boolean);
+    return lines.join('\n');
   }
 
   function sendToWhatsApp(direct = false) {
@@ -527,6 +605,8 @@
     if (!dialog) return;
     const cfg = getConfig();
     const slot = getSelectedSlot(cfg);
+    syncDynamicPriceState();
+    const dynPrice = getDynamicPriceInfo();
     const headerHtml = `
       <div class="${cls('header')}">
         <div>
@@ -673,6 +753,20 @@
               `;
             }).join('')}
           </div>
+          ${dynPrice ? `
+            <div id="wiz-dynamic-price" class="${cls('infoBox')}" style="border-color:rgba(255,199,0,0.45);background:rgba(255,199,0,0.08);display:flex;flex-direction:column;gap:4px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong style="font-size:0.92rem;color:#f8fafc;">Costo estimado (${state.selectedDates.length} ${state.selectedDates.length === 1 ? 'clase' : 'clases'}):</strong>
+                <span style="font-size:1.2rem;font-weight:900;color:#ffc700;">S/ ${dynPrice.total}</span>
+              </div>
+              <span style="font-size:0.78rem;color:#e2e8f0;">${escapeHtml(dynPrice.detail)}</span>
+              ${dynPrice.tip ? `<span style="font-size:0.76rem;color:#00f0ff;font-weight:700;">${escapeHtml(dynPrice.tip)}</span>` : ''}
+            </div>
+          ` : (cfg.dynamicSwimPricing && !state.isFreeTrial && !isTwoMonthSummerPromo() ? `
+            <div class="${cls('infoBox')}" style="font-size:0.78rem;color:#cbd5e1;padding:10px 12px;">
+              <strong>Tarifario:</strong> 4 clases <strong>S/ 160</strong> • 8 clases <strong>S/ 270</strong> • 12 clases <strong>S/ 330</strong> • Clase adicional o paquete personalizado: <strong>S/ 45 c/u</strong>.
+            </div>
+          ` : '')}
           ${state.step1Error ? `<div id="wiz-step1-error" class="${cls('errorBox')}" role="alert">${escapeHtml(state.step1Error)}</div>` : ''}
         </div>
         <button type="button" class="${cls('linkBtn')}" data-wiz-action="open-personalized">
@@ -748,7 +842,7 @@
       body = `
         <div class="${cls('infoBox')}" style="display:flex;flex-direction:column;gap:6px;">
           <strong>Resumen de tu pre-reserva:</strong>
-          <span>• <strong>Plan / Costo:</strong> ${escapeHtml(state.planLabel || cfg.name)} — <strong style="color:#ffc700;">${escapeHtml(state.priceText || cfg.defaultPrice)}</strong>${cfg.cashOnly ? ' (AL CONTADO)' : ''}</span>
+          <span>• <strong>Plan / Costo:</strong> ${escapeHtml(state.planLabel || cfg.name)} — <strong style="color:#ffc700;">${escapeHtml(state.priceText || cfg.defaultPrice)}</strong>${dynPrice ? ` (${escapeHtml(dynPrice.detail)})` : ''}${cfg.cashOnly ? ' (AL CONTADO)' : ''}</span>
           <span>• <strong>Horario:</strong> ${escapeHtml(slot.label)}</span>
           ${!state.isFreeTrial ? `<span>• <strong>Ciclo:</strong> ${cfg.cyclesCount === 3 ? 'Plan 3 meses: Enero, Febrero y Marzo (inicio día 7)' : `${escapeHtml(getSelectedCycle().label)} (${escapeHtml(getSelectedCycle().sublabel)})`}</span>` : ''}
           <span>• <strong>Días seleccionados:</strong> ${escapeHtml(daysSummary)}</span>
