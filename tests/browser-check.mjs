@@ -586,10 +586,10 @@ assert(feb2.naturalWidth > 0, 'banner_02_febrero_amor.webp failed to load');
 assert.match(feb2.badge, /Amor y la Amistad|San Valent[ií]n/i, `2027-02-14 Slide 2 badge mismatch: ${feb2.badge}`);
 
 const bannerChecks = [
-  { fecha: '2027-03-21', file: 'banner_03_marzo_flores_amarillas.webp', badge: /Flores Amarillas/i },
-  { fecha: '2027-07-28', file: 'banner_07_julio_fiestas_patrias.webp', badge: /Fiestas Patrias/i },
-  { fecha: '2027-10-31', file: 'banner_10_octubre_cancion_criolla.webp', badge: /Canci[oó]n Criolla/i },
-  { fecha: '2027-12-25', file: 'banner_12_diciembre_navidad.webp', badge: /Navidad/i },
+  { fecha: '2027-03-21', file: 'banner_03_marzo_flores_amarillas.webp', badge: /Flores Amarillas/i, note: /sin descuento/i },
+  { fecha: '2027-07-28', file: 'banner_07_julio_fiestas_patrias.webp', badge: /Fiestas Patrias/i, note: /sin descuento/i },
+  { fecha: '2027-10-31', file: 'banner_10_octubre_cancion_criolla.webp', badge: /Canci[oó]n Criolla/i, note: /sin descuento/i },
+  { fecha: '2027-12-25', file: 'banner_12_diciembre_navidad.webp', badge: /Navidad/i, note: /Navidad/i },
 ];
 for (const chk of bannerChecks) {
   await page.goto(`${BASE_URL}/?fecha=${chk.fecha}`);
@@ -598,7 +598,20 @@ for (const chk of bannerChecks) {
   assert(info.src.includes(chk.file), `Date ${chk.fecha} expected ${chk.file}, got ${info.src}`);
   assert(info.naturalWidth > 0, `Banner ${chk.file} failed to load (naturalWidth=0)`);
   assert.match(info.badge, chk.badge, `Date ${chk.fecha} badge mismatch: ${info.badge}`);
+  const noteText = await page.locator('#seasonal-campaign-note').innerText();
+  assert.match(noteText, chk.note, `Date ${chk.fecha} note mismatch: ${noteText}`);
 }
+
+// Verify March switches swim 2-month cards to habitual x2 pricing (S/ 540 / S/ 660, no PROMO VERANO discount)
+await page.goto(`${BASE_URL}/?fecha=2027-03-21#verano-2026`);
+await page.waitForSelector('#panel-verano-2026.active [data-flyer="veranoNinos"]');
+const marchNinosText = await page.locator('#panel-verano-2026 [data-flyer="veranoNinos"]').innerText();
+assert.match(marchNinosText, /S\/\s*160/);
+assert.match(marchNinosText, /S\/\s*270/);
+assert.match(marchNinosText, /S\/\s*330/);
+assert.match(marchNinosText, /S\/\s*540/);
+assert.match(marchNinosText, /S\/\s*660/);
+assert.doesNotMatch(marchNinosText, /PROMO VERANO/i, 'March must NOT show PROMO VERANO discount badge');
 
 // 12. Service Worker dynamic kallpa-v10+ cache, TikTok lite facade, offline reload, screenshots & installability
 await page.setViewportSize({ width: 390, height: 844 });

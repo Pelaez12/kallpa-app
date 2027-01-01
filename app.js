@@ -382,9 +382,71 @@ function renderPromoFlyer(data) {
 }
 
 /**
+ * Resolve active Peru date (supports ?fecha=YYYY-MM-DD and ?mes=1..12|enero..diciembre)
+ * and whether seasonal discounts apply (ONLY Verano Ene–Feb, Año Nuevo, and Navidad Dic).
+ */
+function resolveKallpaSeason() {
+  const MONTH_SLUGS = {
+    enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6,
+    julio: 7, agosto: 8, setiembre: 9, septiembre: 9, octubre: 10, noviembre: 11, diciembre: 12
+  };
+  const params = new URLSearchParams(location.search);
+  const fechaParam = params.get('fecha');
+  if (fechaParam && /^\d{4}-\d{2}-\d{2}$/.test(fechaParam)) {
+    const [y, m, d] = fechaParam.split('-').map(Number);
+    if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+      return { year: y, month: m, day: d, isDiscountSeason: m === 1 || m === 2 || m === 12 };
+    }
+  }
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(new Date());
+  const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+  const year = Number(map.year);
+  let month = Number(map.month);
+  let day = Number(map.day);
+  const mesParam = (params.get('mes') || '').trim().toLowerCase();
+  if (mesParam) {
+    const parsedMonth = Number(mesParam) || MONTH_SLUGS[mesParam];
+    if (parsedMonth >= 1 && parsedMonth <= 12) {
+      month = parsedMonth;
+      day = parsedMonth === 3 ? 21 : 14;
+    }
+  }
+  return { year, month, day, isDiscountSeason: month === 1 || month === 2 || month === 12 };
+}
+
+window.KALLPA_SEASON = resolveKallpaSeason();
+
+function getSeasonalFlyerData(key) {
+  const base = PROMO_FLYERS_DATA[key];
+  if (!base) return base;
+  const season = window.KALLPA_SEASON || resolveKallpaSeason();
+  if (season.isDiscountSeason) return base;
+  if (key === 'veranoNinos' || key === 'veranoAdultos') {
+    const prefix = key === 'veranoNinos' ? 'KALLPA-NAT-NINO' : 'KALLPA-NAT-ADUL';
+    return {
+      ...base,
+      category: key === 'veranoNinos' ? 'NATACIÓN · NIÑAS Y NIÑOS (TARIFA HABITUAL)' : 'NATACIÓN · ADULTOS (TARIFA HABITUAL)',
+      title: key === 'veranoNinos' ? 'Natación — Niñas y niños' : 'Nada a tu ritmo — Natación',
+      priceOptions: [
+        { label: '4 CLASES/MES · MENSUAL', price: 'S/ 160', priceNum: 160, sku: `${prefix}-4M`, featured: false },
+        { label: '8 CLASES/MES · MENSUAL', price: 'S/ 270', priceNum: 270, sku: `${prefix}-8M`, featured: false },
+        { label: '12 CLASES/MES · MENSUAL', price: 'S/ 330', priceNum: 330, sku: `${prefix}-12M`, featured: false },
+        { label: '8 CLASES/MES · X 2 MESES', price: 'S/ 540', priceNum: 540, sku: `${prefix}-8B`, featured: false },
+        { label: '12 CLASES/MES · X 2 MESES', price: 'S/ 660', priceNum: 660, sku: `${prefix}-12B`, featured: true }
+      ],
+      note: 'Tarifa habitual sin descuento (marzo a noviembre). Descuentos aplican solo en Verano, Año Nuevo y Navidad.'
+    };
+  }
+  return base;
+}
+
+/**
  * Populate flyer mount containers with dynamic promo flyer cards
  */
 function mountFlyers() {
+  window.KALLPA_SEASON = resolveKallpaSeason();
   const mounts = {
     'mount-muay-thai': 'muayThai',
     'mount-bunker-natacion': 'bunkerNatacion',
@@ -398,21 +460,21 @@ function mountFlyers() {
   for (const [elemId, key] of Object.entries(mounts)) {
     const container = document.getElementById(elemId);
     if (container && PROMO_FLYERS_DATA[key]) {
-      container.innerHTML = renderPromoFlyer(PROMO_FLYERS_DATA[key]);
+      container.innerHTML = renderPromoFlyer(getSeasonalFlyerData(key));
     }
   }
 
   const veranoGrid = document.getElementById('mount-verano-2026-grid');
   if (veranoGrid) {
     veranoGrid.innerHTML = ['veranoNinos', 'veranoAdultos', 'bunkerOx2027']
-      .map(key => renderPromoFlyer(PROMO_FLYERS_DATA[key]))
+      .map(key => renderPromoFlyer(getSeasonalFlyerData(key)))
       .join('');
   }
 
   const promoGrid = document.getElementById('mount-promociones-grid');
   if (promoGrid) {
-    promoGrid.innerHTML = Object.values(PROMO_FLYERS_DATA)
-      .map(data => renderPromoFlyer(data))
+    promoGrid.innerHTML = Object.keys(PROMO_FLYERS_DATA)
+      .map(key => renderPromoFlyer(getSeasonalFlyerData(key)))
       .join('');
   }
   document.getElementById('catalog-count').textContent = `TODOS (${Object.keys(PROMO_FLYERS_DATA).length})`;
@@ -999,11 +1061,12 @@ function initPeruvianSeasonalBanner() {
     enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6,
     julio: 7, agosto: 8, setiembre: 9, septiembre: 9, octubre: 10, noviembre: 11, diciembre: 12
   };
+  const REGULAR_PRICE_NOTE = 'Tarifas habituales sin descuento: 4 clases S/ 160 · 8 clases S/ 270 · 12 clases S/ 330 (2 meses: x2)';
   const MONTH_CAMPAIGNS = {
     1: {
       src: 'assets/banner_verano_2026.webp',
       badge: 'Campaña de Enero · Verano 2026',
-      note: 'Calendario Perú · Ciclo enero inicia día 7',
+      note: 'Descuento solo Verano y Año Nuevo · Ciclo enero inicia día 7',
       alt: 'Promociones de Verano 2026 Kallpa y Búnker OX: Natación 2 meses desde S/ 500 y Búnker OX 1 mes S/ 140',
       ariaLabel: 'Ir a Promocionales de Verano 2026',
       targetTab: 'verano-2026'
@@ -1011,7 +1074,7 @@ function initPeruvianSeasonalBanner() {
     2: {
       src: 'assets/banner_02_febrero_amor.webp',
       badge: 'Febrero · Campaña del Amor y la Amistad',
-      note: 'Calendario Perú · Ciclo febrero inicia día 1',
+      note: 'Descuento vigente solo en plan Verano · Ciclo febrero inicia día 1',
       alt: 'Campaña del Amor y la Amistad Kallpa y Búnker OX: Regala salud a tu persona especial. Natación desde S/ 270/mes y Gimnasio Búnker OX Av. Talara 450',
       ariaLabel: 'Ir a Promocionales de Febrero — Campaña del Amor',
       targetTab: 'verano-2026'
@@ -1019,80 +1082,80 @@ function initPeruvianSeasonalBanner() {
     3: {
       src: 'assets/banner_03_marzo_flores_amarillas.webp',
       badge: 'Marzo · Campaña Flores Amarillas',
-      note: 'Regala salud a tu persona especial · Ciclo marzo inicia día 1',
-      alt: 'Campaña Flores Amarillas Kallpa y Búnker OX: Regala salud a tu persona especial. Natación desde S/ 160 y Gimnasio Búnker OX Av. Talara 450',
-      ariaLabel: 'Ir a Promocionales de Marzo — Campaña Flores Amarillas',
-      targetTab: 'verano-2026'
+      note: `${REGULAR_PRICE_NOTE} · Ciclo marzo inicia día 1`,
+      alt: 'Campaña Flores Amarillas Kallpa y Búnker OX: Regala salud a tu persona especial. Tarifas habituales sin descuento: 4 clases S/ 160, 8 clases S/ 270, 12 clases S/ 330',
+      ariaLabel: 'Ir a Clases Grupales de Natación — Tarifas habituales de marzo',
+      targetTab: 'kallpa'
     },
     4: {
       src: 'assets/banner_04_abril_semana_santa.webp',
       badge: 'Abril · Renueva tu Energía',
-      note: 'Calendario Perú · Ciclo abril inicia día 1',
-      alt: 'Abril Renueva tu Energía Kallpa y Búnker OX: Natación desde S/ 160 y Búnker Cross S/ 160/mes en Av. Talara 450',
-      ariaLabel: 'Ir a Catálogo de Promociones de Abril',
+      note: `${REGULAR_PRICE_NOTE} · Ciclo abril inicia día 1`,
+      alt: 'Abril Renueva tu Energía Kallpa y Búnker OX: Tarifas habituales sin descuento. Natación desde S/ 160 y Búnker Cross S/ 160/mes en Av. Talara 450',
+      ariaLabel: 'Ir a Catálogo de Abril — Tarifas habituales',
       targetTab: 'promociones'
     },
     5: {
       src: 'assets/banner_05_mayo_dia_madre.webp',
       badge: 'Mayo · Mes de Mamá',
-      note: 'Regala salud y bienestar · Ciclo mayo inicia día 1',
-      alt: 'Feliz Día de la Madre Kallpa y Búnker OX: Regala salud y bienestar a mamá. Natación desde S/ 160 y Gimnasio Av. Talara 450',
-      ariaLabel: 'Ir a Catálogo de Promociones — Mes de la Madre',
+      note: `${REGULAR_PRICE_NOTE} · Ciclo mayo inicia día 1`,
+      alt: 'Feliz Día de la Madre Kallpa y Búnker OX: Regala salud y bienestar a mamá. Tarifas habituales sin descuento',
+      ariaLabel: 'Ir a Catálogo de Mayo — Mes de la Madre',
       targetTab: 'promociones'
     },
     6: {
       src: 'assets/banner_06_junio_dia_padre.webp',
       badge: 'Junio · Mes de Papá',
-      note: 'Regala fuerza y salud · Ciclo junio inicia día 1',
-      alt: 'Feliz Día del Padre Kallpa y Búnker OX: Regala fuerza y salud a papá. Gimnasio Búnker S/ 160/mes y Natación Integral 3 meses S/ 750',
-      ariaLabel: 'Ir a Catálogo de Promociones — Mes del Padre',
+      note: `${REGULAR_PRICE_NOTE} · Ciclo junio inicia día 1`,
+      alt: 'Feliz Día del Padre Kallpa y Búnker OX: Regala fuerza y salud a papá. Tarifas habituales sin descuento',
+      ariaLabel: 'Ir a Catálogo de Junio — Mes del Padre',
       targetTab: 'promociones'
     },
     7: {
       src: 'assets/banner_07_julio_fiestas_patrias.webp',
       badge: 'Julio · Mes de Fiestas Patrias Perú',
-      note: 'Entrena con orgullo peruano · Ciclo julio inicia día 1',
-      alt: 'Felices Fiestas Patrias Perú Kallpa y Búnker OX: Entrena con orgullo peruano. Natación desde S/ 160 y Gimnasio Búnker Av. Talara 450',
-      ariaLabel: 'Ir a Catálogo de Promociones — Fiestas Patrias',
+      note: `${REGULAR_PRICE_NOTE} · Ciclo julio inicia día 1`,
+      alt: 'Felices Fiestas Patrias Perú Kallpa y Búnker OX: Entrena con orgullo peruano. Tarifas habituales sin descuento',
+      ariaLabel: 'Ir a Catálogo de Julio — Fiestas Patrias',
       targetTab: 'promociones'
     },
     8: {
       src: 'assets/banner_08_agosto_santa_rosa.webp',
       badge: 'Agosto · Piscina Temperada',
-      note: 'Agua temperada todo el año · Ciclo agosto inicia día 1',
-      alt: 'Agosto Piscina Temperada Kallpa y Búnker OX: Ni el frío te detiene. Piscina temperada desde S/ 160 y Gimnasio Búnker S/ 160/mes',
-      ariaLabel: 'Ir a Catálogo de Promociones — Piscina Temperada',
+      note: `${REGULAR_PRICE_NOTE} · Ciclo agosto inicia día 1`,
+      alt: 'Agosto Piscina Temperada Kallpa y Búnker OX: Ni el frío te detiene. Tarifas habituales sin descuento',
+      ariaLabel: 'Ir a Catálogo de Agosto — Piscina Temperada',
       targetTab: 'promociones'
     },
     9: {
       src: 'assets/banner_09_setiembre_primavera.webp',
       badge: 'Setiembre · Primavera y Flores Amarillas',
-      note: 'Mes de la Juventud · Ciclo setiembre inicia día 1',
-      alt: 'Primavera y Flores Amarillas Kallpa y Búnker OX: Regala salud y energía. Atletas Juveniles desde S/ 150 y Natación desde S/ 160',
-      ariaLabel: 'Ir a Catálogo de Promociones — Primavera',
+      note: `${REGULAR_PRICE_NOTE} · Ciclo setiembre inicia día 1`,
+      alt: 'Primavera y Flores Amarillas Kallpa y Búnker OX: Regala salud y energía. Tarifas habituales sin descuento',
+      ariaLabel: 'Ir a Catálogo de Setiembre — Primavera',
       targetTab: 'promociones'
     },
     10: {
       src: 'assets/banner_10_octubre_cancion_criolla.webp',
       badge: 'Octubre · Mes Morado y Canción Criolla',
-      note: 'Entrena con ritmo y energía · Ciclo octubre inicia día 1',
-      alt: 'Mes Morado y Canción Criolla Kallpa y Búnker OX: Entrena con ritmo y energía. Natación desde S/ 160 y Gimnasio Búnker S/ 160/mes',
-      ariaLabel: 'Ir a Catálogo de Promociones — Octubre',
+      note: `${REGULAR_PRICE_NOTE} · Ciclo octubre inicia día 1`,
+      alt: 'Mes Morado y Canción Criolla Kallpa y Búnker OX: Entrena con ritmo y energía. Tarifas habituales sin descuento',
+      ariaLabel: 'Ir a Catálogo de Octubre',
       targetTab: 'promociones'
     },
     11: {
       src: 'assets/banner_11_noviembre_verano_ready.webp',
       badge: 'Noviembre · Modo Verano',
-      note: 'Prepárate para el verano · Ciclo noviembre inicia día 1',
-      alt: 'Noviembre Modo Verano Kallpa y Búnker OX: Prepárate para el verano. Natación Integral 3 meses S/ 750 y Gimnasio Búnker S/ 160/mes',
-      ariaLabel: 'Ir a Catálogo de Promociones — Modo Verano',
+      note: `${REGULAR_PRICE_NOTE} · Ciclo noviembre inicia día 1`,
+      alt: 'Noviembre Modo Verano Kallpa y Búnker OX: Prepárate para el verano. Tarifas habituales sin descuento',
+      ariaLabel: 'Ir a Catálogo de Noviembre — Modo Verano',
       targetTab: 'promociones'
     },
     12: {
       src: 'assets/banner_12_diciembre_navidad.webp',
       badge: 'Diciembre · Navidad y Fin de Año',
-      note: 'El mejor regalo es salud · Ciclo diciembre inicia día 1',
-      alt: 'Feliz Navidad Perú Kallpa y Búnker OX: El mejor regalo es salud. Natación desde S/ 160 y Gimnasio Búnker Av. Talara 450',
+      note: 'Temporada con descuento: Navidad, Año Nuevo y Verano · Ciclo diciembre inicia día 1',
+      alt: 'Feliz Navidad Perú Kallpa y Búnker OX: El mejor regalo es salud. Descuentos de Navidad y Año Nuevo',
       ariaLabel: 'Ir a Catálogo de Promociones — Navidad',
       targetTab: 'promociones'
     }
@@ -1183,8 +1246,11 @@ function initPeruvianSeasonalBanner() {
   const base = MONTH_CAMPAIGNS[month] || MONTH_CAMPAIGNS[1];
   const { matched, isHoliday } = getPeruSpecialDay(year, month, day);
 
+  const isDiscount = month === 1 || month === 2 || month === 12;
   const primaryBadge = matched?.badge || base.badge;
-  const primaryNote = matched?.note || base.note;
+  const primaryNote = matched?.note
+    ? (isDiscount ? matched.note : `${matched.note} · ${REGULAR_PRICE_NOTE}`)
+    : base.note;
   const verano2027Slide = {
     src: 'assets/banner_verano_2027.webp',
     shortLabel: 'Verano 2027',

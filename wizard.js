@@ -742,12 +742,24 @@
     };
   }
 
+  function isDiscountSeason() {
+    if (window.KALLPA_SEASON && typeof window.KALLPA_SEASON.isDiscountSeason === 'boolean') {
+      return window.KALLPA_SEASON.isDiscountSeason;
+    }
+    const m = new Date().getMonth() + 1;
+    return m === 1 || m === 2 || m === 12;
+  }
+
   function isTwoMonthSummerPromo() {
     return /-(8B|12B)$/i.test(state.sku || '')
       || state.basePriceNum === 500
       || state.basePriceNum === 600
+      || state.basePriceNum === 540
+      || state.basePriceNum === 660
       || state.priceNum === 500
       || state.priceNum === 600
+      || state.priceNum === 540
+      || state.priceNum === 660
       || /2\s*meses/i.test(state.planLabel || '');
   }
 
@@ -755,7 +767,10 @@
     if (state.basePriceNum > 0) return state.basePriceNum;
     const slot = getSelectedSlot(cfg);
     if (isTwoMonthSummerPromo() && slot?.monthlyLimit) {
-      return slot.monthlyLimit === 12 ? 600 : 500;
+      if (isDiscountSeason()) {
+        return slot.monthlyLimit === 12 ? 600 : (slot.monthlyLimit === 8 ? 500 : 320);
+      }
+      return slot.monthlyLimit === 12 ? 660 : (slot.monthlyLimit === 8 ? 540 : 320);
     }
     if (slot?.defaultMonthlyPrice) return slot.defaultMonthlyPrice;
     return 0;
