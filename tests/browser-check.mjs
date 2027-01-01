@@ -338,6 +338,25 @@ assert.equal(await page.evaluate(() => document.querySelector('.app-viewport')?.
 await page.locator('[data-wiz-action="start-wizard"]').click();
 assert.equal(await page.locator('[data-wiz-cycle]').count(), 4, '3-month integral should show "all" + 3 month pills');
 assert.equal(await page.locator('[data-wiz-cycle="all"]').getAttribute('aria-pressed'), 'true');
+const integralCycleIds = await page.locator('[data-wiz-cycle]:not([data-wiz-cycle="all"])').evaluateAll(els => els.map(el => el.getAttribute('data-wiz-cycle')));
+const integralCycleTexts = await page.locator('[data-wiz-cycle]:not([data-wiz-cycle="all"])').allInnerTexts();
+for (let i = 0; i < integralCycleIds.length; i++) {
+  const id = integralCycleIds[i];
+  const month = Number(id.split('-')[1]);
+  const expectedStart = month === 1 ? 7 : 1;
+  assert.match(integralCycleTexts[i], new RegExp(`(Inicia el|inici[oó])\\s+${expectedStart}\\b`, 'i'), `Cycle ${id} should start on day ${expectedStart}: ${integralCycleTexts[i]}`);
+  if (month === 1) {
+    for (let d = 1; d <= 6; d++) {
+      assert.equal(await page.locator(`[data-wiz-day="${id}-${String(d).padStart(2, '0')}"]`).count(), 0, `January must not include day ${d}`);
+    }
+  } else {
+    const firstKey = `${id}-01`;
+    const firstEl = page.locator(`[data-wiz-day="${firstKey}"]`);
+    if (await firstEl.count() > 0) {
+      assert.match(await firstEl.innerText(), /INICIO D[IÍ]A 1/i, `Cycle ${id} day 1 should carry start badge`);
+    }
+  }
+}
 assert.match(await page.locator('[data-wiz-plan-opt="int-opt1"]').innerText(), /S\/\s*750/);
 assert.match(await page.locator('[data-wiz-plan-opt="int-opt2"]').innerText(), /S\/\s*870/);
 assert.match(await page.locator('[data-wiz-slot="int-flex"]').innerText(), /Lunes a S[aá]bado/i);

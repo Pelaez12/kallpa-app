@@ -9,7 +9,7 @@
   /**
    * CICLOS MENSUALES AUTOMÁTICOS (con opción de sobreescritura manual):
    * - Detecta automáticamente en qué mes y día estamos hoy.
-   * - Cada ciclo inicia el día 7 del mes y termina el último día de ese mes.
+   * - Solo Enero inicia el día 7; los demás meses inician el día 1 y terminan el último día de ese mes.
    * - Si faltan menos de 7 días para terminar el mes actual (ej. fin de diciembre),
    *   el primer ciclo disponible pasa automáticamente al siguiente mes (Enero),
    *   agrupando Enero + Febrero + Marzo para paquetes de 3 meses.
@@ -40,21 +40,22 @@
       const m = target.getMonth();
       const endDay = new Date(y, m + 1, 0).getDate();
       const isCurrentMonth = y === curYear && m === curMonth;
-      const inProgress = isCurrentMonth && curDay >= 7;
-      const effectiveStartDay = inProgress ? curDay : 7;
+      const startDay = m === 0 ? 7 : 1;
+      const inProgress = isCurrentMonth && curDay >= startDay;
+      const effectiveStartDay = inProgress ? curDay : startDay;
       const id = `${y}-${String(m + 1).padStart(2, '0')}`;
       out.push({
         id,
         label: `Ciclo ${MONTH_LABELS[m]}`,
         monthLabel: MONTH_LABELS[m],
-        sublabel: `Del 7 al ${endDay} de ${MONTH_FULL_NAMES[m]}`,
+        sublabel: `Del ${startDay} al ${endDay} de ${MONTH_FULL_NAMES[m]}`,
         statusLabel: inProgress
-          ? `En curso · inició 7 ${MONTH_NAMES[m].toLowerCase()}`
-          : `Inicia el 7 de ${MONTH_FULL_NAMES[m]}`,
+          ? `En curso · inició ${startDay} ${MONTH_NAMES[m].toLowerCase()}`
+          : `Inicia el ${startDay} de ${MONTH_FULL_NAMES[m]}`,
         inProgress,
         year: y,
         monthIndex: m,
-        startDay: 7,
+        startDay,
         effectiveStartDay,
         endDay,
       });
@@ -853,7 +854,7 @@
       const cyclesList = getAvailableCycles(cfg);
       const groupedLabel = cyclesList.map(c => c.monthLabel).join(' + ');
       const cycleSummary = effCount >= 2
-        ? `Paquete agrupado ${effCount} meses: ${groupedLabel} (inicio día 7 de cada mes)`
+        ? `Paquete agrupado ${effCount} meses: ${groupedLabel} (Enero inicia el 7; demás meses desde el 1)`
         : `${getSelectedCycle().label} (${getSelectedCycle().sublabel})`;
     const dyn = getDynamicPriceInfo();
     const extraInfo = getExtraClassesBreakdown(cfg);
@@ -1030,7 +1031,7 @@
                 <span style="font-size:0.82rem;opacity:0.92;">${d.dayName}</span>
                 <span style="font-size:1.12rem;font-weight:900;line-height:1.1;">${d.dayNum} ${d.monthName}</span>
                 <span style="font-size:0.74rem;font-weight:900;letter-spacing:0.02em;margin-top:2px;white-space:nowrap;${selected ? 'color:#00f0ff;' : (d.isCycleStart && !lockedByQuota ? 'color:#fde047;' : 'color:#cbd5e1;')}">${
-                  isHoliday ? 'FERIADO' : (selected ? '✓ Elegido' : (lockedByQuota ? 'Cupo lleno' : (d.isCycleStart ? 'INICIO DÍA 7' : 'Tocar')))
+                  isHoliday ? 'FERIADO' : (selected ? '✓ Elegido' : (lockedByQuota ? 'Cupo lleno' : (d.isCycleStart ? `INICIO DÍA ${d.dayNum}` : 'Tocar')))
                 }</span>
               </button>
             `;
@@ -1065,7 +1066,7 @@
         ` : ''}
         ${!state.isFreeTrial ? `
           <div style="display:flex;flex-direction:column;gap:8px;">
-            <strong style="font-size:0.98rem;">${1 + stepOffset}. ${isGroupedMulti ? `Ciclos agrupados (${effCyclesCount} meses): ${escapeHtml(groupedMonthsTitle)}` : 'Elige tu ciclo mensual'} <span style="color:#cbd5e1;font-weight:500;">(${escapeHtml(getTodayBannerText())} · cada ciclo inicia el día 7)</span>:</strong>
+            <strong style="font-size:0.98rem;">${1 + stepOffset}. ${isGroupedMulti ? `Ciclos agrupados (${effCyclesCount} meses): ${escapeHtml(groupedMonthsTitle)}` : 'Elige tu ciclo mensual'} <span style="color:#cbd5e1;font-weight:500;">(${escapeHtml(getTodayBannerText())} · Enero inicia el 7; demás meses desde el 1)</span>:</strong>
             <div class="${cls('cycleRow')}">
               ${isGroupedMulti ? `
                 <button type="button" class="${cls('cyclePill', state.selectedCycleId === 'all' ? 'cyclePillSelected' : 'cyclePillIdle')}" data-wiz-cycle="all" aria-pressed="${state.selectedCycleId === 'all' ? 'true' : 'false'}">
@@ -1266,7 +1267,7 @@
           <strong>Resumen de tu pre-reserva:</strong>
           <span>• <strong>Plan / Costo:</strong> ${escapeHtml(state.planLabel || cfg.name)} — <strong style="color:#ffc700;">${escapeHtml(state.priceText || cfg.defaultPrice)}</strong>${dynPrice ? ` (${escapeHtml(dynPrice.detail)})` : ''}${cfg.cashOnly ? ' (AL CONTADO)' : ''}</span>
           <span>• <strong>Horario:</strong> ${escapeHtml(slot.label)}</span>
-          ${!state.isFreeTrial ? `<span>• <strong>Ciclo:</strong> ${effCyclesCount >= 2 ? `Paquete agrupado ${effCyclesCount} meses: ${escapeHtml(groupedLabel)} (inicio día 7)` : `${escapeHtml(getSelectedCycle().label)} (${escapeHtml(getSelectedCycle().sublabel)})`}</span>` : ''}
+          ${!state.isFreeTrial ? `<span>• <strong>Ciclo:</strong> ${effCyclesCount >= 2 ? `Paquete agrupado ${effCyclesCount} meses: ${escapeHtml(groupedLabel)} (Enero inicia el 7; demás meses desde el 1)` : `${escapeHtml(getSelectedCycle().label)} (${escapeHtml(getSelectedCycle().sublabel)})`}</span>` : ''}
           <span>• <strong>Días seleccionados:</strong> ${escapeHtml(daysSummary)}</span>
         </div>
 
