@@ -361,10 +361,14 @@
     <!-- Main Container -->
     <main class="main-container" id="contenido">
 
-      <!-- SmartFit-Inspired Panoramic Ribbon Promotional Banner (Nano Banana) -->
-      <section class="smart-banner-section" aria-label="Banner promocional Verano 2026">
+      <!-- SmartFit-Inspired Panoramic Ribbon Promotional Banner (Calendario Perú / Nano Banana) -->
+      <section class="smart-banner-section" aria-label="Banner promocional de temporada">
+        <div id="seasonal-campaign-bar" class="seasonal-campaign-bar" aria-live="polite">
+          <span id="seasonal-campaign-badge" class="seasonal-campaign-badge"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Campaña de Enero · Verano 2026</span>
+          <span id="seasonal-campaign-note" class="seasonal-campaign-note">Calendario Perú · Promociones vigentes</span>
+        </div>
         <button type="button" id="hero-summer-banner-btn" class="smart-banner-link" aria-label="Ir a Promocionales de Verano 2026">
-          <img src="assets/banner_verano_2026.webp" alt="Promociones de Verano 2026 Kallpa y Búnker OX: Natación 2 meses desde S/ 500 y Búnker OX 1 mes S/ 140" class="smart-banner-img" width="1344" height="356" fetchpriority="high" decoding="async">
+          <img id="hero-banner-img" src="assets/banner_verano_2026.webp" alt="Promociones de Verano 2026 Kallpa y Búnker OX: Natación 2 meses desde S/ 500 y Búnker OX 1 mes S/ 140" class="smart-banner-img" width="1344" height="356" fetchpriority="high" decoding="async">
         </button>
       </section>
       
@@ -964,20 +968,52 @@
         </div>
       </section>
 
-      <!-- Ubicación Real Google Maps -->
+      <!-- Ubicación Oficial: Sede de Matrículas y Gimnasio + Sede de Natación -->
       <section id="ubicacion-mapa" class="location-map-section" aria-labelledby="map-section-title">
-        <div class="location-map-header">
-          <div>
-            <span class="tag-glow green"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> UBICACIÓN OFICIAL</span>
-            <h2 id="map-section-title">Academia de Natación Kallpa Triatlón &amp; Búnker Cross</h2>
-            <p>Jesús María, Lima • Piscina Temperada (Colegio Teresa González de Fanning) y Gimnasio Búnker Cross (Av. Talara 450).</p>
+        <div class="enrollment-visit-callout">
+          <div class="enrollment-visit-copy">
+            <span class="tag-glow gold"><i class="fa-solid fa-building-flag" aria-hidden="true"></i> ATENCIÓN PRESENCIAL · SEDE DE MATRÍCULAS</span>
+            <h2 id="map-section-title">¿Dudas o consultas? Ven a nuestra Sede de Matrículas en Av. Talara 450, Jesús María</h2>
+            <p>Acércate y responde todas tus dudas sobre horarios, niveles, pagos y vacantes para <strong>Natación y Gimnasio</strong>.</p>
           </div>
-          <a href="https://maps.google.com/?q=Academia+de+Natacion+Kallpa+Triatlon" target="_blank" rel="noopener" class="map-open-btn">
-            <i class="fa-solid fa-diamond-turn-right" aria-hidden="true"></i> Abrir en Google Maps
-          </a>
+          <div class="enrollment-visit-actions">
+            <a href="https://maps.google.com/?q=Av.+Talara+450,+Jesus+Maria,+Lima,+Peru" target="_blank" rel="noopener noreferrer" class="map-open-btn">
+              <i class="fa-solid fa-diamond-turn-right" aria-hidden="true"></i> Cómo llegar a Av. Talara 450
+            </a>
+            <button type="button" class="visit-wa-btn" onclick="openWhatsApp('955882306')">
+              <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Consultar al 955 882 306
+            </button>
+          </div>
         </div>
-        <div class="map-embed-frame">
-          <iframe title="Ubicación de Academia de Natación Kallpa Triatlón en Google Maps" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3901.604345820127!2d-77.04777982493863!3d-12.070720888167786!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9105c98bcd1d29eb%3A0xa5c76c0ca4e061c8!2sAcademia%20de%20Natacion%20Kallpa%20Triatlon!5e0!3m2!1ses-419!2spe!4v1797895280458!5m2!1ses-419!2spe" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+
+        <div class="dual-sedes-grid">
+          <article class="sede-map-card sede-gym">
+            <div class="sede-map-head">
+              <span class="tag-glow orange"><i class="fa-solid fa-dumbbell" aria-hidden="true"></i> SEDE DE MATRÍCULAS Y GIMNASIO</span>
+              <h3>Gimnasio Búnker OX / Cross — Av. Talara 450, Jesús María</h3>
+              <p>Matrículas presenciales (<strong>Natación y Gimnasio</strong>) • Entrenamientos de Gimnasio, CrossFit, Hyrox, GymBox, Atletas Juveniles y Muay Thai.</p>
+            </div>
+            <div class="map-embed-frame">
+              <iframe title="Ubicación Sede de Matrículas y Gimnasio Av. Talara 450 Jesús María" src="https://maps.google.com/maps?q=Av.%20Talara%20450,%20Jesus%20Maria,%20Lima,%20Peru&amp;t=&amp;z=16&amp;ie=UTF8&amp;iwloc=&amp;output=embed" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            </div>
+            <a href="https://maps.google.com/?q=Av.+Talara+450,+Jesus+Maria,+Lima,+Peru" target="_blank" rel="noopener noreferrer" class="sede-map-link">
+              Abrir Av. Talara 450 en Google Maps <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </a>
+          </article>
+
+          <article class="sede-map-card sede-swim">
+            <div class="sede-map-head">
+              <span class="tag-glow green"><i class="fa-solid fa-water" aria-hidden="true"></i> SEDE DE NATACIÓN · PISCINA TEMPERADA</span>
+              <h3>Academia de Natación Kallpa Triatlón — Col. Teresa González de Fanning</h3>
+              <p>Clases grupales de natación (niños y adultos), Verano 2026, Natación Personalizada 1 a 1 y Club de Triatlón.</p>
+            </div>
+            <div class="map-embed-frame">
+              <iframe title="Ubicación Sede de Natación Colegio Teresa González de Fanning Jesús María" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3901.604345820127!2d-77.04777982493863!3d-12.070720888167786!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x9105c98bcd1d29eb%3A0xa5c76c0ca4e061c8!2sAcademia%20de%20Natacion%20Kallpa%20Triatlon!5e0!3m2!1ses-419!2spe!4v1797895280458!5m2!1ses-419!2spe" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            </div>
+            <a href="https://maps.google.com/?q=Academia+de+Natacion+Kallpa+Triatlon" target="_blank" rel="noopener noreferrer" class="sede-map-link">
+              Abrir Piscina Col. Fanning en Google Maps <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </a>
+          </article>
         </div>
       </section>
 
@@ -1000,6 +1036,11 @@
 
         <!-- WhatsApp Action Buttons with Contact Numbers (955882306 / 992272521 / 902937359) -->
         <div class="cta-action-area">
+          <p class="consulta-sede-reminder">
+            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+            ¿Dudas o consultas? También puedes venir a nuestra <strong>Sede de Matrículas en Av. Talara 450, Jesús María</strong> (Natación y Gimnasio) y responder todas tus dudas.
+            <a href="#ubicacion-mapa">Ver mapa de sedes</a>
+          </p>
           <div class="cta-label">Elige la línea de atención para enviar tu mensaje:</div>
           
           <div class="whatsapp-btn-group">

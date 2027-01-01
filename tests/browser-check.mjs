@@ -484,14 +484,83 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
   assert.match(joined, /reserva su cupo/i);
 }
 
-// 12. Service Worker dynamic kallpa-v9 / kallpa-v* cache, offline reload, screenshots & installability
+// 11b. Dual-sede enrollment callout & 2 Google Maps iframes
+await page.setViewportSize({ width: 1280, height: 900 });
+await page.goto(`${BASE_URL}/#ubicacion-mapa`);
+await page.waitForSelector('#ubicacion-mapa');
+const mapSectionText = await page.locator('#ubicacion-mapa').innerText();
+assert.match(mapSectionText, /¿Dudas o consultas\?/i, 'Missing ¿Dudas o consultas? callout');
+assert.match(mapSectionText, /Av\.\s*Talara\s*450/i, 'Missing Av. Talara 450 in map section');
+assert.match(mapSectionText, /Sede de Matrículas y Gimnasio/i, 'Missing Sede de Matrículas y Gimnasio label');
+assert.match(mapSectionText, /Sede de Natación/i, 'Missing Sede de Natación label');
+assert.equal(await page.locator('#ubicacion-mapa iframe').count(), 2, 'Expected 2 Google Maps iframes (gym + pool)');
+
+// 11c. All 11 scheduled programs use day 7 for Enero and day 1 for Febrero
+const scheduledPrograms = [
+  'veranoNinos', 'veranoAdultos', 'natacionIntegral', 'bunkerOx2027',
+  'bunkerAtletas', 'bunkerCross', 'bunkerNatacion', 'kallpaNatacion',
+  'bunkerGymBox', 'bunkerOpenBox', 'triatlon'
+];
+for (const programId of scheduledPrograms) {
+  await page.evaluate((pid) => {
+    window.openKallpaWizard({ programId: pid, initialStep: 1 });
+  }, programId);
+  await page.waitForSelector('#kallpa-wizard-backdrop[aria-hidden="false"]');
+  const janPill = page.locator('[data-wiz-cycle$="-01"]');
+  const febPill = page.locator('[data-wiz-cycle$="-02"]');
+  if (await janPill.count() > 0) {
+    assert.match(await janPill.innerText(), /Inicia el 7 de enero/i, `${programId}: Enero must start on day 7`);
+  }
+  if (await febPill.count() > 0) {
+    const febText = await febPill.innerText();
+    assert.match(febText, /Inicia el 1 de febrero/i, `${programId}: Febrero must start on day 1, got: ${febText}`);
+    await febPill.click();
+    const febId = await febPill.getAttribute('data-wiz-cycle');
+    const firstFebKey = `${febId}-01`;
+    const slotText = await page.locator('[data-wiz-slot][aria-pressed="true"]').innerText();
+    if (/lunes|lun/i.test(slotText)) {
+      assert.equal(await page.locator(`[data-wiz-day="${firstFebKey}"]`).count(), 1, `${programId}: ${firstFebKey} must exist for Mon-inclusive slot`);
+    }
+  }
+  await page.locator('[data-wiz-close]').click();
+}
+
+// 11d. Peruvian Calendar Seasonal Banner Switcher checks
+const bannerChecks = [
+  { fecha: '2027-02-14', file: 'banner_02_febrero_amor.webp', badge: /Amor y la Amistad|San Valent[ií]n/i },
+  { fecha: '2027-03-21', file: 'banner_03_marzo_flores_amarillas.webp', badge: /Flores Amarillas/i },
+  { fecha: '2027-07-28', file: 'banner_07_julio_fiestas_patrias.webp', badge: /Fiestas Patrias/i },
+  { fecha: '2027-10-31', file: 'banner_10_octubre_cancion_criolla.webp', badge: /Canci[oó]n Criolla/i },
+  { fecha: '2027-12-25', file: 'banner_12_diciembre_navidad.webp', badge: /Navidad/i },
+];
+for (const chk of bannerChecks) {
+  await page.goto(`${BASE_URL}/?fecha=${chk.fecha}`);
+  await page.waitForSelector('#hero-banner-img');
+  const info = await page.evaluate(async () => {
+    const img = document.getElementById('hero-banner-img');
+    if (img && !img.complete) {
+      await new Promise((res, rej) => { img.addEventListener('load', res, { once: true }); img.addEventListener('error', rej, { once: true }); });
+    }
+    return {
+      src: img?.getAttribute('src') || '',
+      naturalWidth: img?.naturalWidth || 0,
+      badge: document.getElementById('seasonal-campaign-badge')?.textContent || '',
+      note: document.getElementById('seasonal-campaign-note')?.textContent || '',
+    };
+  });
+  assert(info.src.includes(chk.file), `Date ${chk.fecha} expected ${chk.file}, got ${info.src}`);
+  assert(info.naturalWidth > 0, `Banner ${chk.file} failed to load (naturalWidth=0)`);
+  assert.match(info.badge, chk.badge, `Date ${chk.fecha} badge mismatch: ${info.badge}`);
+}
+
+// 12. Service Worker dynamic kallpa-v10+ cache, offline reload, screenshots & installability
 await page.setViewportSize({ width: 390, height: 844 });
 await page.goto(`${BASE_URL}/#muay-thai`);
 await page.evaluate(async () => { await navigator.serviceWorker.ready; await document.fonts.ready; });
 await page.waitForFunction(() => !!navigator.serviceWorker.controller);
 const cacheNames = await page.evaluate(async () => await caches.keys());
-const swCacheName = cacheNames.find(name => /^kallpa-v(9|[1-9]\d+)$/.test(name));
-assert(swCacheName, `Expected kallpa-v9+ SW cache, found: ${JSON.stringify(cacheNames)}`);
+const swCacheName = cacheNames.find(name => /^kallpa-v([1-9]\d+)$/.test(name));
+assert(swCacheName, `Expected kallpa-v10+ SW cache, found: ${JSON.stringify(cacheNames)}`);
 const cached = await page.evaluate(async name => (await (await caches.open(name)).keys()).map(r => r.url), swCacheName);
 assert(cached.some(url => url.endsWith('/wizard.js')));
 assert(cached.some(url => url.endsWith('/stylex-generated.css')));

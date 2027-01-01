@@ -1157,7 +1157,23 @@
             `)
           ) : ''}
           <div style="font-size:0.88rem;color:#a5f3fc;font-weight:700;padding:10px 12px;border-radius:10px;background:rgba(0,240,255,0.08);border:1px solid rgba(0,240,255,0.28);">
-            ${!state.isFreeTrial ? `${isGroupedMulti && state.selectedCycleId === 'all' ? `Paquete ${effCyclesCount} meses (${escapeHtml(groupedMonthsTitle)})` : `${escapeHtml(activeCycle.label)} (${escapeHtml(activeCycle.sublabel)})`} · ` : ''}Turno: ${escapeHtml(slot.label)} · <strong>${state.selectedDates.length ? `${state.selectedDates.length} ${state.selectedDates.length === 1 ? 'día marcado' : 'días marcados'}${monthlyLimit && !isGroupedMulti ? ` (paquete: ${monthlyLimit}/mes)` : ''}` : 'Aún no marcas ningún día'}</strong>
+            ${(() => {
+              const isAll = isGroupedMulti && state.selectedCycleId === 'all';
+              const activePrefix = `${activeCycle.year}-${String(activeCycle.monthIndex + 1).padStart(2, '0')}-`;
+              const activeMonthCount = state.selectedDates.filter(k => k.startsWith(activePrefix)).length;
+              const cycleText = !state.isFreeTrial
+                ? `${isAll ? `Paquete ${effCyclesCount} meses (${escapeHtml(groupedMonthsTitle)})` : `${escapeHtml(activeCycle.label)} (${escapeHtml(activeCycle.sublabel)})`} · `
+                : '';
+              let countText = 'Aún no marcas ningún día';
+              if (state.selectedDates.length) {
+                if (isGroupedMulti && !isAll) {
+                  countText = `${activeMonthCount} en ${escapeHtml(activeCycle.monthLabel)} (${state.selectedDates.length} en total)`;
+                } else {
+                  countText = `${state.selectedDates.length} ${state.selectedDates.length === 1 ? 'día marcado' : 'días marcados'}${monthlyLimit && !isGroupedMulti ? ` (paquete: ${monthlyLimit}/mes)` : ''}`;
+                }
+              }
+              return `${cycleText}Turno: ${escapeHtml(slot.label)} · <strong>${countText}</strong>`;
+            })()}
           </div>
           ${isGroupedMulti && state.selectedCycleId === 'all' ? availableCycles.map(c => {
             const monthDays = buildDaysForCycle(c, slot.days);
